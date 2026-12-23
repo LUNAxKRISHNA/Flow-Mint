@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react"
 import DataPreview from "./DataPreview"
-import { clampToCanvas, snapToCentre } from "@/lib/geometry"
+import { clampToCanvas, snapToCentre } from "../lib/geometry"
 
 const MAX_CANVAS_W = 900
 const DRAG_START = 3 // screen px the pointer moves before a press becomes a drag

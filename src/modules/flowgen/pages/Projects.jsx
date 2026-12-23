@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { deleteProject, duplicateProject, listProjects, renameProject } from "@/lib/projects"
+import { deleteProject, duplicateProject, listProjects, renameProject } from "@/shared/storage/projects"
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" })
 
@@ -22,7 +22,7 @@ export default function Projects() {
       (list) => {
         if (!active) return
         // Nothing to choose from yet, so go straight to the upload page
-        if (list.length === 0) navigate("/setup", { replace: true })
+        if (list.length === 0) navigate("/flowgen/new", { replace: true })
         else setProjects(list)
       },
       (err) => {
@@ -62,7 +62,7 @@ export default function Projects() {
               Saved in this browser only, so clearing its site data removes them. CSV files are not saved.
             </p>
           </div>
-          <Button className="rounded-sm uppercase tracking-widest text-xs font-bold self-start sm:self-auto" onClick={() => navigate("/setup")}>
+          <Button className="rounded-sm uppercase tracking-widest text-xs font-bold self-start sm:self-auto" onClick={() => navigate("/flowgen/new")}>
             <Plus /> New project
           </Button>
         </div>

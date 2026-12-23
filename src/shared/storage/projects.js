@@ -94,8 +94,8 @@ function mustExist(project) {
   return project
 }
 
-/** Everything about a new project apart from its template image. */
-export function blankProject({ name, thumbnail = null }) {
+/** A new project that is not stored yet. `fields` is whatever else the tool keeps in it. */
+export function newProject({ name, thumbnail = null, ...fields }) {
   const now = Date.now()
   return {
     id: newId(),
@@ -104,22 +104,16 @@ export function blankProject({ name, thumbnail = null }) {
     createdAt: now,
     updatedAt: now,
     revision: 1,
-    placeholders: [],
-    mappings: {},
-    filenameHeader: null,
-    exportFormat: "pdf",
-    csvFileName: null,
+    ...fields,
   }
 }
 
-/** @returns {Promise<string>} the new project's id */
-export async function createProject({ name, thumbnail, templateImage }) {
-  const project = blankProject({ name, thumbnail })
+/** Store a project made with `newProject`. */
+export async function createProject(project, templateImage) {
   await transact("readwrite", ({ projects, templates }) => {
     projects.add(project)
     templates.add(templateImage, project.id)
   })
-  return project.id
 }
 
 /** Every project without its template image, most recently edited first. */

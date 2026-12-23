@@ -15,7 +15,8 @@ flowchart LR
     E <--> C[Canvas.jsx]
     E <--> P[PropertiesPanel.jsx]
     E -- "rows, placeholders,<br>mappings" --> B[BulkEngine.js]
-    B --> Z[ZIP or PDF download]
+    B -- "draws each page" --> X[exportPages.js]
+    X --> Z[ZIP or PDF download]
 ```
 
 ## Source layout
@@ -23,43 +24,51 @@ flowchart LR
 ```text
 src/
 ├── main.jsx                  Entry point
-├── App.jsx                   Routes, navbar, analytics
+├── App.jsx                   Navbar, analytics, and routes from the registry
 ├── index.css                 Google Fonts, theme variables, shared effects
-├── pages/
-│   ├── Home.jsx              Landing page
-│   ├── Projects.jsx          Project list; rename, duplicate, delete
-│   ├── Onboarding.jsx        Template upload; converts PDFs to images
-│   ├── Editor.jsx            Workspace; owns the editor state
-│   └── Docs.jsx              In-app documentation
+├── modules/
+│   ├── registry.js           List of tools
+│   └── flowgen/
+│       ├── index.js              Its pages, and redirects from old addresses
+│       ├── pages/
+│       │   ├── Projects.jsx          Project list; rename, duplicate, delete
+│       │   ├── Onboarding.jsx        Template upload; converts PDFs to images
+│       │   └── Editor.jsx            Workspace; owns the editor state
+│       ├── components/
+│       │   ├── Canvas.jsx            Template and draggable, resizable fields
+│       │   ├── DataPreview.jsx       One CSV row drawn over the template
+│       │   ├── PreviewBar.jsx        Turns the preview on and picks the row
+│       │   ├── Toolbar.jsx           Add field, upload CSV, undo, zoom
+│       │   ├── PropertiesPanel.jsx   Field inspector
+│       │   └── CsvUploadModal.jsx    CSV upload and column mapping
+│       └── lib/
+│           ├── BulkEngine.js         Draws the template and fields of each row
+│           ├── project.js            What a new FlowGen project contains
+│           ├── fonts.js              Fonts offered in the inspector
+│           ├── geometry.js           Keeping fields on the canvas, centre snapping
+│           ├── history.js            Undo and redo
+│           └── useEditorShortcuts.js Keyboard shortcuts
+├── shared/                   For every tool; must not import from modules/
+│   ├── csv/csv.js            CSV reading and column matching
+│   ├── files/                Safe, unique filenames and downloads
+│   ├── export/
+│   │   ├── exportPages.js        Draws many pages, then downloads a ZIP or PDF
+│   │   ├── formats.js            Export formats and the row limit
+│   │   ├── GenerationProgress.jsx  Progress window
+│   │   ├── encoder.js            Turns drawn pages into JPEG or PNG
+│   │   ├── encode.worker.js      Does that in the background
+│   │   ├── pdf.js                PDF writer
+│   │   └── zip.js                ZIP writer
+│   └── storage/
+│       ├── projects.js           Saved projects in IndexedDB
+│       ├── autosave.js           Decides when to save
+│       └── useAutosave.js        Connects autosave to a page
+├── pages/                    Landing page and in-app documentation
 ├── components/
-│   ├── editor/
-│   │   ├── Canvas.jsx            Template and draggable, resizable fields
-│   │   ├── DataPreview.jsx       One CSV row drawn over the template
-│   │   ├── PreviewBar.jsx        Turns the preview on and picks the row
-│   │   ├── Toolbar.jsx           Add field, upload CSV, undo, zoom
-│   │   ├── PropertiesPanel.jsx   Field inspector
-│   │   ├── CsvUploadModal.jsx    CSV upload and column mapping
-│   │   └── GenerationProgress.jsx
 │   ├── landing/              Landing page sections and scroll animations
 │   ├── layout/               Navbar and footer
 │   └── ui/                   shadcn-style wrappers, mostly around Radix UI
-├── constants/
-│   ├── export.js             Export formats and the row limit
-│   └── fonts.js              Fonts offered in the inspector
-└── lib/
-    ├── BulkEngine.js         Draws the rows and downloads the result
-    ├── encoder.js            Turns drawn pages into JPEG or PNG
-    ├── encode.worker.js      Does that in the background
-    ├── pdf.js                PDF writer
-    ├── zip.js                ZIP writer
-    ├── csv.js                CSV reading and column matching
-    ├── geometry.js           Keeping fields on the canvas, centre snapping
-    ├── history.js            Undo and redo
-    ├── useEditorShortcuts.js Keyboard shortcuts
-    ├── projects.js           Saved projects in IndexedDB
-    ├── autosave.js           Decides when to save
-    ├── useAutosave.js        Connects autosave to the editor
-    └── utils.js              cn() class name helper
+└── lib/utils.js              cn() class name helper
 ```
 
 ## Routes
@@ -67,9 +76,10 @@ src/
 | Path | Page | Loading |
 | --- | --- | --- |
 | `/` | Home | Main bundle |
-| `/setup` | Onboarding | On demand |
-| `/flowgen` | Projects; goes to `/setup` when there are none | On demand |
+| `/flowgen` | Projects; goes to `/flowgen/new` when there are none | On demand |
+| `/flowgen/new` | Onboarding | On demand |
 | `/flowgen/:id` | Editor | On demand |
+| `/setup` | Old address, redirects to `/flowgen/new` | |
 | `/editor` | Old address, redirects to `/flowgen` | |
 | `/docs` | Docs | On demand |
 
@@ -129,7 +139,7 @@ Changes to fields go through `setPlaceholders(update, step)`. Give related chang
 
 ### 5. Generation
 
-`runBulkGeneration` in `BulkEngine.js`:
+`runBulkGeneration` in `BulkEngine.js` does step 1 and draws the pages. `exportPages` in `shared/export` does the rest, and any tool can use it:
 
 1. Draws the template once at twice the editor size, and loads every font needed. Canvas silently uses a fallback font if a web font has not loaded.
 2. Creates one canvas of the same size and reuses it for every row.
@@ -145,7 +155,7 @@ Things to keep in mind when changing this:
 - **Finished files are kept as blobs**, never as arrays, so the browser can store them outside the page. In a test with 500 rows, the page stayed under 200 MB while the files took 370 MB.
 - **Cancelling** goes through an `AbortSignal`. Leaving the editor cancels too.
 
-`MAX_ROWS` in `constants/export.js` is the row limit. An export expected to be over 2 GB stops early with an `ExportError`.
+`MAX_ROWS` in `shared/export/formats.js` is the row limit. An export expected to be over 2 GB stops early with an `ExportError`.
 
 ### 6. Saving
 

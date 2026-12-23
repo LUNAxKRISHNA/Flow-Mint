@@ -1,6 +1,6 @@
 import * as m from "framer-motion/m"
 import { AnimatePresence } from "framer-motion"
-import { EXPORT_FORMATS } from "@/constants/export"
+import { EXPORT_FORMATS } from "./formats"
 import { Zap, FileArchive, CheckCircle2, AlertCircle, X } from "lucide-react"
 
 /**

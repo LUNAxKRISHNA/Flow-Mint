@@ -17,7 +17,7 @@ npm run dev
 | `npm run lint` | Run ESLint |
 | `npm test` | Run the tests once |
 
-Tests use Vitest and sit next to the code they cover, such as `src/lib/csv.test.js`. They cover CSV import, saved projects, autosave, undo, snapping, filenames, and PDF and ZIP output; the interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
+Tests use Vitest and sit next to the code they cover, such as `src/shared/csv/csv.test.js`. They cover CSV import, saved projects, autosave, undo, snapping, filenames, and PDF and ZIP output; the interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
 
 ## Manual check
 
@@ -37,13 +37,13 @@ After changing the editor or the engine, run through the main flow with the file
 ### Add a font
 
 1. Add it to the Google Fonts `@import` at the top of `src/index.css`. This is what loads it.
-2. Add its name and category to `FONT_LIST` in `src/constants/fonts.js`. This lists it in the inspector.
+2. Add its name and category to `FONT_LIST` in `src/modules/flowgen/lib/fonts.js`. This lists it in the inspector.
 
 Include weights 400, 500, and 700 where the font has them. `GOOGLE_FONTS_URL` in `fonts.js` is not used anywhere at the moment.
 
 ### Change the batch limit
 
-Change `MAX_ROWS` in `src/constants/export.js`. Finished files stay in the browser until the download is built, so test larger limits on a low-memory device. For real timings, use a browser window that is in view: background tabs are slowed down.
+Change `MAX_ROWS` in `src/shared/export/formats.js`. Finished files stay in the browser until the download is built, so test larger limits on a low-memory device. For real timings, use a browser window that is in view: background tabs are slowed down.
 
 ### Add a field property
 
@@ -54,6 +54,7 @@ Change `MAX_ROWS` in `src/constants/export.js`. Finished files stay in the brows
 ### Conventions
 
 - `@/` is an alias for `src/`.
+- Code that only one tool uses belongs in `src/modules/<tool>`. Move it to `src/shared` when a second tool needs it. ESLint stops shared code from importing a module.
 - Import motion components as `import * as m from "framer-motion/m"`. `App.jsx` uses `LazyMotion` in strict mode, which rejects the full `motion` component.
 - Theme colours are CSS variables in `src/index.css`, exposed to Tailwind in `tailwind.config.js`.
 

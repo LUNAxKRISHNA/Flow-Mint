@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import * as m from "framer-motion/m";
 import { BlueprintReveal, SectionReveal, ItemReveal, StaggerContainer, StaggerItem } from "./ScrollReveal";
 
 // --- SplashSection.jsx ---
@@ -129,49 +129,49 @@ export function HeroSection() {
           {/* Giant editorial heading — fragmented layout */}
           <div className="mb-8">
             <div className="overflow-hidden">
-              <motion.h1
+              <m.h1
                 className="editorial-heading text-[32px] xs:text-[40px] sm:text-[52px] md:text-[96px] lg:text-[108px] text-white leading-none"
                 initial={{ y: "110%", opacity: 0 }}
                 animate={{ y: "0%", opacity: 1 }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
               >
                 CREATIVE
-              </motion.h1>
+              </m.h1>
             </div>
             <div className="overflow-hidden pl-4 xs:pl-6 md:pl-16">
-              <motion.h1
+              <m.h1
                 className="editorial-heading text-[32px] xs:text-[40px] sm:text-[52px] md:text-[96px] lg:text-[108px] text-white leading-none"
                 initial={{ y: "110%", opacity: 0 }}
                 animate={{ y: "0%", opacity: 1 }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.22 }}
               >
                 ECO<span style={{ color: "#39FF14" }}>SYSTEM</span>
-              </motion.h1>
+              </m.h1>
             </div>
             <div className="overflow-hidden">
-              <motion.h1
+              <m.h1
                 className="editorial-heading text-[32px] xs:text-[40px] sm:text-[52px] md:text-[96px] lg:text-[108px] text-foreground/20 leading-none"
                 initial={{ y: "110%", opacity: 0 }}
                 animate={{ y: "0%", opacity: 1 }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.34 }}
               >
                 ORCHESTRATED.
-              </motion.h1>
+              </m.h1>
             </div>
           </div>
 
           {/* Sub-tagline */}
-          <motion.p
+          <m.p
             className="text-base text-white/40 max-w-sm leading-relaxed mb-10"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.5 }}
           >
             FlowMint is a collective of high-performance tools designed to automate complex creative tasks. Start with our flagship bulk generation engine.
-          </motion.p>
+          </m.p>
 
           {/* CTA row */}
-          <motion.div
+          <m.div
             className="flex items-center gap-4 flex-wrap"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -186,21 +186,21 @@ export function HeroSection() {
                 <span>Boot Module 01: FlowGen</span>
               </div>
             </button>
-          </motion.div>
+          </m.div>
         </div>
 
         {/* ── Vertical Divider ───────────────────────────────────── */}
         <div className="hidden lg:block hairline-v self-stretch mx-0" style={{ background: "linear-gradient(180deg, transparent 0%, rgba(57,255,20,0.15) 20%, rgba(57,255,20,0.15) 80%, transparent 100%)" }} />
 
         {/* ── Right: Workflow Visualization ─────────────────────── */}
-        <motion.div
+        <m.div
           className="relative pl-0 lg:pl-16 py-8 flex items-center justify-center"
           initial={{ opacity: 0, x: 40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
         >
           <HeroVisualization />
-        </motion.div>
+        </m.div>
       </div>
 
       {/* Bottom hairline */}

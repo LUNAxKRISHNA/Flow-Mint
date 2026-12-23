@@ -1,13 +1,18 @@
 import { useState, useRef, useCallback, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
-import { motion, AnimatePresence } from "framer-motion"
-import * as pdfjsLib from "pdfjs-dist"
+import * as m from "framer-motion/m"
+import { AnimatePresence } from "framer-motion"
 
-// Point pdfjs at its bundled worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url
-).toString()
+/** Load pdfjs on demand: it is large and only needed for PDF templates. */
+async function loadPdfjs() {
+  const pdfjsLib = await import("pdfjs-dist")
+  // Point pdfjs at its bundled worker
+  pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+    "pdfjs-dist/build/pdf.worker.min.mjs",
+    import.meta.url
+  ).toString()
+  return pdfjsLib
+}
 
 /**
  * Render the first page of a PDF file into a high-res DataURL.
@@ -15,7 +20,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
  * @returns {Promise<{ dataUrl: string, w: number, h: number }>}
  */
 async function renderPdfToImage(file) {
-  const arrayBuffer = await file.arrayBuffer()
+  const [pdfjsLib, arrayBuffer] = await Promise.all([loadPdfjs(), file.arrayBuffer()])
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
   const page = await pdf.getPage(1)
   const scale = 2 // 2x for high resolution
@@ -212,7 +217,7 @@ export default function Onboarding() {
           {/* Drop zone */}
           <AnimatePresence mode="wait">
             {phase === "idle" && (
-              <motion.div
+              <m.div
                 key="dropzone"
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -243,7 +248,7 @@ export default function Onboarding() {
                     style={{ borderColor: isDragOver ? "#39FF14" : "rgba(26,26,26,0.2)" }} />
 
                   {/* Upload icon */}
-                  <motion.div
+                  <m.div
                     animate={{ y: isDragOver ? -6 : 0 }}
                     transition={{ duration: 0.3 }}
                     className="mb-5"
@@ -252,7 +257,7 @@ export default function Onboarding() {
                       <rect x="4" y="4" width="32" height="32" rx="1" stroke="#1a1a1a" strokeWidth="1" />
                       <path d="M20 26V14M14 20l6-6 6 6" stroke="#39FF14" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                  </motion.div>
+                  </m.div>
 
                   <p className="text-[11px] font-mono tracking-[0.15em] text-foreground/40 uppercase group-hover:text-foreground/70 transition-colors">
                     {isDragOver ? "RELEASE TO LOAD" : "DROP IMAGE / CLICK TO BROWSE"}
@@ -275,11 +280,11 @@ export default function Onboarding() {
                   className="hidden"
                   onChange={handleFileChange}
                 />
-              </motion.div>
+              </m.div>
             )}
 
             {(phase === "scanning" || phase === "done") && preview && (
-              <motion.div
+              <m.div
                 key="preview"
                 initial={{ opacity: 0, scale: 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -292,7 +297,7 @@ export default function Onboarding() {
 
                 {/* Scan line overlay on image */}
                 {phase === "scanning" && (
-                  <motion.div
+                  <m.div
                     className="absolute left-0 right-0 h-[2px] pointer-events-none z-10"
                     style={{ background: "linear-gradient(90deg, transparent 0%, rgba(57,255,20,0.8) 50%, transparent 100%)" }}
                     animate={{ top: ["0%", "100%"] }}
@@ -302,7 +307,7 @@ export default function Onboarding() {
 
                 {/* Done overlay */}
                 {phase === "done" && (
-                  <motion.div
+                  <m.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     className="absolute inset-0 flex items-center justify-center z-20"
@@ -315,7 +320,7 @@ export default function Onboarding() {
                       </svg>
                       <span className="font-mono text-[10px] tracking-widest text-[#39FF14] uppercase">System Ready</span>
                     </div>
-                  </motion.div>
+                  </m.div>
                 )}
 
                 {/* Corner marks */}
@@ -323,14 +328,14 @@ export default function Onboarding() {
                 <span className="absolute top-0 right-0 w-4 h-4 border-t border-r border-[#39FF14]/40" />
                 <span className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-[#39FF14]/40" />
                 <span className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-[#39FF14]/40" />
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
 
           {/* Progress bar (scanning phase) */}
           <AnimatePresence>
             {(phase === "scanning" || phase === "done") && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
@@ -343,14 +348,14 @@ export default function Onboarding() {
                   <span className="font-mono text-[9px] tracking-widest text-[#39FF14]">{Math.round(scanProgress)}%</span>
                 </div>
                 <div className="h-px w-full bg-border/15 relative overflow-hidden">
-                  <motion.div
+                  <m.div
                     className="absolute left-0 top-0 bottom-0"
                     style={{ background: "linear-gradient(90deg, rgba(57,255,20,0.5), #39FF14)" }}
                     animate={{ width: `${scanProgress}%` }}
                     transition={{ duration: 0.2 }}
                   />
                   {phase === "scanning" && (
-                    <motion.div
+                    <m.div
                       className="absolute top-0 bottom-0 w-12"
                       style={{ background: "linear-gradient(90deg, transparent, rgba(57,255,20,0.6), transparent)" }}
                       animate={{ left: [`${scanProgress - 10}%`, `${scanProgress + 5}%`] }}
@@ -358,7 +363,7 @@ export default function Onboarding() {
                     />
                   )}
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
 
@@ -424,7 +429,7 @@ export default function Onboarding() {
             <div className="space-y-1.5 font-mono text-[10px] overflow-hidden">
               <AnimatePresence>
                 {logLines.map((line, i) => (
-                  <motion.p
+                  <m.p
                     key={i}
                     initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -436,7 +441,7 @@ export default function Onboarding() {
                     }}
                   >
                     {line}
-                  </motion.p>
+                  </m.p>
                 ))}
               </AnimatePresence>
             </div>

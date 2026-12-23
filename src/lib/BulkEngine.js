@@ -1,20 +1,117 @@
-import html2canvas from "html2canvas"
-import jsPDF from "jspdf"
-import JSZip from "jszip"
+import { zipSync } from "fflate"
+
+const RENDER_SCALE = 2 // 2x for high-res
+const TEXT_PADDING = 8 // px, matches the horizontal padding of fields in the editor
+const FONT_WEIGHTS = { Bold: 700, Medium: 500 }
+
+function fontOf(ph) {
+  return `${ph.fontStyle} ${FONT_WEIGHTS[ph.fontWeight] ?? 400} ${ph.fontSize}px ${ph.fontFamily}, Inter, sans-serif`
+}
+
+function textOf(ph, row, mappings) {
+  const header = mappings[ph.id]
+  const value = header ? (row[header] ?? "") : `{{${ph.key}}}`
+  return String(value).replace(/\s+/g, " ").trim()
+}
 
 /**
- * Renders a single document row into a canvas snapshot.
- * @param {HTMLElement} el - The hidden render element.
- * @returns {Promise<HTMLCanvasElement>}
+ * Canvas text silently falls back to another font if the web font isn't loaded yet,
+ * so load every font (and the character subsets the data needs) up front.
  */
-async function captureElement(el) {
-  return html2canvas(el, {
-    useCORS: true,
-    allowTaint: true,
-    scale: 2, // 2x for high-res
-    backgroundColor: null,
-    logging: false,
-  })
+async function loadFonts(rows, placeholders, mappings) {
+  await Promise.all(
+    placeholders.map((ph) => {
+      const chars = new Set(rows.map((row) => textOf(ph, row, mappings)).join(""))
+      return document.fonts.load(fontOf(ph), [...chars].join("") || " ").catch(() => {})
+    })
+  )
+}
+
+async function loadImage(src) {
+  const img = new Image()
+  img.src = src
+  await img.decode()
+  return img
+}
+
+/** Draw one field: vertically centered, single line, clipped to its box. */
+function drawField(ctx, ph, text) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(ph.x, ph.y, ph.width, ph.height)
+  ctx.clip()
+
+  ctx.font = fontOf(ph)
+  ctx.fillStyle = "#1a1a1a" // kept if ph.color is not a valid color
+  ctx.fillStyle = ph.color
+  ctx.textAlign = ph.align
+  ctx.textBaseline = "alphabetic"
+
+  const x =
+    ph.align === "center" ? ph.x + ph.width / 2
+    : ph.align === "right" ? ph.x + ph.width - TEXT_PADDING
+    : ph.x + TEXT_PADDING
+  const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = ctx.measureText(text)
+  ctx.fillText(text, x, ph.y + (ph.height + ascent - descent) / 2)
+  ctx.restore()
+}
+
+async function canvasToBytes(canvas, type, quality) {
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, quality))
+  if (!blob) throw new Error("Could not encode the rendered page")
+  return new Uint8Array(await blob.arrayBuffer())
+}
+
+/**
+ * Build a single-page PDF whose page is filled by one JPEG.
+ * @param {Uint8Array} jpeg
+ * @param {{ w: number, h: number }} pixels - JPEG dimensions.
+ * @param {{ w: number, h: number }} page   - Page dimensions in pt.
+ * @returns {Uint8Array}
+ */
+function jpegToPdf(jpeg, pixels, page) {
+  const encoder = new TextEncoder()
+  const chunks = []
+  const offsets = []
+  let length = 0
+
+  const write = (data) => {
+    const bytes = typeof data === "string" ? encoder.encode(data) : data
+    chunks.push(bytes)
+    length += bytes.length
+  }
+  const writeObject = (...parts) => {
+    offsets.push(length)
+    write(`${offsets.length} 0 obj\n`)
+    parts.forEach(write)
+    write("\nendobj\n")
+  }
+
+  const content = `q ${page.w} 0 0 ${page.h} 0 0 cm /Im0 Do Q`
+
+  write("%PDF-1.4\n")
+  writeObject("<</Type/Catalog/Pages 2 0 R>>")
+  writeObject("<</Type/Pages/Kids[3 0 R]/Count 1>>")
+  writeObject(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${page.w} ${page.h}]/Contents 4 0 R/Resources<</XObject<</Im0 5 0 R>>>>>>`)
+  writeObject(`<</Length ${content.length}>>\nstream\n${content}\nendstream`)
+  writeObject(
+    `<</Type/XObject/Subtype/Image/Width ${pixels.w}/Height ${pixels.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpeg.length}>>\nstream\n`,
+    jpeg,
+    "\nendstream"
+  )
+
+  const xrefStart = length
+  const entries = offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("")
+  write(`xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n${entries}`)
+  write(`trailer\n<</Size ${offsets.length + 1}/Root 1 0 R>>\nstartxref\n${xrefStart}\n%%EOF\n`)
+
+  const pdf = new Uint8Array(length)
+  let position = 0
+  for (const chunk of chunks) {
+    pdf.set(chunk, position)
+    position += chunk.length
+  }
+  return pdf
 }
 
 /**
@@ -40,6 +137,23 @@ function rowFilename(row, index, ext, filenameHeader) {
 }
 
 /**
+ * Add a number to a filename that is already taken: "Alice.pdf" → "Alice_2.pdf".
+ * Ignores case, because "alice.pdf" and "Alice.pdf" are the same file on Windows and macOS.
+ * @param {string} filename
+ * @param {Set<string>} taken - Lowercased names used so far; the result is added to it.
+ * @returns {string}
+ */
+function uniqueFilename(filename, taken) {
+  const dot = filename.lastIndexOf(".")
+  let name = filename
+  for (let n = 2; taken.has(name.toLowerCase()); n++) {
+    name = `${filename.slice(0, dot)}_${n}${filename.slice(dot)}`
+  }
+  taken.add(name.toLowerCase())
+  return name
+}
+
+/**
  * Core bulk generation function.
  *
  * @param {Object} options
@@ -61,117 +175,58 @@ export async function runBulkGeneration({
   filenameHeader,
   onProgress,
 }) {
-  const zip = new JSZip()
   const total = rows.length
-  const ext = exportFormat === "pdf" ? "pdf" : "png"
+  const isPdf = exportFormat === "pdf"
+  const ext = isPdf ? "pdf" : "png"
+  const files = {}
+  const takenNames = new Set()
 
-  // Create a hidden off-screen render container
-  const container = document.createElement("div")
-  container.style.cssText = `
-    position: fixed;
-    top: -9999px;
-    left: -9999px;
-    width: ${canvasSize.w}px;
-    height: ${canvasSize.h}px;
-    overflow: hidden;
-    background: white;
-  `
-  document.body.appendChild(container)
+  const [background] = await Promise.all([
+    templateImage ? loadImage(templateImage) : null,
+    loadFonts(rows, placeholders, mappings),
+  ])
 
-  try {
-    for (let i = 0; i < total; i++) {
-      const row = rows[i]
+  const canvas = document.createElement("canvas")
+  canvas.width = canvasSize.w * RENDER_SCALE
+  canvas.height = canvasSize.h * RENDER_SCALE
+  const ctx = canvas.getContext("2d")
+  ctx.scale(RENDER_SCALE, RENDER_SCALE)
+  ctx.imageSmoothingQuality = "high"
 
-      // ── Build the render DOM ──────────────────────────────────────
-      container.innerHTML = ""
+  for (let i = 0; i < total; i++) {
+    const row = rows[i]
 
-      // Background template image
-      const bg = document.createElement("img")
-      bg.src = templateImage
-      bg.style.cssText = `
-        position: absolute;
-        top: 0; left: 0;
-        width: 100%; height: 100%;
-        object-fit: fill;
-      `
-      container.appendChild(bg)
+    ctx.fillStyle = "#ffffff"
+    ctx.fillRect(0, 0, canvasSize.w, canvasSize.h)
+    if (background) ctx.drawImage(background, 0, 0, canvasSize.w, canvasSize.h)
+    for (const ph of placeholders) drawField(ctx, ph, textOf(ph, row, mappings))
 
-      // Wait for image to be loaded (may be cached already)
-      await new Promise((resolve) => {
-        if (bg.complete) resolve()
-        else bg.onload = resolve
-      })
-
-      // Place each placeholder as a real text element
-      for (const ph of placeholders) {
-        const mappedHeader = mappings[ph.id]
-        const value = mappedHeader ? (row[mappedHeader] ?? "") : `{{${ph.key}}}`
-
-        const justifyContent = ph.align === "center" ? "center" : ph.align === "right" ? "flex-end" : "flex-start"
-
-        const el = document.createElement("div")
-        el.style.cssText = `
-          position: absolute;
-          left: ${ph.x}px;
-          top: ${ph.y}px;
-          width: ${ph.width}px;
-          height: ${ph.height}px;
-          display: flex;
-          align-items: center;
-          justify-content: ${justifyContent};
-          padding: 0 8px;
-          font-family: ${ph.fontFamily}, Inter, sans-serif;
-          font-size: ${ph.fontSize}px;
-          font-weight: ${ph.fontWeight === "Bold" ? 700 : ph.fontWeight === "Medium" ? 500 : 400};
-          font-style: ${ph.fontStyle};
-          color: ${ph.color};
-          text-align: ${ph.align};
-          overflow: hidden;
-          white-space: nowrap;
-          box-sizing: border-box;
-        `
-        el.textContent = value
-        container.appendChild(el)
-      }
-
-      // ── Capture ───────────────────────────────────────────────────
-      const canvas = await captureElement(container)
-
-      // ── Convert & pack into ZIP ───────────────────────────────────
-      if (exportFormat === "pdf") {
-        const imgData = canvas.toDataURL("image/jpeg", 0.95)
-        // Use canvas pixel size; jsPDF uses pt so convert px → pt (96dpi)
-        const pxToPt = (px) => (px * 72) / 96
-        const pdf = new jsPDF({
-          orientation: canvasSize.w > canvasSize.h ? "landscape" : "portrait",
-          unit: "pt",
-          format: [pxToPt(canvasSize.w), pxToPt(canvasSize.h)],
-        })
-        pdf.addImage(imgData, "JPEG", 0, 0, pxToPt(canvasSize.w), pxToPt(canvasSize.h))
-        const pdfBlob = pdf.output("blob")
-        zip.file(rowFilename(row, i, "pdf", filenameHeader), pdfBlob)
-      } else {
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"))
-        zip.file(rowFilename(row, i, "png", filenameHeader), blob)
-      }
-
-      onProgress(i + 1, total)
-
-      // Yield to keep the UI responsive every 5 items
-      if (i % 5 === 4) await new Promise((r) => setTimeout(r, 0))
+    let bytes
+    if (isPdf) {
+      const jpeg = await canvasToBytes(canvas, "image/jpeg", 0.95)
+      const pxToPt = (px) => (px * 72) / 96
+      bytes = jpegToPdf(
+        jpeg,
+        { w: canvas.width, h: canvas.height },
+        { w: pxToPt(canvasSize.w), h: pxToPt(canvasSize.h) }
+      )
+    } else {
+      bytes = await canvasToBytes(canvas, "image/png")
     }
+    files[uniqueFilename(rowFilename(row, i, ext, filenameHeader), takenNames)] = bytes
 
-    onProgress(total, total)
+    onProgress(i + 1, total)
 
-    // ── Finalize ZIP ─────────────────────────────────────────────
-    const zipBlob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" })
-
-    const link = document.createElement("a")
-    link.href = URL.createObjectURL(zipBlob)
-    link.download = `flowmint_bulk_${ext}_${Date.now()}.zip`
-    link.click()
-    URL.revokeObjectURL(link.href)
-  } finally {
-    document.body.removeChild(container)
+    // Yield to keep the UI responsive every 5 items
+    if (i % 5 === 4) await new Promise((r) => setTimeout(r, 0))
   }
+
+  // JPEG and PNG data is already compressed, so store it as is
+  const zipBlob = new Blob([zipSync(files, { level: 0 })], { type: "application/zip" })
+
+  const link = document.createElement("a")
+  link.href = URL.createObjectURL(zipBlob)
+  link.download = `flowmint_bulk_${ext}_${Date.now()}.zip`
+  link.click()
+  URL.revokeObjectURL(link.href)
 }

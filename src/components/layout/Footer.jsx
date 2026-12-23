@@ -1,4 +1,4 @@
-import { motion } from "framer-motion"
+import * as m from "framer-motion/m"
 import { useNavigate } from "react-router-dom"
 
 const NAV_COLUMNS = [
@@ -64,7 +64,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_1fr] gap-12 md:gap-8 mb-16">
 
           {/* Brand column */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -95,11 +95,11 @@ export default function Footer() {
                 System Status: Nominal
               </span>
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Navigation columns */}
           {NAV_COLUMNS.map((col, colIdx) => (
-            <motion.div
+            <m.div
               key={col.label}
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -131,7 +131,7 @@ export default function Footer() {
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </m.div>
           ))}
         </div>
 

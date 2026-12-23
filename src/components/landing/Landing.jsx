@@ -177,7 +177,7 @@ export function HeroSection() {
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.62 }}
           >
             <button
-              onClick={() => navigate("/setup")}
+              onClick={() => navigate("/flowgen/new")}
               className="group flex items-center gap-2 px-6 py-3 bg-white text-black text-sm font-semibold rounded-sm hover:bg-primary hover:text-black transition-all duration-200 animate-glow-pulse"
             >
               <div className="flex items-center gap-2">
@@ -754,7 +754,7 @@ export function EcosystemHub() {
 
           {/* Active Module: FlowGen */}
           <StaggerItem className="snap-center min-w-[85vw] sm:min-w-[320px] md:min-w-0">
-            <div className="relative sys-node corner-marks rounded-sm p-6 group flex flex-col justify-between bg-white/80 h-full border-[#39FF14]/30 hover:border-[#39FF14]/60 transition-all cursor-pointer" onClick={() => navigate("/setup")}>
+            <div className="relative sys-node corner-marks rounded-sm p-6 group flex flex-col justify-between bg-white/80 h-full border-[#39FF14]/30 hover:border-[#39FF14]/60 transition-all cursor-pointer" onClick={() => navigate("/flowgen/new")}>
               <div className="flex items-start justify-between mb-8">
                 <span className="mono-label text-[#39FF14] font-bold tracking-widest">MODULE 01</span>
                 <span className="flex items-center gap-2 mono-label text-foreground/40">

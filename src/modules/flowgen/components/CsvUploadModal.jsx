@@ -3,8 +3,8 @@ import { UploadCloud, FileSpreadsheet, CheckCircle2, ChevronRight, AlertCircle, 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { MAX_ROWS } from "@/constants/export"
-import { parseCsv, CsvError } from "@/lib/csv"
+import { MAX_ROWS } from "@/shared/export/formats"
+import { parseCsv, CsvError } from "@/shared/csv/csv"
 
 export default function CsvUploadModal({ 
   isOpen, 

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { drawFields, loadFonts } from "@/lib/BulkEngine"
+import { drawFields, loadFonts } from "../lib/BulkEngine"
 
 const SCALE = 2 // same as exports
 

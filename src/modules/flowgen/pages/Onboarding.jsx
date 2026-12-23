@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router-dom"
 import { AlertCircle } from "lucide-react"
 import * as m from "framer-motion/m"
 import { AnimatePresence } from "framer-motion"
-import { blankProject, createProject, listProjects } from "@/lib/projects"
+import { createProject, listProjects } from "@/shared/storage/projects"
+import { blankProject } from "../lib/project"
 
 /** Load pdfjs on demand: it is large and only needed for PDF templates. */
 async function loadPdfjs() {
@@ -199,8 +200,9 @@ export default function Onboarding() {
     const t = setTimeout(async () => {
       const name = fileMeta.name.replace(/\.[^.]+$/, "") || fileMeta.name
       try {
-        const id = await createProject({ name, thumbnail: await makeThumbnail(preview), templateImage: preview })
-        navigate(`/flowgen/${id}`)
+        const project = blankProject({ name, thumbnail: await makeThumbnail(preview) })
+        await createProject(project, preview)
+        navigate(`/flowgen/${project.id}`)
       } catch (err) {
         // The browser would not store it, but the user can still work and export
         const project = { ...blankProject({ name }), templateImage: preview }

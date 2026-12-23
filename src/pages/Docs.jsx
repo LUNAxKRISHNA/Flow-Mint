@@ -97,7 +97,7 @@ export default function Docs() {
                 title: "Initialize Workspace",
                 desc: "Navigate to the Workspace and upload your base template. We support standard document formats and high-fidelity image assets.",
                 action: "Go to Workspace",
-                path: "/setup"
+                path: "/flowgen/new"
               },
               {
                 step: "02",

@@ -3,7 +3,7 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { FONT_LIST } from "@/constants/fonts"
+import { FONT_LIST } from "../lib/fonts"
 
 export default function PropertiesPanel({ placeholder, onPropertyChange, onDuplicate, onDelete, isOpen = false, onClose }) {
   // Shared sheet class: fixed bottom sheet on mobile, static sidebar on desktop

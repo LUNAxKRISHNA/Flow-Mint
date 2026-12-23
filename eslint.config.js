@@ -23,4 +23,9 @@ export default defineConfig([
     files: ['src/components/ui/**'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
+  {
+    // Shared code works for every tool, so it must not depend on one
+    files: ['src/shared/**'],
+    rules: { 'no-restricted-imports': ['error', { patterns: ['**/modules/**'] }] },
+  },
 ])

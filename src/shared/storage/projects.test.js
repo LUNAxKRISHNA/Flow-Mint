@@ -13,14 +13,18 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const create = (name = "Certificate") => store.createProject({ name, thumbnail: "thumb", templateImage: `image of ${name}` })
+const create = async (name = "Certificate") => {
+  const project = store.newProject({ name, thumbnail: "thumb", placeholders: [] })
+  await store.createProject(project, `image of ${name}`)
+  return project.id
+}
 const fields = [{ id: "f1", key: "Name", x: 10 }]
 
 describe("projects", () => {
   it("creates a project and reads it back with its template", async () => {
     const id = await create()
     expect(await store.getProject(id)).toMatchObject({
-      id, name: "Certificate", templateImage: "image of Certificate", placeholders: [], mappings: {}, exportFormat: "pdf", revision: 1,
+      id, name: "Certificate", templateImage: "image of Certificate", thumbnail: "thumb", placeholders: [], revision: 1,
     })
     expect(await store.getProject("missing")).toBeNull()
   })

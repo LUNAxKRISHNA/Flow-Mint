@@ -1,5 +1,6 @@
-import * as m from "framer-motion/m"
-import { useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
+import { ArrowUp, Star } from "lucide-react"
+import Wordmark from "./Wordmark"
 
 const NAV_COLUMNS = [
   {
@@ -25,145 +26,94 @@ const NAV_COLUMNS = [
   },
 ]
 
-export default function Footer() {
-  const navigate = useNavigate()
+const REPO_URL = "https://github.com/LUNAxKRISHNA/Flow-Mint"
 
+// Lucide no longer ships brand icons
+function GitHubMark({ className }) {
   return (
-    <footer className="relative w-full font-['Space_Grotesk'] bg-[#f5f5f3] overflow-hidden">
+    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+    </svg>
+  )
+}
 
-      {/* Structural top hairline */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#39FF14]/20 to-transparent" />
-      <div className="absolute top-[2px] left-0 right-0 h-px bg-[#1a1a1a]/5" />
+// Routes keep the scroll position, so footer links would open pages at the bottom
+const jumpToTop = () => window.scrollTo(0, 0)
 
-      {/* Subtle grid background */}
-      <div className="absolute inset-0 system-grid-fine opacity-[0.025] pointer-events-none" />
+export default function Footer() {
+  return (
+    <footer className="relative w-full font-['Space_Grotesk'] bg-[#0a0a0a] text-white overflow-hidden">
+      <div className="absolute inset-x-0 top-0 h-px bg-white/10" />
+      <div className="absolute inset-0 system-grid-dark opacity-50 pointer-events-none" />
 
-      {/* Ambient glow */}
-      <div
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] pointer-events-none"
-        style={{ background: "radial-gradient(ellipse, rgba(57,255,20,0.05) 0%, transparent 70%)" }}
-      />
+      <div className="relative max-w-[1400px] mx-auto px-6 md:px-12 pt-16 md:pt-20 pb-8">
 
-      {/* Left edge technical marker */}
-      <div className="absolute left-0 top-0 bottom-0 w-6 flex flex-col justify-between py-4 items-center opacity-20 pointer-events-none">
-        <span className="w-1 h-px bg-[#1a1a1a]" />
-        <span className="text-[7px] rotate-[-90deg] tracking-[0.2em] font-medium text-[#1a1a1a]">FTR</span>
-        <span className="w-1 h-px bg-[#1a1a1a]" />
-      </div>
+        {/* Links */}
+        <div className="flex items-start justify-between gap-8">
+          <nav aria-label="Footer" className="flex-1 grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-10">
+            {NAV_COLUMNS.map((col) => (
+              <div key={col.label}>
+                <h2 className="font-mono text-[13px] font-bold mb-3">{col.label}</h2>
+                <ul>
+                  {col.links.map((link) => (
+                    <li key={link.text}>
+                      <Link
+                        to={link.path}
+                        onClick={jumpToTop}
+                        className="inline-block py-1 font-mono text-[13px] text-white/60 decoration-primary decoration-2 underline-offset-4 hover:text-white hover:underline transition-colors"
+                      >
+                        {link.text}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
 
-      {/* Right edge technical marker */}
-      <div className="absolute right-0 top-0 bottom-0 w-6 flex flex-col justify-between py-4 items-center opacity-20 pointer-events-none">
-        <span className="w-1 h-px bg-[#1a1a1a]" />
-        <span className="text-[7px] rotate-[90deg] tracking-[0.2em] font-medium text-[#1a1a1a]">FTR</span>
-        <span className="w-1 h-px bg-[#1a1a1a]" />
-      </div>
-
-      <div className="relative max-w-7xl mx-auto px-8 md:px-14 pt-16 pb-8">
-
-        {/* Main grid: brand + nav columns */}
-        <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_1fr] gap-12 md:gap-8 mb-16">
-
-          {/* Brand column */}
-          <m.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="flex flex-col gap-6"
+          <button
+            type="button"
+            aria-label="Back to top"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="shrink-0 w-10 h-10 flex items-center justify-center rounded-sm border border-white/20 text-white/60 hover:border-primary hover:bg-primary hover:text-primary-foreground transition-colors"
           >
-            {/* Logo */}
-            <div
-              className="relative w-28 h-10 flex items-center justify-center cursor-pointer group"
-              onClick={() => navigate("/")}
-            >
-              <img
-                src="/logo.png"
-                alt="FlowMint Logo"
-                className="w-full h-full object-contain filter grayscale brightness-50 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-500"
-              />
-            </div>
-
-            {/* Tagline */}
-            <p className="text-[12px] leading-relaxed text-[#1a1a1a]/50 max-w-xs">
-              High-fidelity asynchronous document mapping and bulk generation engine.
-            </p>
-
-            {/* Status badge */}
-            <div className="flex items-center gap-2.5">
-              <span className="status-pulse" />
-              <span className="font-mono text-[9px] tracking-[0.2em] text-[#1a1a1a]/40 uppercase">
-                System Status: Nominal
-              </span>
-            </div>
-          </m.div>
-
-          {/* Navigation columns */}
-          {NAV_COLUMNS.map((col, colIdx) => (
-            <m.div
-              key={col.label}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.1 + colIdx * 0.07 }}
-              className="flex flex-col gap-4"
-            >
-              {/* Column label */}
-              <span className="font-mono text-[9px] tracking-[0.25em] uppercase text-[#39FF14]/60">
-                {col.label}
-              </span>
-
-              {/* Thin divider */}
-              <div className="h-px w-full bg-[#1a1a1a]/8" />
-
-              {/* Links */}
-              <ul className="flex flex-col gap-3">
-                {col.links.map((link, linkIdx) => (
-                  <li key={link.text}>
-                    <button
-                      onClick={() => navigate(link.path)}
-                      className="group flex items-center gap-2 text-left text-[12px] text-[#1a1a1a]/50 hover:text-[#1a1a1a] transition-colors duration-200"
-                    >
-                      <span className="font-mono text-[8px] text-[#1a1a1a]/20 group-hover:text-[#39FF14] transition-colors tabular-nums">
-                        {String(linkIdx + 1).padStart(2, "0")}
-                      </span>
-                      {link.text}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </m.div>
-          ))}
+            <ArrowUp size={16} />
+          </button>
         </div>
 
-        {/* Bottom divider */}
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-[#1a1a1a]/10 to-transparent mb-8" />
-
-        {/* Bottom bar: copyright + technical readouts */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          {/* Copyright */}
-          <span className="font-mono text-[9px] tracking-[0.15em] uppercase text-[#1a1a1a]/25">
-            © {new Date().getFullYear()} FlowMint Ecosystem — Modular Tools for Creative Workflows
-          </span>
-
-          {/* Technical readouts */}
-          <div className="flex items-center gap-6">
-            <span className="font-mono text-[8px] tracking-[0.15em] uppercase text-[#1a1a1a]/20">
-              Latency: &lt;2ms
-            </span>
-            <div className="w-px h-3 bg-[#1a1a1a]/10" />
-            <span className="font-mono text-[8px] tracking-[0.15em] uppercase text-[#1a1a1a]/20">
-              Matrix v1.0.4
-            </span>
-            <div className="w-px h-3 bg-[#1a1a1a]/10" />
-            <span className="font-mono text-[8px] tracking-[0.15em] uppercase text-[#39FF14]/40">
-              Engine: Active
-            </span>
+        {/* Star on GitHub */}
+        <div className="mt-14 md:mt-16 py-6 border-y border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="flex items-center gap-4">
+            <GitHubMark className="shrink-0 w-7 h-7" />
+            <div>
+              <h2 className="text-lg font-bold tracking-tight">Find FlowMint useful?</h2>
+              <p className="text-sm text-white/60">Star it on GitHub to help others find it.</p>
+            </div>
           </div>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group self-start sm:self-auto shrink-0 h-11 px-5 inline-flex items-center gap-3 rounded-sm border border-primary/40 font-mono text-[13px] font-bold hover:bg-primary hover:text-primary-foreground transition-colors"
+          >
+            <Star size={16} className="text-primary group-hover:text-primary-foreground group-hover:fill-current transition-colors" />
+            Star on GitHub
+          </a>
         </div>
 
-        {/* Corner accent markers */}
-        <span className="absolute bottom-0 left-8 w-4 h-4 border-b border-l border-[#39FF14]/15 pointer-events-none" />
-        <span className="absolute bottom-0 right-8 w-4 h-4 border-b border-r border-[#39FF14]/15 pointer-events-none" />
+        {/* Outlined logo */}
+        <Link to="/" onClick={jumpToTop} aria-label="FlowMint home" className="block mt-14 md:mt-16">
+          <Wordmark className="block w-full h-auto" />
+        </Link>
+
+        {/* Status and copyright */}
+        <div className="mt-10 md:mt-14 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-[12px] text-white/60">
+          <span className="flex items-center gap-3">
+            <span className="status-pulse" />
+            System status: nominal
+          </span>
+          <span>© {new Date().getFullYear()} FlowMint. Modular tools for creative workflows.</span>
+        </div>
       </div>
     </footer>
   )

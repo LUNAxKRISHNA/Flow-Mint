@@ -9,7 +9,7 @@ FlowMint looks like a **technical drawing that is switched on**: a pale sheet of
 - **Editorial scale.** Very large, tight headings next to very small, widely spaced labels, with little in between.
 - **One accent.** Green means active, selected, or running. It is not decoration.
 - **Drawn, not boxed.** Structure comes from hairlines, grids, and corner marks rather than heavy cards and shadows.
-- **Light by default, dark for the machine.** Pages are light. Dark panels are for the engine at work, such as the export window and the editor preview on the landing page.
+- **Light by default, dark for the machine.** Pages are light. Dark panels are for the engine at work, such as the export window and the editor preview on the landing page. The footer is dark too, closing every page.
 
 ## Colour
 
@@ -19,10 +19,10 @@ FlowMint looks like a **technical drawing that is switched on**: a pale sheet of
 | Text on accent | `#000000`, `primary-foreground` | Always black, never white |
 | Ink | `#1a1a1a`, `foreground` | Text and icons |
 | Page | `hsl(0 0% 97%)`, `background` | App background |
-| Paper | `#f5f5f3` | Navbar, footer, and docs page |
+| Paper | `#f5f5f3` | Navbar and docs page |
 | Canvas | `#f0f0ee` | Area behind the document in the editor |
 | Card | `#ffffff`, `card` | Panels, dialogs, inspector |
-| Machine | `rgba(10,10,10,0.95)` | Dark overlays |
+| Machine | `rgba(10,10,10,0.95)` | Dark overlays; the footer uses it solid, `#0a0a0a` |
 | Error | Red, `destructive` | Failures only |
 
 Prefer the theme names (`bg-primary`, `text-foreground/60`) over hex values. Much of the existing code uses the hex values directly.
@@ -95,7 +95,7 @@ Use one or two per view. If every panel has corner marks, none of them stands ou
 - **Easing:** `[0.16, 1, 0.3, 1]`, a fast start with a long settle. Use it for anything that enters.
 - **Duration:** 0.3 s for interface responses, 0.6 to 0.8 s for sections appearing on scroll.
 - **Entrances:** fade and rise 16 to 32 px, once. Stagger lists by about 0.1 s.
-- **Loops:** only for live status and work in progress.
+- **Loops:** only for live status and work in progress. The light running through the footer logo is the one exception.
 - **Landing page sections:** use the wrappers in `src/components/landing/ScrollReveal.jsx`.
 - Never delay a control so that an animation can finish.
 

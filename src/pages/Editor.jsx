@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo, useRef } from "react"
+import { useState, useCallback, useEffect, useMemo, useReducer, useRef } from "react"
 import { useNavigate, useLocation, useParams } from "react-router-dom"
 import { AlertCircle, ArrowLeft, Save, Play, ChevronDown, PanelRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -7,10 +7,14 @@ import Canvas from "@/components/editor/Canvas"
 import PropertiesPanel from "@/components/editor/PropertiesPanel"
 import CsvUploadModal from "@/components/editor/CsvUploadModal"
 import GenerationProgress from "@/components/editor/GenerationProgress"
+import PreviewBar from "@/components/editor/PreviewBar"
 import { runBulkGeneration } from "@/lib/BulkEngine"
 import { matchHeader } from "@/lib/csv"
+import { clampToCanvas } from "@/lib/geometry"
+import { historyReducer, startHistory } from "@/lib/history"
 import { getProject, newId } from "@/lib/projects"
 import { useAutosave } from "@/lib/useAutosave"
+import { useEditorShortcuts } from "@/lib/useEditorShortcuts"
 
 /** Loads the project named in the address, then opens the workspace. */
 export default function Editor() {
@@ -51,6 +55,8 @@ export default function Editor() {
   )
 }
 
+const TYPING_PAUSE = 1000 // ms; edits closer together than this are one undo step
+
 const STATUS_TEXT = { saving: "Saving…", saved: "Saved", error: "Not saved" }
 
 function Workspace({ project, storageError = null }) {
@@ -59,13 +65,21 @@ function Workspace({ project, storageError = null }) {
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false)
 
   // ── Placeholders state ──────────────────────────────────────────────
-  const [placeholders, setPlaceholders] = useState(project.placeholders)
+  const [history, dispatchHistory] = useReducer(historyReducer, project.placeholders, startHistory)
+  const placeholders = history.present
+  const setPlaceholders = useCallback((update, step) => {
+    dispatchHistory({ type: "change", update, time: Date.now(), ...step })
+  }, [])
+  const handleUndo = useCallback(() => dispatchHistory({ type: "undo" }), [])
+  const handleRedo = useCallback(() => dispatchHistory({ type: "redo" }), [])
   const [selectedId, setSelectedId] = useState(null)
 
   // ── CSV & Mapping state ─────────────────────────────────────────────
   const [csvData, setCsvData] = useState({ headers: [], rows: [], warnings: [], fileName: null })
   const [mappings, setMappings] = useState(project.mappings) // { placeholderId: csvHeaderName }
   const [filenameHeader, setFilenameHeader] = useState(project.filenameHeader)
+
+  const [previewIndex, setPreviewIndex] = useState(null) // CSV row shown on the canvas, or null
 
   // ── Bulk generation state ────────────────────────────────────────────
   const [exportFormat, setExportFormat] = useState(project.exportFormat) // "pdf" | "png"
@@ -96,7 +110,8 @@ function Workspace({ project, storageError = null }) {
   // Handle CSV data ingestion
   const handleCsvData = useCallback((data) => {
     setCsvData(data)
-    
+    setPreviewIndex(null)
+
     // Keep earlier choices that still exist in this file, and match the rest by name
     const newMappings = {}
     placeholders.forEach(ph => {
@@ -114,39 +129,59 @@ function Workspace({ project, storageError = null }) {
 
   // Add a new placeholder near the center
   const handleAddPlaceholder = useCallback(() => {
-    const id = newId()
-    setPlaceholders((prev) => [
-      ...prev,
-      {
-        id,
-        key: "New Field",
-        x: 100 + Math.random() * 80,
-        y: 100 + Math.random() * 80,
-        width: 220,
-        height: 44,
-        fontSize: 20,
-        fontFamily: "Inter",
-        fontWeight: "Normal",
-        fontStyle: "normal",
-        align: "left",
-        color: "#1e293b",
-      },
-    ])
-    setSelectedId(id)
-  }, [])
+    const field = {
+      id: newId(),
+      key: "New Field",
+      x: 100 + Math.random() * 80,
+      y: 100 + Math.random() * 80,
+      width: 220,
+      height: 44,
+      fontSize: 20,
+      fontFamily: "Inter",
+      fontWeight: "Normal",
+      fontStyle: "normal",
+      align: "left",
+      color: "#1e293b",
+      shrinkToFit: true,
+    }
+    setPlaceholders((prev) => [...prev, field])
+    setSelectedId(field.id)
+  }, [setPlaceholders])
+
+  // Copy a field with its column, slightly offset so that both can be seen
+  const handleDuplicatePlaceholder = useCallback((id) => {
+    const original = placeholders.find((p) => p.id === id)
+    if (!original) return
+    const position = clampToCanvas({ x: original.x + 16, y: original.y + 16 }, original, canvasSizeRef.current)
+    const copy = { ...original, ...position, id: newId() }
+    setPlaceholders((prev) => [...prev, copy])
+    setMappings((prev) => (prev[id] ? { ...prev, [copy.id]: prev[id] } : prev))
+    setSelectedId(copy.id)
+  }, [placeholders, setPlaceholders])
+
+  // Move the selected field with the arrow keys
+  const handleNudge = useCallback((dx, dy) => {
+    setPlaceholders(
+      (prev) => prev.map((p) =>
+        p.id === selectedId ? { ...p, ...clampToCanvas({ x: p.x + dx, y: p.y + dy }, p, canvasSizeRef.current) } : p
+      ),
+      { group: `nudge-${selectedId}`, within: TYPING_PAUSE }
+    )
+  }, [selectedId, setPlaceholders])
 
   // Update position after drag
-  const handlePositionChange = useCallback((id, x, y) => {
-    setPlaceholders((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, x, y } : p))
+  const handlePositionChange = useCallback((id, x, y, gesture) => {
+    setPlaceholders(
+      (prev) => prev.map((p) => (p.id === id ? { ...p, x, y } : p)),
+      { group: gesture }
     )
-  }, [])
+  }, [setPlaceholders])
 
   // Update a property (key, fontSize, etc.)
   // When fontSize changes, auto-expand the placeholder height so text fits.
   const handlePropertyChange = useCallback((id, field, value) => {
-    setPlaceholders((prev) =>
-      prev.map((p) => {
+    setPlaceholders(
+      (prev) => prev.map((p) => {
         if (p.id !== id) return p
         const updated = { ...p, [field]: value }
         if (field === "fontSize") {
@@ -154,22 +189,24 @@ function Workspace({ project, storageError = null }) {
           if (updated.height < minH) updated.height = minH
         }
         return updated
-      })
+      }),
+      { group: `${field}-${id}`, within: TYPING_PAUSE }
     )
-  }, [])
+  }, [setPlaceholders])
 
   // Delete selected placeholder
   const handleDeletePlaceholder = useCallback((id) => {
     setPlaceholders((prev) => prev.filter((p) => p.id !== id))
     setSelectedId(null)
-  }, [])
+  }, [setPlaceholders])
 
   // Apply resize from corner drag (x, y, width, height all may change)
-  const handleResize = useCallback((id, dims) => {
-    setPlaceholders((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...dims } : p))
+  const handleResize = useCallback((id, dims, gesture) => {
+    setPlaceholders(
+      (prev) => prev.map((p) => (p.id === id ? { ...p, ...dims } : p)),
+      { group: gesture }
     )
-  }, [])
+  }, [setPlaceholders])
 
   // Canvas size tracked by the Canvas component – lifted up so BulkEngine can use it
   const handleCanvasSizeChange = useCallback((size) => {
@@ -212,6 +249,18 @@ function Workspace({ project, storageError = null }) {
       setGenProgress((prev) => ({ ...prev, isZipping: false, hasFailed: true }))
     }
   }, [csvData, csvFileName, placeholders, mappings, templateImage, exportFormat, filenameHeader])
+
+  useEditorShortcuts({
+    isPaused: isCsvModalOpen || genProgress.isOpen,
+    hasSelection: Boolean(selectedPlaceholder),
+    onUndo: handleUndo,
+    onRedo: handleRedo,
+    onSave: storageError ? null : autosave.saveNow,
+    onDuplicate: () => handleDuplicatePlaceholder(selectedId),
+    onDelete: () => handleDeletePlaceholder(selectedId),
+    onDeselect: () => setSelectedId(null),
+    onNudge: handleNudge,
+  })
 
   return (
     <div className="h-dvh w-full flex flex-col bg-background font-['Space_Grotesk'] pt-16">
@@ -324,31 +373,43 @@ function Workspace({ project, storageError = null }) {
           <Toolbar
             onOpenCsvModal={() => setIsCsvModalOpen(true)}
             onAddPlaceholder={handleAddPlaceholder}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            canUndo={history.past.length > 0}
+            canRedo={history.future.length > 0}
             onZoomIn={handleZoomIn}
             onZoomOut={handleZoomOut}
           />
         </div>
 
         {/* Center Canvas */}
-        <div className="flex-1 overflow-auto relative bg-[#f0f0ee] order-first md:order-none">
-          <Canvas
-            templateImage={templateImage}
-            placeholders={placeholders}
-            selectedId={selectedId}
-            onSelectId={(id) => { setSelectedId(id); if (id) setShowInspector(true) }}
-            onPositionChange={handlePositionChange}
-            onResize={handleResize}
-            onPropertyChange={handlePropertyChange}
-            onCanvasSizeChange={handleCanvasSizeChange}
-            onAutoZoom={handleAutoZoom}
-            zoom={zoom}
-          />
+        <div className="flex-1 min-w-0 min-h-0 flex flex-col order-first md:order-none">
+          <div className="flex-1 overflow-auto relative bg-[#f0f0ee]">
+            <Canvas
+              templateImage={templateImage}
+              placeholders={placeholders}
+              selectedId={selectedId}
+              onSelectId={(id) => { setSelectedId(id); if (id) setShowInspector(true) }}
+              onPositionChange={handlePositionChange}
+              onResize={handleResize}
+              onPropertyChange={handlePropertyChange}
+              onCanvasSizeChange={handleCanvasSizeChange}
+              onAutoZoom={handleAutoZoom}
+              previewRow={previewIndex === null ? null : csvData.rows[previewIndex]}
+              mappings={mappings}
+              zoom={zoom}
+            />
+          </div>
+          {csvData.rows.length > 0 && (
+            <PreviewBar rowIndex={previewIndex} rowCount={csvData.rows.length} onChange={setPreviewIndex} />
+          )}
         </div>
 
         {/* Right Properties Panel — sidebar on desktop, bottom sheet on mobile */}
         <PropertiesPanel
           placeholder={selectedPlaceholder}
           onPropertyChange={handlePropertyChange}
+          onDuplicate={handleDuplicatePlaceholder}
           onDelete={handleDeletePlaceholder}
           isOpen={showInspector}
           onClose={() => setShowInspector(false)}

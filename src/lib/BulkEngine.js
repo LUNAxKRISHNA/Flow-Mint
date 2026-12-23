@@ -4,8 +4,8 @@ const RENDER_SCALE = 2 // 2x for high-res
 const TEXT_PADDING = 8 // px, matches the horizontal padding of fields in the editor
 const FONT_WEIGHTS = { Bold: 700, Medium: 500 }
 
-function fontOf(ph) {
-  return `${ph.fontStyle} ${FONT_WEIGHTS[ph.fontWeight] ?? 400} ${ph.fontSize}px ${ph.fontFamily}, Inter, sans-serif`
+function fontOf(ph, size = ph.fontSize) {
+  return `${ph.fontStyle} ${FONT_WEIGHTS[ph.fontWeight] ?? 400} ${size}px ${ph.fontFamily}, Inter, sans-serif`
 }
 
 function textOf(ph, row, mappings) {
@@ -18,7 +18,7 @@ function textOf(ph, row, mappings) {
  * Canvas text silently falls back to another font if the web font isn't loaded yet,
  * so load every font (and the character subsets the data needs) up front.
  */
-async function loadFonts(rows, placeholders, mappings) {
+export async function loadFonts(rows, placeholders, mappings) {
   await Promise.all(
     placeholders.map((ph) => {
       const chars = new Set(rows.map((row) => textOf(ph, row, mappings)).join(""))
@@ -34,6 +34,18 @@ async function loadImage(src) {
   return img
 }
 
+/** Font size for text of the given width at full size: smaller when the field shrinks to fit. */
+export function fittedFontSize(ph, textWidth) {
+  const available = ph.width - 2 * TEXT_PADDING
+  if (!ph.shrinkToFit || textWidth <= available) return ph.fontSize
+  return Math.max(1, ph.fontSize * (available / textWidth))
+}
+
+/** Draw every field of one row. Coordinates are canvas pixels. */
+export function drawFields(ctx, placeholders, row, mappings) {
+  for (const ph of placeholders) drawField(ctx, ph, textOf(ph, row, mappings))
+}
+
 /** Draw one field: vertically centered, single line, clipped to its box. */
 function drawField(ctx, ph, text) {
   ctx.save()
@@ -42,6 +54,7 @@ function drawField(ctx, ph, text) {
   ctx.clip()
 
   ctx.font = fontOf(ph)
+  ctx.font = fontOf(ph, fittedFontSize(ph, ctx.measureText(text).width))
   ctx.fillStyle = "#1a1a1a" // kept if ph.color is not a valid color
   ctx.fillStyle = ph.color
   ctx.textAlign = ph.align
@@ -199,7 +212,7 @@ export async function runBulkGeneration({
     ctx.fillStyle = "#ffffff"
     ctx.fillRect(0, 0, canvasSize.w, canvasSize.h)
     if (background) ctx.drawImage(background, 0, 0, canvasSize.w, canvasSize.h)
-    for (const ph of placeholders) drawField(ctx, ph, textOf(ph, row, mappings))
+    drawFields(ctx, placeholders, row, mappings)
 
     let bytes
     if (isPdf) {

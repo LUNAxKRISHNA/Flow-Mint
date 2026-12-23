@@ -34,7 +34,9 @@ src/
 ├── components/
 │   ├── editor/
 │   │   ├── Canvas.jsx            Template and draggable, resizable fields
-│   │   ├── Toolbar.jsx           Add field, upload CSV, zoom
+│   │   ├── DataPreview.jsx       One CSV row drawn over the template
+│   │   ├── PreviewBar.jsx        Turns the preview on and picks the row
+│   │   ├── Toolbar.jsx           Add field, upload CSV, undo, zoom
 │   │   ├── PropertiesPanel.jsx   Field inspector
 │   │   ├── CsvUploadModal.jsx    CSV upload and column mapping
 │   │   └── GenerationProgress.jsx
@@ -45,6 +47,9 @@ src/
 └── lib/
     ├── BulkEngine.js         Rendering, PDF writing, ZIP creation
     ├── csv.js                CSV reading and column matching
+    ├── geometry.js           Keeping fields on the canvas, centre snapping
+    ├── history.js            Undo and redo
+    ├── useEditorShortcuts.js Keyboard shortcuts
     ├── projects.js           Saved projects in IndexedDB
     ├── autosave.js           Decides when to save
     ├── useAutosave.js        Connects autosave to the editor
@@ -78,7 +83,7 @@ The page then stores a new project, with a small thumbnail for the project list,
 
 | State | Shape |
 | --- | --- |
-| `placeholders` | Array of fields, shown below |
+| `history` | Undo steps; `history.present` is `placeholders`, the array of fields shown below |
 | `csvData` | `{ headers, rows, warnings, fileName, size }`, where each row is an object keyed by header |
 | `mappings` | `{ [placeholderId]: header }` |
 | `filenameHeader` | Header used for filenames, or empty for the first column |
@@ -97,9 +102,12 @@ Everything except the CSV rows is saved; see [Saving](#6-saving).
   fontWeight: "Bold",     // "Normal" | "Medium" | "Bold"
   fontStyle: "normal",    // "normal" | "italic"
   align: "center",        // "left" | "center" | "right"
-  color: "#1f5a38"
+  color: "#1f5a38",
+  shrinkToFit: true       // missing in older projects, which means false
 }
 ```
+
+Changes to fields go through `setPlaceholders(update, step)`. Give related changes the same `step.group`, and undo treats them as one step: a whole drag, or typing without a pause.
 
 ### 3. Coordinates
 
@@ -111,13 +119,15 @@ Everything except the CSV rows is saved; see [Saving](#6-saving).
 
 `handleCsvData` in `Editor.jsx` keeps existing mappings to columns that are still present. `matchHeader` maps the other fields, ignoring case, spaces, and punctuation: it looks for the same name first, then for a column where either name contains the other.
 
+`DataPreview.jsx` shows a row on the template with `drawFields`, the same function the export uses, so the two cannot drift apart.
+
 ### 5. Generation
 
 `runBulkGeneration` in `BulkEngine.js`:
 
 1. Loads the template and every font needed. Canvas silently uses a fallback font if a web font has not loaded.
 2. Creates one canvas at twice the editor size and reuses it for every row.
-3. For each row, draws the template and then each field, on one line and clipped to its box.
+3. For each row, draws the template and then each field, on one line, shrunk to fit if the field asks for it, and clipped to its box.
 4. Encodes the canvas. PNG output is used directly. PDF output is a JPEG at 95% quality, wrapped by `jpegToPdf` in a minimal single-page PDF, with the page size converted from px to pt at 96 dpi.
 5. Yields to the browser every five rows so the progress window can update.
 6. Stores all files in an uncompressed ZIP, since JPEG and PNG are already compressed, and starts the download.

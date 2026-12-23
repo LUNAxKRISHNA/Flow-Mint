@@ -1,11 +1,11 @@
-import { Type, AlignLeft, AlignCenter, AlignRight, Trash2, Italic, X } from "lucide-react"
+import { Type, AlignLeft, AlignCenter, AlignRight, Copy, Trash2, Italic, X } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { FONT_LIST } from "@/constants/fonts"
 
-export default function PropertiesPanel({ placeholder, onPropertyChange, onDelete, isOpen = false, onClose }) {
+export default function PropertiesPanel({ placeholder, onPropertyChange, onDuplicate, onDelete, isOpen = false, onClose }) {
   // Shared sheet class: fixed bottom sheet on mobile, static sidebar on desktop
   const sheetClass = [
     // Mobile: fixed bottom sheet
@@ -189,6 +189,20 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDelet
                     </div>
                   </div>
 
+                  {/* Shrink to fit */}
+                  <label className="flex items-start gap-2 pt-1 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={placeholder.shrinkToFit ?? false}
+                      onChange={(e) => onPropertyChange(placeholder.id, "shrinkToFit", e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-[#39FF14]"
+                    />
+                    <span className="text-xs">
+                      Shrink text to fit
+                      <span className="block text-muted-foreground">Makes long values smaller instead of cutting them off</span>
+                    </span>
+                  </label>
+
                   {/* Color */}
                   <div className="space-y-1 pt-1">
                     <Label className="text-xs">Text Color</Label>
@@ -227,16 +241,18 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDelet
               </div>
             </ScrollArea>
 
-            {/* Delete footer */}
-            <div className="p-4 border-t border-border/30 flex-shrink-0">
+            {/* Actions footer */}
+            <div className="p-4 border-t border-border/30 flex-shrink-0 flex gap-2">
+              <Button variant="outline" size="sm" className="flex-1" onClick={() => onDuplicate(placeholder.id)}>
+                <Copy /> Duplicate
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full text-red-500 border-red-200 hover:bg-red-50 hover:text-red-600 transition-colors"
+                className="flex-1 text-red-500 border-red-200 hover:bg-red-50 hover:text-red-600 transition-colors"
                 onClick={() => onDelete(placeholder.id)}
               >
-                <Trash2 className="h-3.5 w-3.5 mr-2" />
-                Remove Field
+                <Trash2 /> Remove
               </Button>
             </div>
           </>

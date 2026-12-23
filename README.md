@@ -31,7 +31,8 @@ There is no account and no backend. Your template and data are processed on your
 | Feature | Details |
 | --- | --- |
 | **Image and PDF templates** | PNG, JPG, WebP, or the first page of a PDF |
-| **Visual editor** | Drag, resize, and rename fields directly on the template |
+| **Visual editor** | Drag, resize, and rename fields on the template, with centre snapping and undo |
+| **Data preview** | See any CSV row on the template before you export |
 | **Typography controls** | 12 font families, with size, weight, italic, alignment, and colour |
 | **Automatic mapping** | Fields are matched to similarly named CSV columns, and any match can be changed |
 | **Saved projects** | Work saves itself in your browser, ready to reopen, rename, or copy |

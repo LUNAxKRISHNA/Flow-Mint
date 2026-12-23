@@ -102,7 +102,7 @@ Click **Preview data** below the template to see a real row in place of the fiel
 
 ## 4. Generate the documents
 
-Choose a format next to the **Generate** button, then click **Generate**. The file downloads when the batch is finished. **Cancel** stops it, and nothing is downloaded.
+Choose a format next to the **Generate** button, then click **Generate**. If you have not added a CSV yet, the upload window opens first. The file downloads when the batch is finished. **Cancel** stops it, and nothing is downloaded.
 
 ![Generation complete](images/generation-complete.png)
 

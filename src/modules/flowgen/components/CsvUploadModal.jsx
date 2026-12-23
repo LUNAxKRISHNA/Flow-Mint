@@ -45,7 +45,6 @@ export default function CsvUploadModal({
       })
 
       if (data.rows.length > MAX_ROWS) {
-        setError(`This file has ${data.rows.length} rows. The limit is ${MAX_ROWS}, so split it into smaller files.`)
         setIsParsing(false)
         return
       }
@@ -60,6 +59,11 @@ export default function CsvUploadModal({
       setIsParsing(false)
     }
   }
+
+  const tooManyRows = csvData.rows.length > MAX_ROWS
+    ? `This file has ${csvData.rows.length} rows. The limit is ${MAX_ROWS}, so split it into smaller files.`
+    : null
+  const problem = error ?? tooManyRows
 
   const mappedCount = placeholders.filter(ph => mappings[ph.id]).length
 
@@ -96,6 +100,13 @@ export default function CsvUploadModal({
           </div>
 
           <div className="p-4 sm:p-6">
+            {problem && (
+              <div role="alert" className="mb-6 p-3 bg-red-500/10 border border-red-500/20 rounded flex items-center gap-3 text-red-600 text-xs">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                {problem}
+              </div>
+            )}
+
             <TabsContent value="upload" className="m-0 focus-visible:outline-none flex flex-col gap-6">
               {missingFileName && (
                 <div role="status" className="p-3 bg-amber-500/10 border border-amber-500/30 rounded flex gap-3 text-xs text-foreground/80">
@@ -126,13 +137,6 @@ export default function CsvUploadModal({
                 />
                 {!isParsing && <Button variant="secondary" className="font-mono text-[10px] tracking-widest uppercase">Browse Filesystem</Button>}
               </div>
-
-              {error && (
-                <div role="alert" className="p-3 bg-red-500/10 border border-red-500/20 rounded flex items-center gap-3 text-red-600 text-xs">
-                  <AlertCircle className="h-4 w-4 shrink-0" />
-                  {error}
-                </div>
-              )}
 
               {csvData.fileName && !isParsing && (
                 <div className="flex items-center justify-between p-4 border border-primary/20 rounded bg-primary/5 animate-fade-up">

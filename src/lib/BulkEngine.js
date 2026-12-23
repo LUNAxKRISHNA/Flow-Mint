@@ -69,7 +69,7 @@ async function canvasToBytes(canvas, type, quality) {
  * @param {{ w: number, h: number }} page   - Page dimensions in pt.
  * @returns {Uint8Array}
  */
-function jpegToPdf(jpeg, pixels, page) {
+export function jpegToPdf(jpeg, pixels, page) {
   const encoder = new TextEncoder()
   const chunks = []
   const offsets = []
@@ -122,7 +122,7 @@ function jpegToPdf(jpeg, pixels, page) {
  * @param {string} ext
  * @returns {string}
  */
-function rowFilename(row, index, ext, filenameHeader) {
+export function rowFilename(row, index, ext, filenameHeader) {
   const val = filenameHeader ? row[filenameHeader] : Object.values(row)[0]
   
   // Create a safe slug: alphanumeric, underscores, hyphens
@@ -143,7 +143,7 @@ function rowFilename(row, index, ext, filenameHeader) {
  * @param {Set<string>} taken - Lowercased names used so far; the result is added to it.
  * @returns {string}
  */
-function uniqueFilename(filename, taken) {
+export function uniqueFilename(filename, taken) {
   const dot = filename.lastIndexOf(".")
   let name = filename
   for (let n = 2; taken.has(name.toLowerCase()); n++) {

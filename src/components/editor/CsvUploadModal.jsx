@@ -1,8 +1,9 @@
 import { useState, useRef } from "react"
-import { UploadCloud, FileSpreadsheet, CheckCircle2, ChevronRight, AlertCircle } from "lucide-react"
+import { UploadCloud, FileSpreadsheet, CheckCircle2, ChevronRight, AlertCircle, TriangleAlert } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { parseCsv, CsvError } from "@/lib/csv"
 
 export default function CsvUploadModal({ 
   isOpen, 
@@ -20,60 +21,42 @@ export default function CsvUploadModal({
   const [error, setError] = useState(null)
   const fileInputRef = useRef(null)
 
-  const handleFileUpload = (e) => {
+  const handleFileUpload = async (e) => {
     const file = e.target.files?.[0]
+    e.target.value = "" // lets the same file be picked again after fixing it
     if (!file) return
 
-    if (!file.name.endsWith(".csv")) {
-      setError("Please upload a valid CSV file.")
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      setError("This is not a CSV file. In Excel or Google Sheets, save or download it as CSV first.")
       return
     }
 
     setIsParsing(true)
     setError(null)
 
-    const reader = new FileReader()
-    reader.onload = (event) => {
-      try {
-        const text = event.target.result
-        const lines = text.split(/\r?\n/).filter(line => line.trim() !== "")
-        
-        if (lines.length < 1) throw new Error("File is empty")
+    try {
+      const data = await parseCsv(file)
+      onCsvData({
+        ...data,
+        fileName: file.name,
+        size: (file.size / 1024).toFixed(1) + " KB"
+      })
 
-        // Basic CSV parsing (handles simple commas, could be improved for quotes)
-        const headers = lines[0].split(",").map(h => h.trim().replace(/^["']|["']$/g, ""))
-        const rows = lines.slice(1).map(line => {
-          const values = line.split(",").map(v => v.trim().replace(/^["']|["']$/g, ""))
-          const row = {}
-          headers.forEach((header, i) => {
-            row[header] = values[i] || ""
-          })
-          return row
-        })
-
-        onCsvData({
-          headers,
-          rows,
-          fileName: file.name,
-          size: (file.size / 1024).toFixed(1) + " KB"
-        })
-
-        if (rows.length > 100) {
-          setError(`SYSTEM_OVERLOAD: Detected ${rows.length} records. The current module is limited to 100 records per batch for stability.`);
-          setIsParsing(false);
-          return;
-        }
-        
-        setTimeout(() => {
-          setIsParsing(false)
-          setActiveTab("map")
-        }, 800)
-      } catch {
-        setError("Failed to parse CSV. Ensure it is correctly formatted.")
+      if (data.rows.length > 100) {
+        setError(`This file has ${data.rows.length} rows. The limit is 100, so split it into smaller files.`)
         setIsParsing(false)
+        return
       }
+
+      setTimeout(() => {
+        setIsParsing(false)
+        setActiveTab("map")
+      }, 800)
+    } catch (err) {
+      if (!(err instanceof CsvError)) console.error("Could not read CSV:", err)
+      setError(err instanceof CsvError ? err.message : "This file could not be read. Try again.")
+      setIsParsing(false)
     }
-    reader.readAsText(file)
   }
 
   const mappedCount = placeholders.filter(ph => mappings[ph.id]).length
@@ -136,7 +119,7 @@ export default function CsvUploadModal({
               </div>
 
               {error && (
-                <div className="p-3 bg-red-500/10 border border-red-500/20 rounded flex items-center gap-3 text-red-500 text-xs font-mono">
+                <div role="alert" className="p-3 bg-red-500/10 border border-red-500/20 rounded flex items-center gap-3 text-red-600 text-xs">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   {error}
                 </div>
@@ -159,6 +142,15 @@ export default function CsvUploadModal({
             </TabsContent>
 
             <TabsContent value="map" className="m-0 focus-visible:outline-none space-y-6">
+              {csvData.warnings.length > 0 && (
+                <div role="status" className="p-3 bg-amber-500/10 border border-amber-500/30 rounded flex gap-3 text-xs text-foreground/80">
+                  <TriangleAlert className="h-4 w-4 shrink-0 text-amber-600" />
+                  <ul className="space-y-1">
+                    {csvData.warnings.map(warning => <li key={warning}>{warning}</li>)}
+                  </ul>
+                </div>
+              )}
+
               <div className="flex justify-between items-center">
                 <span className="font-mono text-[10px] tracking-[0.2em] text-foreground/60 uppercase font-semibold">Pipeline Mapping</span>
                 <div className="flex items-center gap-2">
@@ -210,7 +202,7 @@ export default function CsvUploadModal({
                         placeholder={ph} 
                         headers={csvData.headers} 
                         mapping={mappings[ph.id]}
-                        sampleValue={csvData.rows[0]?.[mappings[ph.id]]}
+                        rows={csvData.rows}
                         onUpdate={(header) => onUpdateMapping(ph.id, header)}
                       />
                     ))
@@ -276,7 +268,10 @@ export default function CsvUploadModal({
   )
 }
 
-function MappingRow({ placeholder, headers, mapping, sampleValue, onUpdate }) {
+function MappingRow({ placeholder, headers, mapping, rows, onUpdate }) {
+  const sampleValue = rows.find(row => row[mapping])?.[mapping]
+  const emptyCount = mapping ? rows.filter(row => !row[mapping]).length : 0
+
   return (
     <div className="grid grid-cols-2 p-3 items-center hover:bg-primary/5 transition-colors group">
       <div className="flex flex-col">
@@ -296,6 +291,11 @@ function MappingRow({ placeholder, headers, mapping, sampleValue, onUpdate }) {
         {mapping && (
           <p className="text-[10px] font-mono text-foreground/60 truncate pl-1 font-medium">
             SAMPLE: <span className="text-foreground/80 font-bold">{sampleValue || "NULL"}</span>
+          </p>
+        )}
+        {emptyCount > 0 && (
+          <p className="text-[11px] text-amber-700 pl-1">
+            Empty in {emptyCount} of {rows.length} rows
           </p>
         )}
       </div>

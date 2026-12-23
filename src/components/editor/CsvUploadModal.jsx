@@ -68,7 +68,7 @@ export default function CsvUploadModal({
           setIsParsing(false)
           setActiveTab("map")
         }, 800)
-      } catch (err) {
+      } catch {
         setError("Failed to parse CSV. Ensure it is correctly formatted.")
         setIsParsing(false)
       }

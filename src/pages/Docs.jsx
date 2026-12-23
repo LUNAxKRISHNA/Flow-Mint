@@ -1,7 +1,6 @@
-import React from "react"
 import * as m from "framer-motion/m"
 import { useNavigate } from "react-router-dom"
-import { ArrowLeft, Database, FileText, Zap, Layout, ArrowRight } from "lucide-react"
+import { ArrowLeft, Database, Zap, Layout, ArrowRight } from "lucide-react"
 import Footer from "@/components/layout/Footer"
 
 const Section = ({ title, icon: Icon, children, delay = 0 }) => (

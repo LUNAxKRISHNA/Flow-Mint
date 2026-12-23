@@ -142,11 +142,6 @@ function DraggablePlaceholder({
   const resizeState = useRef(null)
   const dragState = useRef(null)
 
-  // Keep edit value in sync with external key changes (e.g. PropertiesPanel)
-  useEffect(() => {
-    if (!isEditing) setEditValue(ph.key)
-  }, [ph.key, isEditing])
-
   // Auto-focus & select text when editing starts
   useEffect(() => {
     if (isEditing) {
@@ -304,6 +299,7 @@ function DraggablePlaceholder({
       onDoubleClick={(e) => {
         e.stopPropagation()
         onSelect()
+        setEditValue(ph.key)
         setIsEditing(true)
       }}
     >

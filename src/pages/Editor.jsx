@@ -32,7 +32,7 @@ export default function Editor() {
   // ── Bulk generation state ────────────────────────────────────────────
   const [exportFormat, setExportFormat] = useState("pdf") // "pdf" | "png"
   const [showFormatMenu, setShowFormatMenu] = useState(false)
-  const [genProgress, setGenProgress] = useState({ isOpen: false, current: 0, total: 0, isZipping: false, isDone: false })
+  const [genProgress, setGenProgress] = useState({ isOpen: false, current: 0, total: 0, isZipping: false, isDone: false, hasFailed: false })
 
   const canvasSizeRef = useRef({ w: 794, h: 1123 })
   const [zoom, setZoom] = useState(1)
@@ -142,7 +142,7 @@ export default function Editor() {
       alert(`SYSTEM LIMIT: You are attempting to generate ${csvData.rows.length} files. The Standard Module is capped at 100 files per batch to ensure performance. Please reduce your data source rows.`)
       return
     }
-    setGenProgress({ isOpen: true, current: 0, total: csvData.rows.length, isZipping: false, isDone: false })
+    setGenProgress({ isOpen: true, current: 0, total: csvData.rows.length, isZipping: false, isDone: false, hasFailed: false })
 
     try {
       await runBulkGeneration({
@@ -161,7 +161,7 @@ export default function Editor() {
       setGenProgress((prev) => ({ ...prev, isZipping: false, isDone: true }))
     } catch (err) {
       console.error("Bulk generation failed:", err)
-      setGenProgress((prev) => ({ ...prev, isOpen: false }))
+      setGenProgress((prev) => ({ ...prev, isZipping: false, hasFailed: true }))
     }
   }, [csvData, placeholders, mappings, templateImage, exportFormat, filenameHeader])
 
@@ -314,7 +314,8 @@ export default function Editor() {
         format={exportFormat}
         isZipping={genProgress.isZipping}
         isDone={genProgress.isDone}
-        onClose={() => setGenProgress((p) => ({ ...p, isOpen: false, isDone: false }))}
+        hasFailed={genProgress.hasFailed}
+        onClose={() => setGenProgress((p) => ({ ...p, isOpen: false }))}
       />
     </div>
   )

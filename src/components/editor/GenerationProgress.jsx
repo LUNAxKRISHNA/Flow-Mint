@@ -1,6 +1,6 @@
 import * as m from "framer-motion/m"
 import { AnimatePresence } from "framer-motion"
-import { Zap, FileArchive, CheckCircle2, X } from "lucide-react"
+import { Zap, FileArchive, CheckCircle2, AlertCircle, X } from "lucide-react"
 
 /**
  * @param {Object} props
@@ -10,7 +10,8 @@ import { Zap, FileArchive, CheckCircle2, X } from "lucide-react"
  * @param {"pdf"|"png"} props.format
  * @param {boolean} props.isZipping     - True when compiling the final ZIP
  * @param {boolean} props.isDone        - True when ZIP has been downloaded
- * @param {() => void} props.onClose    - Only active after done
+ * @param {boolean} props.hasFailed     - True when the export stopped with an error
+ * @param {() => void} props.onClose    - Only active after done or failed
  */
 export default function GenerationProgress({
   isOpen,
@@ -19,11 +20,16 @@ export default function GenerationProgress({
   format,
   isZipping,
   isDone,
+  hasFailed,
   onClose,
 }) {
   const pct = total > 0 ? Math.round((current / total) * 100) : 0
 
-  const statusLabel = isDone
+  const isRunning = !isDone && !hasFailed
+
+  const statusLabel = hasFailed
+    ? "Export failed. Your fields and data are still here, so you can try again."
+    : isDone
     ? "COMPLETE — ZIP DOWNLOADED"
     : isZipping
     ? "COMPILING ARCHIVE..."
@@ -66,7 +72,7 @@ export default function GenerationProgress({
               <span className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-[#39FF14]/50" />
 
               {/* Scan line */}
-              {!isDone && (
+              {isRunning && (
                 <m.div
                   className="absolute left-0 right-0 h-px pointer-events-none"
                   style={{ background: "linear-gradient(90deg, transparent, rgba(57,255,20,0.5), transparent)" }}
@@ -83,7 +89,9 @@ export default function GenerationProgress({
                       className="w-8 h-8 flex items-center justify-center"
                       style={{ border: "1px solid rgba(57,255,20,0.3)", background: "rgba(57,255,20,0.08)" }}
                     >
-                      {isDone ? (
+                      {hasFailed ? (
+                        <AlertCircle className="h-4 w-4 text-red-400" />
+                      ) : isDone ? (
                         <CheckCircle2 className="h-4 w-4 text-[#39FF14]" />
                       ) : isZipping ? (
                         <FileArchive className="h-4 w-4 text-[#39FF14]" />
@@ -106,9 +114,10 @@ export default function GenerationProgress({
                     </div>
                   </div>
 
-                  {isDone && (
+                  {!isRunning && (
                     <button
                       onClick={onClose}
+                      aria-label="Close"
                       className="opacity-40 hover:opacity-100 transition-opacity text-white"
                     >
                       <X className="h-4 w-4" />
@@ -139,7 +148,7 @@ export default function GenerationProgress({
                     transition={{ duration: 0.3 }}
                   />
                   {/* Shimmer */}
-                  {!isDone && (
+                  {isRunning && (
                     <m.div
                       className="absolute top-0 h-full w-16 pointer-events-none"
                       style={{ background: "linear-gradient(90deg, transparent, rgba(57,255,20,0.6), transparent)" }}
@@ -151,7 +160,8 @@ export default function GenerationProgress({
 
                 {/* Status */}
                 <p className="font-mono text-[10px] tracking-[0.15em] uppercase"
-                  style={{ color: isDone ? "rgba(57,255,20,0.8)" : "rgba(255,255,255,0.35)" }}
+                  role={hasFailed ? "alert" : undefined}
+                  style={{ color: hasFailed ? "#f87171" : isDone ? "rgba(57,255,20,0.8)" : "rgba(255,255,255,0.35)" }}
                 >
                   {statusLabel}
                 </p>

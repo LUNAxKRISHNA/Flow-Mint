@@ -15,7 +15,7 @@ flowchart LR
     E <--> C[Canvas.jsx]
     E <--> P[PropertiesPanel.jsx]
     E -- "rows, placeholders,<br>mappings" --> B[BulkEngine.js]
-    B --> Z[ZIP download]
+    B --> Z[ZIP or PDF download]
 ```
 
 ## Source layout
@@ -43,9 +43,15 @@ src/
 │   ├── landing/              Landing page sections and scroll animations
 │   ├── layout/               Navbar and footer
 │   └── ui/                   shadcn-style wrappers, mostly around Radix UI
-├── constants/fonts.js        Fonts offered in the inspector
+├── constants/
+│   ├── export.js             Export formats and the row limit
+│   └── fonts.js              Fonts offered in the inspector
 └── lib/
-    ├── BulkEngine.js         Rendering, PDF writing, ZIP creation
+    ├── BulkEngine.js         Draws the rows and downloads the result
+    ├── encoder.js            Turns drawn pages into JPEG or PNG
+    ├── encode.worker.js      Does that in the background
+    ├── pdf.js                PDF writer
+    ├── zip.js                ZIP writer
     ├── csv.js                CSV reading and column matching
     ├── geometry.js           Keeping fields on the canvas, centre snapping
     ├── history.js            Undo and redo
@@ -87,7 +93,7 @@ The page then stores a new project, with a small thumbnail for the project list,
 | `csvData` | `{ headers, rows, warnings, fileName, size }`, where each row is an object keyed by header |
 | `mappings` | `{ [placeholderId]: header }` |
 | `filenameHeader` | Header used for filenames, or empty for the first column |
-| `exportFormat` | `"pdf"` or `"png"` |
+| `exportFormat` | A key of `EXPORT_FORMATS`: `"pdf"`, `"png"`, or `"combined-pdf"` |
 
 Everything except the CSV rows is saved; see [Saving](#6-saving).
 
@@ -125,14 +131,21 @@ Changes to fields go through `setPlaceholders(update, step)`. Give related chang
 
 `runBulkGeneration` in `BulkEngine.js`:
 
-1. Loads the template and every font needed. Canvas silently uses a fallback font if a web font has not loaded.
-2. Creates one canvas at twice the editor size and reuses it for every row.
-3. For each row, draws the template and then each field, on one line, shrunk to fit if the field asks for it, and clipped to its box.
-4. Encodes the canvas. PNG output is used directly. PDF output is a JPEG at 95% quality, wrapped by `jpegToPdf` in a minimal single-page PDF, with the page size converted from px to pt at 96 dpi.
-5. Yields to the browser every five rows so the progress window can update.
-6. Stores all files in an uncompressed ZIP, since JPEG and PNG are already compressed, and starts the download.
+1. Draws the template once at twice the editor size, and loads every font needed. Canvas silently uses a fallback font if a web font has not loaded.
+2. Creates one canvas of the same size and reuses it for every row.
+3. For each row, copies the template and draws each field, on one line, shrunk to fit if the field asks for it, and clipped to its box.
+4. Hands a copy to one of up to four workers, which encode it as PNG, or as JPEG at 95% quality for PDFs. The next row is drawn in the meantime.
+5. Wraps JPEGs in minimal PDFs with `jpegsToPdf`, one per row or all in one. The page size is converted from px to pt at 96 dpi.
+6. Stores separate files in an uncompressed ZIP, since JPEG and PNG are already compressed, and starts the download.
 
-All generated files are held in memory until the ZIP is built. The limit of 100 rows is enforced in `handleGenerate`, and the CSV dialog also warns about it.
+Things to keep in mind when changing this:
+
+- **The canvases use `willReadFrequently`.** It keeps them in ordinary memory. Copying pages back from the graphics card was slower than drawing them.
+- **Encoding does not use `canvas.toBlob`**, except in browsers without `OffscreenCanvas`. It runs only when the page is idle, which is rare while the progress window animates.
+- **Finished files are kept as blobs**, never as arrays, so the browser can store them outside the page. In a test with 500 rows, the page stayed under 200 MB while the files took 370 MB.
+- **Cancelling** goes through an `AbortSignal`. Leaving the editor cancels too.
+
+`MAX_ROWS` in `constants/export.js` is the row limit. An export expected to be over 2 GB stops early with an `ExportError`.
 
 ### 6. Saving
 

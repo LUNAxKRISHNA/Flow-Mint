@@ -1,4 +1,7 @@
-import { zipSync } from "fflate"
+import { EXPORT_FORMATS } from "@/constants/export"
+import { createEncoder, ENCODER_COUNT } from "./encoder"
+import { jpegsToPdf } from "./pdf"
+import { createZip } from "./zip"
 
 const RENDER_SCALE = 2 // 2x for high-res
 const TEXT_PADDING = 8 // px, matches the horizontal padding of fields in the editor
@@ -27,11 +30,30 @@ export async function loadFonts(rows, placeholders, mappings) {
   )
 }
 
-async function loadImage(src) {
-  const img = new Image()
-  img.src = src
-  await img.decode()
-  return img
+/**
+ * A canvas at export size. It is kept in ordinary memory, because copying pages back from
+ * the graphics card is slower than drawing them.
+ */
+function createPage({ w, h }) {
+  const canvas = document.createElement("canvas")
+  canvas.width = w * RENDER_SCALE
+  canvas.height = h * RENDER_SCALE
+  return { canvas, ctx: canvas.getContext("2d", { willReadFrequently: true }) }
+}
+
+/** The template on white at export size, so that it is decoded and scaled only once. */
+async function renderBackground(templateImage, canvasSize) {
+  const { canvas, ctx } = createPage(canvasSize)
+  ctx.fillStyle = "#ffffff"
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  if (templateImage) {
+    const img = new Image()
+    img.src = templateImage
+    await img.decode()
+    ctx.imageSmoothingQuality = "high"
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+  }
+  return canvas
 }
 
 /** Font size for text of the given width at full size: smaller when the field shrinks to fit. */
@@ -69,63 +91,10 @@ function drawField(ctx, ph, text) {
   ctx.restore()
 }
 
-async function canvasToBytes(canvas, type, quality) {
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, quality))
-  if (!blob) throw new Error("Could not encode the rendered page")
-  return new Uint8Array(await blob.arrayBuffer())
-}
+const MAX_TOTAL_BYTES = 2 * 1024 ** 3 // well inside the 4 GB that a ZIP can hold
 
-/**
- * Build a single-page PDF whose page is filled by one JPEG.
- * @param {Uint8Array} jpeg
- * @param {{ w: number, h: number }} pixels - JPEG dimensions.
- * @param {{ w: number, h: number }} page   - Page dimensions in pt.
- * @returns {Uint8Array}
- */
-export function jpegToPdf(jpeg, pixels, page) {
-  const encoder = new TextEncoder()
-  const chunks = []
-  const offsets = []
-  let length = 0
-
-  const write = (data) => {
-    const bytes = typeof data === "string" ? encoder.encode(data) : data
-    chunks.push(bytes)
-    length += bytes.length
-  }
-  const writeObject = (...parts) => {
-    offsets.push(length)
-    write(`${offsets.length} 0 obj\n`)
-    parts.forEach(write)
-    write("\nendobj\n")
-  }
-
-  const content = `q ${page.w} 0 0 ${page.h} 0 0 cm /Im0 Do Q`
-
-  write("%PDF-1.4\n")
-  writeObject("<</Type/Catalog/Pages 2 0 R>>")
-  writeObject("<</Type/Pages/Kids[3 0 R]/Count 1>>")
-  writeObject(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${page.w} ${page.h}]/Contents 4 0 R/Resources<</XObject<</Im0 5 0 R>>>>>>`)
-  writeObject(`<</Length ${content.length}>>\nstream\n${content}\nendstream`)
-  writeObject(
-    `<</Type/XObject/Subtype/Image/Width ${pixels.w}/Height ${pixels.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpeg.length}>>\nstream\n`,
-    jpeg,
-    "\nendstream"
-  )
-
-  const xrefStart = length
-  const entries = offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("")
-  write(`xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n${entries}`)
-  write(`trailer\n<</Size ${offsets.length + 1}/Root 1 0 R>>\nstartxref\n${xrefStart}\n%%EOF\n`)
-
-  const pdf = new Uint8Array(length)
-  let position = 0
-  for (const chunk of chunks) {
-    pdf.set(chunk, position)
-    position += chunk.length
-  }
-  return pdf
-}
+/** A problem with an export that the user can fix. The message is shown to them. */
+export class ExportError extends Error {}
 
 /**
  * Generate a filename for a given row index.
@@ -166,8 +135,68 @@ export function uniqueFilename(filename, taken) {
   return name
 }
 
+function download(blob, filename) {
+  const link = document.createElement("a")
+  link.href = URL.createObjectURL(blob)
+  link.download = filename
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000) // large files can take a while to start
+}
+
 /**
- * Core bulk generation function.
+ * Render every row and return the images in order.
+ * Rows are drawn one at a time while earlier ones are still being encoded.
+ */
+async function renderRows({ rows, placeholders, mappings, templateImage, canvasSize, type, onProgress, signal }) {
+  const [background] = await Promise.all([
+    renderBackground(templateImage, canvasSize),
+    loadFonts(rows, placeholders, mappings),
+  ])
+
+  const { canvas, ctx } = createPage(canvasSize)
+  ctx.scale(RENDER_SCALE, RENDER_SCALE)
+
+  const images = new Array(rows.length)
+  let next = 0
+  let done = 0
+  let bytes = 0
+
+  const work = async (encoder) => {
+    while (next < rows.length) {
+      signal?.throwIfAborted()
+      const i = next++
+
+      ctx.drawImage(background, 0, 0, canvasSize.w, canvasSize.h)
+      drawFields(ctx, placeholders, rows[i], mappings)
+
+      images[i] = await encoder.encode(canvas)
+      signal?.throwIfAborted()
+      done++
+      bytes += images[i].size
+      // Judge from the first few files instead of failing near the end
+      if (done >= Math.min(10, rows.length) && (bytes / done) * rows.length > MAX_TOTAL_BYTES) {
+        throw new ExportError("These files would be over 2 GB together. Use PDF, or split the CSV into smaller files.")
+      }
+      onProgress(done, rows.length)
+      await new Promise((resolve) => setTimeout(resolve, 0)) // lets the page redraw
+    }
+  }
+
+  const cancelled = new Promise((_, reject) => {
+    signal?.addEventListener("abort", () => reject(signal.reason), { once: true })
+  })
+  const encoders = Array.from({ length: Math.min(ENCODER_COUNT, rows.length) }, () => createEncoder(type))
+  try {
+    await Promise.race([Promise.all(encoders.map(work)), cancelled])
+  } finally {
+    next = rows.length // after an error or cancel, start no more rows
+    encoders.forEach((encoder) => encoder.close())
+  }
+  return { images, pixels: { w: canvas.width, h: canvas.height } }
+}
+
+/**
+ * Create one document per row and download them.
  *
  * @param {Object} options
  * @param {Object[]} options.rows          - Array of CSV row objects.
@@ -175,71 +204,31 @@ export function uniqueFilename(filename, taken) {
  * @param {Object}   options.mappings      - { placeholderId: csvHeaderName }
  * @param {string}   options.templateImage - DataURL of the background template.
  * @param {{ w: number, h: number }} options.canvasSize - Canvas dimensions in px.
- * @param {"pdf"|"png"} options.exportFormat
- * @param {(current: number, total: number) => void} options.onProgress - Progress callback.
+ * @param {keyof EXPORT_FORMATS} options.exportFormat
+ * @param {string}   options.filenameHeader - Column used to name the files.
+ * @param {(current: number, total: number) => void} options.onProgress
+ * @param {AbortSignal} [options.signal]   - Cancels the export, which then throws an AbortError.
+ * @throws {ExportError} when the export is too large
  */
-export async function runBulkGeneration({
-  rows,
-  placeholders,
-  mappings,
-  templateImage,
-  canvasSize,
-  exportFormat,
-  filenameHeader,
-  onProgress,
-}) {
-  const total = rows.length
-  const isPdf = exportFormat === "pdf"
-  const ext = isPdf ? "pdf" : "png"
-  const files = {}
-  const takenNames = new Set()
+export async function runBulkGeneration({ canvasSize, exportFormat, filenameHeader, ...options }) {
+  const { rows, signal } = options
+  const { type } = EXPORT_FORMATS[exportFormat]
+  const { images, pixels } = await renderRows({ ...options, canvasSize, type })
 
-  const [background] = await Promise.all([
-    templateImage ? loadImage(templateImage) : null,
-    loadFonts(rows, placeholders, mappings),
-  ])
+  const pxToPt = (px) => (px * 72) / 96
+  const page = { w: pxToPt(canvasSize.w), h: pxToPt(canvasSize.h) }
 
-  const canvas = document.createElement("canvas")
-  canvas.width = canvasSize.w * RENDER_SCALE
-  canvas.height = canvasSize.h * RENDER_SCALE
-  const ctx = canvas.getContext("2d")
-  ctx.scale(RENDER_SCALE, RENDER_SCALE)
-  ctx.imageSmoothingQuality = "high"
-
-  for (let i = 0; i < total; i++) {
-    const row = rows[i]
-
-    ctx.fillStyle = "#ffffff"
-    ctx.fillRect(0, 0, canvasSize.w, canvasSize.h)
-    if (background) ctx.drawImage(background, 0, 0, canvasSize.w, canvasSize.h)
-    drawFields(ctx, placeholders, row, mappings)
-
-    let bytes
-    if (isPdf) {
-      const jpeg = await canvasToBytes(canvas, "image/jpeg", 0.95)
-      const pxToPt = (px) => (px * 72) / 96
-      bytes = jpegToPdf(
-        jpeg,
-        { w: canvas.width, h: canvas.height },
-        { w: pxToPt(canvasSize.w), h: pxToPt(canvasSize.h) }
-      )
-    } else {
-      bytes = await canvasToBytes(canvas, "image/png")
-    }
-    files[uniqueFilename(rowFilename(row, i, ext, filenameHeader), takenNames)] = bytes
-
-    onProgress(i + 1, total)
-
-    // Yield to keep the UI responsive every 5 items
-    if (i % 5 === 4) await new Promise((r) => setTimeout(r, 0))
+  if (exportFormat === "combined-pdf") {
+    download(jpegsToPdf(images, pixels, page), `flowmint_combined_${Date.now()}.pdf`)
+    return
   }
 
-  // JPEG and PNG data is already compressed, so store it as is
-  const zipBlob = new Blob([zipSync(files, { level: 0 })], { type: "application/zip" })
-
-  const link = document.createElement("a")
-  link.href = URL.createObjectURL(zipBlob)
-  link.download = `flowmint_bulk_${ext}_${Date.now()}.zip`
-  link.click()
-  URL.revokeObjectURL(link.href)
+  const takenNames = new Set()
+  const files = images.map((image, i) => ({
+    name: uniqueFilename(rowFilename(rows[i], i, exportFormat, filenameHeader), takenNames),
+    blob: exportFormat === "pdf" ? jpegsToPdf([image], pixels, page) : image,
+  }))
+  const zip = await createZip(files, signal)
+  signal?.throwIfAborted()
+  download(zip, `flowmint_bulk_${exportFormat}_${Date.now()}.zip`)
 }

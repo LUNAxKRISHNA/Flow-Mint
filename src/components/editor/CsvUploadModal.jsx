@@ -3,6 +3,7 @@ import { UploadCloud, FileSpreadsheet, CheckCircle2, ChevronRight, AlertCircle, 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { MAX_ROWS } from "@/constants/export"
 import { parseCsv, CsvError } from "@/lib/csv"
 
 export default function CsvUploadModal({ 
@@ -43,8 +44,8 @@ export default function CsvUploadModal({
         size: (file.size / 1024).toFixed(1) + " KB"
       })
 
-      if (data.rows.length > 100) {
-        setError(`This file has ${data.rows.length} rows. The limit is 100, so split it into smaller files.`)
+      if (data.rows.length > MAX_ROWS) {
+        setError(`This file has ${data.rows.length} rows. The limit is ${MAX_ROWS}, so split it into smaller files.`)
         setIsParsing(false)
         return
       }

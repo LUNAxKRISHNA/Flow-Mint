@@ -36,7 +36,7 @@ There is no account and no backend. Your template and data are processed on your
 | **Typography controls** | 12 font families, with size, weight, italic, alignment, and colour |
 | **Automatic mapping** | Fields are matched to similarly named CSV columns, and any match can be changed |
 | **Saved projects** | Work saves itself in your browser, ready to reopen, rename, or copy |
-| **Batch export** | Up to 100 documents per run, rendered at 2× and packed into one ZIP |
+| **Batch export** | Up to 500 documents per run, rendered at 2×, as a ZIP or a single PDF for printing |
 | **Custom filenames** | Name files from any column; duplicates are numbered |
 | **Responsive layout** | The editor adapts to phones and small screens |
 
@@ -78,7 +78,7 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 | --- | --- |
 | Application | React 19, React Router 7, Vite 8 |
 | Interface | Tailwind CSS 3, Radix UI, Framer Motion, Lucide |
-| Documents | Canvas API, `pdfjs-dist`, `papaparse`, `fflate` |
+| Documents | Canvas API, `pdfjs-dist`, `papaparse`; PDF and ZIP files are written by built-in code |
 | Hosting | Vercel, with Vercel Web Analytics |
 
 ## Documentation

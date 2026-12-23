@@ -18,7 +18,7 @@ You need two files:
 | File | Requirements |
 | --- | --- |
 | Template | An image (PNG, JPG, or WebP) or a PDF. Only the first page of a PDF is used. Leave blank space where the text will go. |
-| Data | A `.csv` file with column names in the first row, and up to 100 rows below it. |
+| Data | A `.csv` file with column names in the first row, and up to 500 rows below it. |
 
 To practise first, use the [sample template](../examples/certificate-template.png) and [sample data](../examples/certificate-data.csv).
 
@@ -102,14 +102,17 @@ Click **Preview data** below the template to see a real row in place of the fiel
 
 ## 4. Generate the documents
 
-Choose **PDF** or **PNG** next to the **Generate** button, then click **Generate**. The ZIP downloads when the batch is finished.
+Choose a format next to the **Generate** button, then click **Generate**. The file downloads when the batch is finished. **Cancel** stops it, and nothing is downloaded.
 
 ![Generation complete](images/generation-complete.png)
 
 | Format | What you get |
 | --- | --- |
-| PDF | One page per file, containing a high-quality JPEG image. Text cannot be selected. |
-| PNG | A lossless image, twice the editor size. |
+| PDF files | A ZIP with one PDF per row. Each holds a high-quality JPEG image, so text cannot be selected. |
+| PNG images | A ZIP with one lossless image per row, twice the editor size. |
+| Single PDF | One PDF with a page per row, in CSV order. Handy for printing. |
+
+PNG files are much larger than PDF when the template has photos or textures. An export can be up to 2 GB in total.
 
 In filenames, everything except unaccented letters, digits, `-`, and `_` becomes `_`, so `Zoë Laurent` is saved as `Zo__Laurent.pdf`. Names are limited to 64 characters. Repeated names are numbered: `Alice.pdf`, `Alice_2.pdf`.
 
@@ -140,7 +143,8 @@ Your template and CSV are read and processed in your browser, and FlowMint does 
 | --- | --- |
 | "This PDF is password-protected" or "damaged" | Save an unlocked copy, or export the page as a PNG, and try again. |
 | "This is not a CSV file" | The filename must end in `.csv`. Save Excel files as CSV first. |
-| "The limit is 100" or `SYSTEM LIMIT` | The file has more than 100 rows. Split it into smaller files. |
+| "The limit is 500" | The file has more than 500 rows. Split it into smaller files. |
+| "Over 2 GB together" | Usually PNGs of a photo template. Use PDF, or split the CSV into smaller files. |
 | `{{Field name}}` appears in the output | That field has no column. Open the data dialog and map it. |
 | "More values than there are columns" | Those rows contain commas without quotation marks. Add the marks, or save the file again from your spreadsheet app. |
 | "Quotation marks … do not match" | A value starts with a quotation mark but has no closing one. Fix the row named in the message. |

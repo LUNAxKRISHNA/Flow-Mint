@@ -11,7 +11,7 @@ export default function DataPreview({ row, placeholders, mappings, canvasSize })
     let active = true
     loadFonts([row], placeholders, mappings).then(() => {
       if (!active) return
-      const ctx = canvasRef.current.getContext("2d")
+      const ctx = canvasRef.current.getContext("2d", { willReadFrequently: true }) // same as exports
       ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0)
       ctx.clearRect(0, 0, canvasSize.w, canvasSize.h)
       drawFields(ctx, placeholders, row, mappings)

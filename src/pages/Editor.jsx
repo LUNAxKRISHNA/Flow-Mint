@@ -8,6 +8,7 @@ import PropertiesPanel from "@/components/editor/PropertiesPanel"
 import CsvUploadModal from "@/components/editor/CsvUploadModal"
 import GenerationProgress from "@/components/editor/GenerationProgress"
 import { runBulkGeneration } from "@/lib/BulkEngine"
+import { matchHeader } from "@/lib/csv"
 
 let nextId = 1
 
@@ -25,7 +26,7 @@ export default function Editor() {
   const [selectedId, setSelectedId] = useState(null)
 
   // ── CSV & Mapping state ─────────────────────────────────────────────
-  const [csvData, setCsvData] = useState({ headers: [], rows: [], fileName: null })
+  const [csvData, setCsvData] = useState({ headers: [], rows: [], warnings: [], fileName: null })
   const [mappings, setMappings] = useState({}) // { placeholderId: csvHeaderName }
   const [filenameHeader, setFilenameHeader] = useState(null)
 
@@ -48,20 +49,15 @@ export default function Editor() {
   const handleCsvData = useCallback((data) => {
     setCsvData(data)
     
-    // Auto-mapping logic
-    const newMappings = { ...mappings }
+    // Keep earlier choices that still exist in this file, and match the rest by name
+    const newMappings = {}
     placeholders.forEach(ph => {
-      // Fuzzy match: lowercase, remove special chars
-      const normalizedPh = ph.key.toLowerCase().replace(/[^a-z0-9]/g, "")
-      const match = data.headers.find(header => {
-        const normalizedHeader = header.toLowerCase().replace(/[^a-z0-9]/g, "")
-        return normalizedHeader.includes(normalizedPh) || normalizedPh.includes(normalizedHeader)
-      })
-      if (match && !newMappings[ph.id]) {
-        newMappings[ph.id] = match
-      }
+      const current = mappings[ph.id]
+      const header = data.headers.includes(current) ? current : matchHeader(ph.key, data.headers)
+      if (header) newMappings[ph.id] = header
     })
     setMappings(newMappings)
+    setFilenameHeader(prev => data.headers.includes(prev) ? prev : null)
   }, [placeholders, mappings])
 
   const handleUpdateMapping = useCallback((placeholderId, headerName) => {
@@ -152,7 +148,7 @@ export default function Editor() {
         templateImage,
         canvasSize: canvasSizeRef.current,
         exportFormat,
-        filenameHeader,
+        filenameHeader: filenameHeader || csvData.headers[0],
         onProgress: (current, total) => {
           const isZipping = current === total
           setGenProgress((prev) => ({ ...prev, current, isZipping, isDone: false }))

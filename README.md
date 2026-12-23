@@ -34,6 +34,7 @@ There is no account and no backend. Your template and data are processed on your
 | **Visual editor** | Drag, resize, and rename fields directly on the template |
 | **Typography controls** | 12 font families, with size, weight, italic, alignment, and colour |
 | **Automatic mapping** | Fields are matched to similarly named CSV columns, and any match can be changed |
+| **Saved projects** | Work saves itself in your browser, ready to reopen, rename, or copy |
 | **Batch export** | Up to 100 documents per run, rendered at 2× and packed into one ZIP |
 | **Custom filenames** | Name files from any column; duplicates are numbered |
 | **Responsive layout** | The editor adapts to phones and small screens |

@@ -1,6 +1,6 @@
-import { useState, useCallback, useRef } from "react"
-import { useNavigate, useLocation } from "react-router-dom"
-import { ArrowLeft, Save, Play, ChevronDown, PanelRight } from "lucide-react"
+import { useState, useCallback, useEffect, useMemo, useRef } from "react"
+import { useNavigate, useLocation, useParams } from "react-router-dom"
+import { AlertCircle, ArrowLeft, Save, Play, ChevronDown, PanelRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Toolbar from "@/components/editor/Toolbar"
 import Canvas from "@/components/editor/Canvas"
@@ -9,35 +9,83 @@ import CsvUploadModal from "@/components/editor/CsvUploadModal"
 import GenerationProgress from "@/components/editor/GenerationProgress"
 import { runBulkGeneration } from "@/lib/BulkEngine"
 import { matchHeader } from "@/lib/csv"
+import { getProject, newId } from "@/lib/projects"
+import { useAutosave } from "@/lib/useAutosave"
 
-let nextId = 1
-
+/** Loads the project named in the address, then opens the workspace. */
 export default function Editor() {
+  const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
+  const [loaded, setLoaded] = useState(null) // { id, project, error }
+
+  // Set by the upload page when the browser would not store the project
+  const unsaved = id === "unsaved" ? location.state : null
+
+  useEffect(() => {
+    if (unsaved) return
+    let active = true
+    getProject(id).then(
+      (project) => active && setLoaded({ id, project }),
+      (error) => active && setLoaded({ id, error })
+    )
+    return () => { active = false }
+  }, [id, unsaved])
+
+  if (unsaved) return <Workspace project={unsaved.project} storageError={unsaved.storageError} />
+  if (loaded?.id !== id) return <div className="min-h-screen" />
+  if (loaded.project) return <Workspace key={id} project={loaded.project} />
+
+  return (
+    <div className="min-h-screen system-grid flex items-center justify-center p-6 font-['Space_Grotesk']">
+      <div className="max-w-md text-center">
+        <h1 className="text-2xl font-bold tracking-tight">
+          {loaded.error ? "This project could not be opened" : "Project not found"}
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-foreground/60">
+          {loaded.error?.message ?? "It may have been deleted, or it was made in another browser. Projects stay in the browser where they were created."}
+        </p>
+        <Button className="mt-6" onClick={() => navigate("/flowgen")}>Go to your projects</Button>
+      </div>
+    </div>
+  )
+}
+
+const STATUS_TEXT = { saving: "Saving…", saved: "Saved", error: "Not saved" }
+
+function Workspace({ project, storageError = null }) {
+  const navigate = useNavigate()
+  const { templateImage, name } = project
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false)
 
-  // ── Template image from onboarding ─────────────────────────────────
-  const templateImage = location.state?.templateImage ?? null
-  const fileName = location.state?.fileName ?? "Untitled Template"
-
   // ── Placeholders state ──────────────────────────────────────────────
-  const [placeholders, setPlaceholders] = useState([])
+  const [placeholders, setPlaceholders] = useState(project.placeholders)
   const [selectedId, setSelectedId] = useState(null)
 
   // ── CSV & Mapping state ─────────────────────────────────────────────
   const [csvData, setCsvData] = useState({ headers: [], rows: [], warnings: [], fileName: null })
-  const [mappings, setMappings] = useState({}) // { placeholderId: csvHeaderName }
-  const [filenameHeader, setFilenameHeader] = useState(null)
+  const [mappings, setMappings] = useState(project.mappings) // { placeholderId: csvHeaderName }
+  const [filenameHeader, setFilenameHeader] = useState(project.filenameHeader)
 
   // ── Bulk generation state ────────────────────────────────────────────
-  const [exportFormat, setExportFormat] = useState("pdf") // "pdf" | "png"
+  const [exportFormat, setExportFormat] = useState(project.exportFormat) // "pdf" | "png"
   const [showFormatMenu, setShowFormatMenu] = useState(false)
   const [genProgress, setGenProgress] = useState({ isOpen: false, current: 0, total: 0, isZipping: false, isDone: false, hasFailed: false })
 
   const canvasSizeRef = useRef({ w: 794, h: 1123 })
   const [zoom, setZoom] = useState(1)
   const [showInspector, setShowInspector] = useState(false)
+
+  // ── Saving ───────────────────────────────────────────────────────────
+  // CSV rows are left out on purpose: they often hold personal details
+  const csvFileName = csvData.fileName ?? project.csvFileName
+  const savedData = useMemo(
+    () => ({ placeholders, mappings, filenameHeader, exportFormat, csvFileName }),
+    [placeholders, mappings, filenameHeader, exportFormat, csvFileName]
+  )
+  const autosave = useAutosave(project, savedData, !storageError)
+  const saveStatus = storageError ? "error" : autosave.status
+  const saveError = storageError ? { message: storageError, canRetry: false } : autosave.error
 
   const handleZoomIn = useCallback(() => setZoom(prev => Math.min(prev + 0.1, 2)), [])
   const handleZoomOut = useCallback(() => setZoom(prev => Math.max(prev - 0.1, 0.5)), [])
@@ -66,7 +114,7 @@ export default function Editor() {
 
   // Add a new placeholder near the center
   const handleAddPlaceholder = useCallback(() => {
-    const id = `ph_${nextId++}`
+    const id = newId()
     setPlaceholders((prev) => [
       ...prev,
       {
@@ -130,6 +178,10 @@ export default function Editor() {
 
   // ── Bulk generation handler ──────────────────────────────────────────
   const handleGenerate = useCallback(async () => {
+    if (!csvData.rows.length && csvFileName) {
+      setIsCsvModalOpen(true) // it explains that the file has to be added again
+      return
+    }
     if (!csvData.rows.length) {
       alert("Please upload a CSV file first via the toolbar.")
       return
@@ -159,19 +211,23 @@ export default function Editor() {
       console.error("Bulk generation failed:", err)
       setGenProgress((prev) => ({ ...prev, isZipping: false, hasFailed: true }))
     }
-  }, [csvData, placeholders, mappings, templateImage, exportFormat, filenameHeader])
+  }, [csvData, csvFileName, placeholders, mappings, templateImage, exportFormat, filenameHeader])
 
   return (
     <div className="h-dvh w-full flex flex-col bg-background font-['Space_Grotesk'] pt-16">
       {/* Top Header */}
       <header className="h-14 border-b border-border flex items-center justify-between px-4 bg-card/50 z-50 relative">
         <div className="flex items-center gap-2 min-w-0">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/setup")}>
+          <Button variant="ghost" size="icon" aria-label="Back to projects" onClick={() => navigate("/flowgen")}>
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div className="h-4 w-px bg-border mx-1 shrink-0" />
-          <h1 className="font-medium text-sm truncate max-w-[120px] xs:max-w-[160px] md:max-w-[240px]">{fileName}</h1>
-          <span className="hidden sm:inline text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-sm shrink-0">Draft</span>
+          <div className="min-w-0 max-w-[120px] xs:max-w-[160px] md:max-w-[240px]">
+            <h1 className="font-medium text-sm leading-tight truncate">{name}</h1>
+            <p role="status" className={`text-[11px] leading-tight ${saveStatus === "error" ? "text-red-600" : "text-foreground/60"}`}>
+              {STATUS_TEXT[saveStatus]}
+            </p>
+          </div>
           {placeholders.length > 0 && (
             <span className="hidden sm:inline text-xs font-mono text-[#39FF14] bg-[#39FF14]/10 px-2 py-0.5 rounded-sm border border-[#39FF14]/20 shrink-0">
               {placeholders.length} field{placeholders.length !== 1 ? "s" : ""}
@@ -191,11 +247,11 @@ export default function Editor() {
             <PanelRight className="h-4 w-4" />
           </Button>
 
-          <Button variant="outline" size="sm" className="hidden sm:flex">
+          <Button variant="outline" size="sm" className="hidden sm:flex" disabled={!!storageError} onClick={autosave.saveNow}>
             <Save className="h-4 w-4 sm:mr-2" />
             <span className="hidden sm:inline">Save</span>
           </Button>
-          <Button variant="ghost" size="icon" className="sm:hidden">
+          <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Save" disabled={!!storageError} onClick={autosave.saveNow}>
             <Save className="h-4 w-4" />
           </Button>
 
@@ -251,6 +307,16 @@ export default function Editor() {
         </div>
       </header>
 
+      {saveError && (
+        <div role="alert" className="px-4 py-2 bg-red-500/10 border-b border-red-500/20 flex items-center gap-3 text-red-700 text-xs">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span className="flex-1">Your changes are not being saved. {saveError.message}</span>
+          {saveError.canRetry && (
+            <Button variant="outline" size="sm" className="h-7 text-xs" onClick={autosave.saveNow}>Try again</Button>
+          )}
+        </div>
+      )}
+
       {/* Main Workspace */}
       <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
         {/* Left Toolbar — bottom bar on mobile (order-last), left sidebar on desktop */}
@@ -295,6 +361,7 @@ export default function Editor() {
         onClose={() => setIsCsvModalOpen(false)} 
         placeholders={placeholders}
         csvData={csvData}
+        missingFileName={csvData.fileName ? null : csvFileName}
         mappings={mappings}
         filenameHeader={filenameHeader}
         onCsvData={handleCsvData}

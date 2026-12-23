@@ -10,6 +10,7 @@ export default function CsvUploadModal({
   onClose, 
   placeholders, 
   csvData, 
+  missingFileName,
   mappings, 
   filenameHeader,
   onCsvData, 
@@ -95,6 +96,13 @@ export default function CsvUploadModal({
 
           <div className="p-4 sm:p-6">
             <TabsContent value="upload" className="m-0 focus-visible:outline-none flex flex-col gap-6">
+              {missingFileName && (
+                <div role="status" className="p-3 bg-amber-500/10 border border-amber-500/30 rounded flex gap-3 text-xs text-foreground/80">
+                  <TriangleAlert className="h-4 w-4 shrink-0 text-amber-600" />
+                  <p>CSV files are not saved with projects. Add <strong>{missingFileName}</strong> again to continue. Your column choices are kept.</p>
+                </div>
+              )}
+
               <div
                 onClick={() => fileInputRef.current?.click()}
                 className="border-2 border-dashed border-border/20 rounded-lg p-6 sm:p-10 flex flex-col items-center justify-center text-center bg-muted/5 hover:bg-primary/5 hover:border-primary/30 transition-all cursor-pointer group"

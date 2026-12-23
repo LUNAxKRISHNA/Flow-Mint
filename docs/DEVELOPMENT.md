@@ -17,7 +17,7 @@ npm run dev
 | `npm run lint` | Run ESLint |
 | `npm test` | Run the tests once |
 
-Tests use Vitest and sit next to the code they cover, such as `src/lib/csv.test.js`. They cover CSV import, filenames, and PDF output; the interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
+Tests use Vitest and sit next to the code they cover, such as `src/lib/csv.test.js`. They cover CSV import, saved projects, autosave, filenames, and PDF output; the interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
 
 ## Manual check
 
@@ -28,7 +28,9 @@ After changing the editor or the engine, run through the main flow with the file
 3. Upload the CSV and check the mapping.
 4. Export as PDF and as PNG. Each ZIP should contain 12 files.
 5. Open a few files and compare them with the editor.
-6. Repeat with a PDF template, and at a phone-sized width.
+6. Reload the page. The fields should still be there. Add the CSV again and check that the mapping was kept.
+7. Rename, duplicate, and delete a project from the list.
+8. Repeat with a PDF template, and at a phone-sized width.
 
 ## Common changes
 
@@ -45,7 +47,7 @@ The number 100 appears in `handleGenerate` in `src/pages/Editor.jsx` and in `src
 
 ### Add a field property
 
-1. Give it a default in `handleAddPlaceholder` in `Editor.jsx`.
+1. Give it a default in `handleAddPlaceholder` in `Editor.jsx`. Fields in saved projects will not have it, so handle a missing value.
 2. Add a control in `PropertiesPanel.jsx`.
 3. Apply it in both `Canvas.jsx` (preview) and `drawField` or `fontOf` in `BulkEngine.js` (export), or the two will not match.
 
@@ -59,4 +61,4 @@ The number 100 appears in `handleGenerate` in `src/pages/Editor.jsx` and in `src
 
 The build is a static site: run `npm run build` and serve `dist/`. The live version runs on Vercel.
 
-Because routing happens in the browser, the host must serve `index.html` for paths such as `/docs` and `/editor`. On Vercel, the rewrite in [`vercel.json`](../vercel.json) does this. Static files still take priority over the rewrite. On another host, add the equivalent rule.
+Because routing happens in the browser, the host must serve `index.html` for paths such as `/docs` and `/flowgen`. On Vercel, the rewrite in [`vercel.json`](../vercel.json) does this. Static files still take priority over the rewrite. On another host, add the equivalent rule.

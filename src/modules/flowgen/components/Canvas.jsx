@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react"
 import DataPreview from "./DataPreview"
-import { clampToCanvas, snapToCentre } from "../lib/geometry"
+import { CANVAS_MARGIN, clampToCanvas, fitZoom, snapToCentre } from "../lib/geometry"
 
 const MAX_CANVAS_W = 900
 const DRAG_START = 3 // screen px the pointer moves before a press becomes a drag
@@ -15,14 +15,15 @@ export default function Canvas({
   onResize,
   onPropertyChange,
   onCanvasSizeChange,
-  onAutoZoom,
+  onFitZoomChange,
   previewRow = null,
   mappings,
   zoom = 1,
 }) {
   const [guides, setGuides] = useState({ x: false, y: false })
   const [canvasSize, setCanvasSize] = useState({ w: 794, h: 1123 })
-  const containerRef = useRef(null)
+  const scrollerRef = useRef(null)
+  const lastZoom = useRef(zoom)
 
   useEffect(() => {
     if (!templateImage) return
@@ -39,101 +40,115 @@ export default function Canvas({
     img.src = templateImage
   }, [templateImage, onCanvasSizeChange])
 
-  // Auto-zoom to fit the container when it's narrower than the canvas
+  // Report the zoom that fits the space, which changes with the window
   useEffect(() => {
-    if (!containerRef.current) return
-    const el = containerRef.current
-    const updateZoom = () => {
-      const containerW = el.clientWidth
-      if (containerW > 0 && containerW < canvasSize.w + 80) {
-        const autoZoom = Math.max(0.3, parseFloat(((containerW - 80) / canvasSize.w).toFixed(2)))
-        onAutoZoom?.(autoZoom)
-      }
+    const scroller = scrollerRef.current
+    const update = () => {
+      if (scroller.clientWidth > 0) onFitZoomChange?.(fitZoom(scroller.clientWidth, canvasSize.w))
     }
-    updateZoom()
-    const ro = new ResizeObserver(updateZoom)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [canvasSize.w, onAutoZoom])
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(scroller)
+    return () => observer.disconnect()
+  }, [canvasSize.w, onFitZoomChange])
+
+  // Zoom around the middle of the view instead of the top left corner
+  useLayoutEffect(() => {
+    const before = lastZoom.current
+    if (before === zoom) return
+    lastZoom.current = zoom
+    const scroller = scrollerRef.current
+    const { scrollLeft, scrollTop, clientWidth, clientHeight } = scroller
+    const leftEdge = (z) => Math.max(CANVAS_MARGIN, (clientWidth - canvasSize.w * z) / 2)
+    const x = (scrollLeft + clientWidth / 2 - leftEdge(before)) / before
+    const y = (scrollTop + clientHeight / 2 - CANVAS_MARGIN) / before
+    scroller.scrollLeft = x * zoom + leftEdge(zoom) - clientWidth / 2
+    scroller.scrollTop = y * zoom + CANVAS_MARGIN - clientHeight / 2
+  }, [zoom, canvasSize.w])
 
   return (
-    <div
-      ref={containerRef}
-      className="absolute inset-0 flex items-start justify-center p-10"
-      onClick={() => onSelectId(null)}
-    >
-      {/* Dot-grid background */}
+    // The stable gutter keeps the width, and so the fitting zoom, the same with and without a scrollbar
+    <div ref={scrollerRef} className="flex-1 overflow-auto bg-[#f0f0ee]" style={{ scrollbarGutter: "stable" }}>
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: `radial-gradient(circle, rgba(57,255,20,0.12) 1px, transparent 1px)`,
-          backgroundSize: "24px 24px",
-        }}
-      />
-
-      {/* Document canvas */}
-      <div
-        className="relative shadow-2xl shrink-0 overflow-hidden"
-        style={{
-          width: canvasSize.w,
-          height: canvasSize.h,
-          background: templateImage ? "transparent" : "#ffffff",
-          border: "1px solid rgba(26,26,26,0.12)",
-          transform: `scale(${zoom})`,
-          transformOrigin: "top center",
-          transition: "transform 0.2s ease-out",
-        }}
-        onClick={(e) => e.stopPropagation()}
+        className="relative flex items-start justify-center w-max min-w-full min-h-full"
+        style={{ padding: CANVAS_MARGIN }}
+        onClick={() => onSelectId(null)}
       >
-        {templateImage ? (
-          <img
-            src={templateImage}
-            alt="Template"
-            draggable={false}
-            className="absolute inset-0 w-full h-full object-fill select-none pointer-events-none"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="text-center opacity-20">
-              <svg width="48" height="48" viewBox="0 0 48 48" fill="none" className="mx-auto mb-3">
-                <rect x="8" y="8" width="32" height="32" rx="2" stroke="#1a1a1a" strokeWidth="1.5" />
-                <path d="M24 18v12M18 24h12" stroke="#39FF14" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
-              <p className="text-xs font-mono tracking-widest text-foreground/40 uppercase">No template loaded</p>
-              <p className="text-[10px] font-mono text-foreground/25 mt-1">Go back to upload one</p>
-            </div>
+        {/* Dot-grid background */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: `radial-gradient(circle, rgba(57,255,20,0.12) 1px, transparent 1px)`,
+            backgroundSize: "24px 24px",
+          }}
+        />
+
+        {/* Takes up the zoomed size, so that every part can be scrolled to */}
+        <div className="shrink-0" style={{ width: canvasSize.w * zoom, height: canvasSize.h * zoom }}>
+          {/* Document canvas */}
+          <div
+            className="relative shadow-2xl overflow-hidden"
+            style={{
+              width: canvasSize.w,
+              height: canvasSize.h,
+              background: templateImage ? "transparent" : "#ffffff",
+              border: "1px solid rgba(26,26,26,0.12)",
+              transform: `scale(${zoom})`,
+              transformOrigin: "top left",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {templateImage ? (
+              <img
+                src={templateImage}
+                alt="Template"
+                draggable={false}
+                className="absolute inset-0 w-full h-full object-fill select-none pointer-events-none"
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="text-center opacity-20">
+                  <svg width="48" height="48" viewBox="0 0 48 48" fill="none" className="mx-auto mb-3">
+                    <rect x="8" y="8" width="32" height="32" rx="2" stroke="#1a1a1a" strokeWidth="1.5" />
+                    <path d="M24 18v12M18 24h12" stroke="#39FF14" strokeWidth="1.5" strokeLinecap="round" />
+                  </svg>
+                  <p className="text-xs font-mono tracking-widest text-foreground/40 uppercase">No template loaded</p>
+                  <p className="text-[10px] font-mono text-foreground/25 mt-1">Go back to upload one</p>
+                </div>
+              </div>
+            )}
+
+            {/* Corner coordinate markers */}
+            <span className="absolute top-1 left-1 font-mono text-[7px] text-[#39FF14]/30">[0,0]</span>
+            <span className="absolute top-1 right-1 font-mono text-[7px] text-[#39FF14]/30">[{canvasSize.w},0]</span>
+            <span className="absolute bottom-1 left-1 font-mono text-[7px] text-[#39FF14]/30">[0,{canvasSize.h}]</span>
+            <span className="absolute bottom-1 right-1 font-mono text-[7px] text-[#39FF14]/30">[{canvasSize.w},{canvasSize.h}]</span>
+
+            {previewRow && (
+              <DataPreview row={previewRow} placeholders={placeholders} mappings={mappings} canvasSize={canvasSize} />
+            )}
+
+            {/* Centre lines, while a field is snapped to them */}
+            {guides.x && <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[#39FF14] z-30 pointer-events-none" />}
+            {guides.y && <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[#39FF14] z-30 pointer-events-none" />}
+
+            {placeholders.map((ph) => (
+              <DraggablePlaceholder
+                key={ph.id}
+                ph={ph}
+                isSelected={selectedId === ph.id}
+                onSelect={() => onSelectId(ph.id)}
+                onPositionChange={onPositionChange}
+                onResize={onResize}
+                onPropertyChange={onPropertyChange}
+                onGuidesChange={setGuides}
+                showLabel={!previewRow}
+                canvasSize={canvasSize}
+                zoom={zoom}
+              />
+            ))}
           </div>
-        )}
-
-        {/* Corner coordinate markers */}
-        <span className="absolute top-1 left-1 font-mono text-[7px] text-[#39FF14]/30">[0,0]</span>
-        <span className="absolute top-1 right-1 font-mono text-[7px] text-[#39FF14]/30">[{canvasSize.w},0]</span>
-        <span className="absolute bottom-1 left-1 font-mono text-[7px] text-[#39FF14]/30">[0,{canvasSize.h}]</span>
-        <span className="absolute bottom-1 right-1 font-mono text-[7px] text-[#39FF14]/30">[{canvasSize.w},{canvasSize.h}]</span>
-
-        {previewRow && (
-          <DataPreview row={previewRow} placeholders={placeholders} mappings={mappings} canvasSize={canvasSize} />
-        )}
-
-        {/* Centre lines, while a field is snapped to them */}
-        {guides.x && <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[#39FF14] z-30 pointer-events-none" />}
-        {guides.y && <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[#39FF14] z-30 pointer-events-none" />}
-
-        {placeholders.map((ph) => (
-          <DraggablePlaceholder
-            key={ph.id}
-            ph={ph}
-            isSelected={selectedId === ph.id}
-            onSelect={() => onSelectId(ph.id)}
-            onPositionChange={onPositionChange}
-            onResize={onResize}
-            onPropertyChange={onPropertyChange}
-            onGuidesChange={setGuides}
-            showLabel={!previewRow}
-            canvasSize={canvasSize}
-            zoom={zoom}
-          />
-        ))}
+        </div>
       </div>
     </div>
   )

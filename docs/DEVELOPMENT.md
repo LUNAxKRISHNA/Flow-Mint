@@ -30,7 +30,8 @@ After changing the editor or the engine, run through the main flow with the file
 5. Open a few files and compare them with the editor.
 6. Reload the page. The fields should still be there. Add the CSV again and check that the mapping was kept.
 7. Rename, duplicate, and delete a project from the list.
-8. Repeat with a PDF template, and at a phone-sized width.
+8. Repeat with a PDF template, and at a phone-sized width. The exported PDF should have the template's page size.
+9. Zoom to 200% and scroll to every edge. Generate with a field that has no column.
 
 ## Common changes
 

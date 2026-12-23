@@ -67,8 +67,14 @@ export default function CsvUploadModal({
 
   const mappedCount = placeholders.filter(ph => mappings[ph.id]).length
 
+  // Next time, start with the columns if there is a file
+  const handleClose = () => {
+    if (csvData.fileName && !tooManyRows) setActiveTab("map")
+    onClose()
+  }
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="w-full sm:max-w-[640px] max-h-[90dvh] overflow-y-auto p-0 overflow-x-hidden bg-card border-border/40 font-['Space_Grotesk']">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-border bg-muted/30 relative">
           <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
@@ -260,7 +266,7 @@ export default function CsvUploadModal({
         </Tabs>
 
         <DialogFooter className="px-6 py-4 border-t border-border/20 bg-muted/20 flex items-center justify-between sm:justify-between">
-          <Button variant="ghost" className="font-mono text-[11px] tracking-widest uppercase opacity-70 hover:opacity-100" onClick={onClose}>Abort</Button>
+          <Button variant="ghost" className="font-mono text-[11px] tracking-widest uppercase opacity-70 hover:opacity-100" onClick={handleClose}>Abort</Button>
           {activeTab === "upload" ? (
             <Button 
               disabled={!csvData.fileName || isParsing}
@@ -271,7 +277,7 @@ export default function CsvUploadModal({
               <ChevronRight className="h-3 w-3 ml-2" />
             </Button>
           ) : (
-            <Button onClick={onClose} className="font-mono text-[11px] tracking-widest uppercase bg-primary text-black hover:bg-primary/90 font-bold">
+            <Button onClick={handleClose} className="font-mono text-[11px] tracking-widest uppercase bg-primary text-black hover:bg-primary/90 font-bold">
               Commit Pipeline
             </Button>
           )}

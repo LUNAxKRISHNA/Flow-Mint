@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { clampToCanvas, snapToCentre } from "./geometry"
+import { clampToCanvas, fitZoom, snapToCentre, stepZoom } from "./geometry"
 
 const canvas = { w: 900, h: 600 }
 const size = { width: 200, height: 50 }
@@ -23,5 +23,31 @@ describe("snapToCentre", () => {
 
   it("leaves fields that are further away", () => {
     expect(snapToCentre({ x: 357, y: 282 }, size, canvas, 6)).toEqual({ x: 357, y: 282, snappedX: false, snappedY: false })
+  })
+})
+
+describe("fitZoom", () => {
+  it("shows the whole width without enlarging it", () => {
+    expect(fitZoom(902, 900)).toBe(0.91)
+    expect(fitZoom(1600, 900)).toBe(1)
+    expect(fitZoom(200, 900)).toBe(0.3)
+  })
+})
+
+describe("stepZoom", () => {
+  it("goes to the next 10%", () => {
+    expect(stepZoom(0.91, 1, 0.91)).toBe(1)
+    expect(stepZoom(1.1, 1, 0.91)).toBe(1.2)
+    expect(stepZoom(0.91, -1, 0.91)).toBe(0.9)
+  })
+
+  it("stops at the limits", () => {
+    expect(stepZoom(2, 1, 1)).toBe(2)
+    expect(stepZoom(0.5, -1, 1)).toBe(0.5)
+  })
+
+  it("can go back to a fitting zoom under 50%", () => {
+    expect(stepZoom(0.34, -1, 0.34)).toBe(0.34)
+    expect(stepZoom(0.4, -1, 0.34)).toBe(0.34)
   })
 })

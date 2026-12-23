@@ -7,12 +7,13 @@ import Canvas from "../components/Canvas"
 import PropertiesPanel from "../components/PropertiesPanel"
 import CsvUploadModal from "../components/CsvUploadModal"
 import GenerationProgress from "@/shared/export/GenerationProgress"
+import ExportCheck from "../components/ExportCheck"
 import PreviewBar from "../components/PreviewBar"
 import { EXPORT_FORMATS, MAX_ROWS } from "@/shared/export/formats"
 import { ExportError } from "@/shared/export/exportPages"
 import { runBulkGeneration } from "../lib/BulkEngine"
 import { matchHeader } from "@/shared/csv/csv"
-import { clampToCanvas } from "../lib/geometry"
+import { clampToCanvas, stepZoom } from "../lib/geometry"
 import { historyReducer, startHistory } from "../lib/history"
 import { getProject, newId } from "@/shared/storage/projects"
 import { useAutosave } from "@/shared/storage/useAutosave"
@@ -87,10 +88,13 @@ function Workspace({ project, storageError = null }) {
   const [exportFormat, setExportFormat] = useState(project.exportFormat) // key of EXPORT_FORMATS
   const [showFormatMenu, setShowFormatMenu] = useState(false)
   const [genProgress, setGenProgress] = useState({ isOpen: false, current: 0, total: 0, isZipping: false, isDone: false, error: null })
+  const [isCheckOpen, setIsCheckOpen] = useState(false) // asks before an unfinished export
   const exportAbort = useRef(null) // AbortController of the export in progress
 
   const canvasSizeRef = useRef({ w: 794, h: 1123 })
-  const [zoom, setZoom] = useState(1)
+  const [fittingZoom, setFittingZoom] = useState(1)
+  const [chosenZoom, setChosenZoom] = useState(null) // null follows the window
+  const zoom = chosenZoom ?? fittingZoom
   const [showInspector, setShowInspector] = useState(false)
 
   // ── Saving ───────────────────────────────────────────────────────────
@@ -104,9 +108,7 @@ function Workspace({ project, storageError = null }) {
   const saveStatus = storageError ? "error" : autosave.status
   const saveError = storageError ? { message: storageError, canRetry: false } : autosave.error
 
-  const handleZoomIn = useCallback(() => setZoom(prev => Math.min(prev + 0.1, 2)), [])
-  const handleZoomOut = useCallback(() => setZoom(prev => Math.max(prev - 0.1, 0.5)), [])
-  const handleAutoZoom = useCallback((autoZoom) => setZoom(autoZoom), [])
+  const handleZoom = (direction) => setChosenZoom((prev) => stepZoom(prev ?? fittingZoom, direction, fittingZoom))
 
   const selectedPlaceholder = placeholders.find((p) => p.id === selectedId) ?? null
 
@@ -217,11 +219,20 @@ function Workspace({ project, storageError = null }) {
   }, [])
 
   // ── Bulk generation handler ──────────────────────────────────────────
-  const handleGenerate = useCallback(async () => {
+  const unmappedFields = placeholders.filter((p) => !mappings[p.id])
+
+  const handleGenerate = () => {
     if (!csvData.rows.length || csvData.rows.length > MAX_ROWS) {
       setIsCsvModalOpen(true) // it asks for a file, or explains the limit
-      return
+    } else if (placeholders.length === 0 || unmappedFields.length > 0) {
+      setIsCheckOpen(true)
+    } else {
+      startExport()
     }
+  }
+
+  const startExport = useCallback(async () => {
+    setIsCheckOpen(false)
     setGenProgress({ isOpen: true, current: 0, total: csvData.rows.length, isZipping: false, isDone: false, error: null })
     const controller = new AbortController()
     exportAbort.current = controller
@@ -233,6 +244,7 @@ function Workspace({ project, storageError = null }) {
         mappings,
         templateImage,
         canvasSize: canvasSizeRef.current,
+        pageSize: project.pageSize,
         exportFormat,
         filenameHeader: filenameHeader || csvData.headers[0],
         signal: controller.signal,
@@ -248,7 +260,7 @@ function Workspace({ project, storageError = null }) {
       const error = err instanceof ExportError ? err.message : "Export failed. Your fields and data are still here, so you can try again."
       setGenProgress((prev) => ({ ...prev, isZipping: false, error }))
     }
-  }, [csvData, placeholders, mappings, templateImage, exportFormat, filenameHeader])
+  }, [csvData, placeholders, mappings, templateImage, project.pageSize, exportFormat, filenameHeader])
 
   const handleCancelExport = useCallback(() => {
     exportAbort.current?.abort()
@@ -259,7 +271,7 @@ function Workspace({ project, storageError = null }) {
   useEffect(() => () => exportAbort.current?.abort(), [])
 
   useEditorShortcuts({
-    isPaused: isCsvModalOpen || genProgress.isOpen,
+    isPaused: isCsvModalOpen || isCheckOpen || genProgress.isOpen,
     hasSelection: Boolean(selectedPlaceholder),
     onUndo: handleUndo,
     onRedo: handleRedo,
@@ -388,29 +400,29 @@ function Workspace({ project, storageError = null }) {
             onRedo={handleRedo}
             canUndo={history.past.length > 0}
             canRedo={history.future.length > 0}
-            onZoomIn={handleZoomIn}
-            onZoomOut={handleZoomOut}
+            onZoomIn={() => handleZoom(1)}
+            onZoomOut={() => handleZoom(-1)}
+            onZoomToFit={() => setChosenZoom(null)}
+            isZoomFit={chosenZoom === null}
           />
         </div>
 
         {/* Center Canvas */}
         <div className="flex-1 min-w-0 min-h-0 flex flex-col order-first md:order-none">
-          <div className="flex-1 overflow-auto relative bg-[#f0f0ee]">
-            <Canvas
-              templateImage={templateImage}
-              placeholders={placeholders}
-              selectedId={selectedId}
-              onSelectId={(id) => { setSelectedId(id); if (id) setShowInspector(true) }}
-              onPositionChange={handlePositionChange}
-              onResize={handleResize}
-              onPropertyChange={handlePropertyChange}
-              onCanvasSizeChange={handleCanvasSizeChange}
-              onAutoZoom={handleAutoZoom}
-              previewRow={previewIndex === null ? null : csvData.rows[previewIndex]}
-              mappings={mappings}
-              zoom={zoom}
-            />
-          </div>
+          <Canvas
+            templateImage={templateImage}
+            placeholders={placeholders}
+            selectedId={selectedId}
+            onSelectId={(id) => { setSelectedId(id); if (id) setShowInspector(true) }}
+            onPositionChange={handlePositionChange}
+            onResize={handleResize}
+            onPropertyChange={handlePropertyChange}
+            onCanvasSizeChange={handleCanvasSizeChange}
+            onFitZoomChange={setFittingZoom}
+            previewRow={previewIndex === null ? null : csvData.rows[previewIndex]}
+            mappings={mappings}
+            zoom={zoom}
+          />
           {csvData.rows.length > 0 && (
             <PreviewBar rowIndex={previewIndex} rowCount={csvData.rows.length} onChange={setPreviewIndex} />
           )}
@@ -439,6 +451,17 @@ function Workspace({ project, storageError = null }) {
         onCsvData={handleCsvData}
         onUpdateMapping={handleUpdateMapping}
         onUpdateFilenameHeader={setFilenameHeader}
+      />
+
+      <ExportCheck
+        isOpen={isCheckOpen}
+        rowCount={csvData.rows.length}
+        hasFields={placeholders.length > 0}
+        unmappedFields={unmappedFields}
+        onClose={() => setIsCheckOpen(false)}
+        onAddField={() => { setIsCheckOpen(false); handleAddPlaceholder() }}
+        onChooseColumns={() => { setIsCheckOpen(false); setIsCsvModalOpen(true) }}
+        onExport={startExport}
       />
 
       {/* Bulk Generation Progress */}

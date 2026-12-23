@@ -1,7 +1,7 @@
-import { Type, Database, ZoomIn, ZoomOut, MousePointer2, Undo2, Redo2 } from "lucide-react"
+import { Type, Database, ZoomIn, ZoomOut, Maximize, MousePointer2, Undo2, Redo2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-export default function Toolbar({ onOpenCsvModal, onAddPlaceholder, onUndo, onRedo, canUndo, canRedo, onZoomIn, onZoomOut }) {
+export default function Toolbar({ onOpenCsvModal, onAddPlaceholder, onUndo, onRedo, canUndo, canRedo, onZoomIn, onZoomOut, onZoomToFit, isZoomFit }) {
   return (
     <aside className="
       /* Mobile: horizontal bottom bar */
@@ -38,6 +38,7 @@ export default function Toolbar({ onOpenCsvModal, onAddPlaceholder, onUndo, onRe
       <div className="mt-auto flex flex-row md:flex-col gap-0 xs:gap-2">
         <ToolbarButton icon={<ZoomIn />} label="Zoom In" onClick={onZoomIn} />
         <ToolbarButton icon={<ZoomOut />} label="Zoom Out" onClick={onZoomOut} />
+        <ToolbarButton icon={<Maximize />} label="Fit to Width" onClick={onZoomToFit} disabled={isZoomFit} />
       </div>
     </aside>
   )

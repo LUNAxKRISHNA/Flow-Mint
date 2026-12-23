@@ -86,6 +86,7 @@ function drawField(ctx, ph, text) {
  * @param {Object}   options.mappings      - { placeholderId: csvHeaderName }
  * @param {string}   options.templateImage - DataURL of the background template.
  * @param {{ w: number, h: number }} options.canvasSize - Canvas dimensions in px.
+ * @param {{ w: number, h: number }} [options.pageSize] - PDF page size in pt; follows the canvas if not given.
  * @param {keyof EXPORT_FORMATS} options.exportFormat
  * @param {string}   options.filenameHeader - Column used to name the files.
  * @param {(current: number, total: number) => void} options.onProgress
@@ -93,7 +94,7 @@ function drawField(ctx, ph, text) {
  * @throws {ExportError} when the export is too large
  */
 export async function runBulkGeneration({
-  rows, placeholders, mappings, templateImage, canvasSize, exportFormat, filenameHeader, onProgress, signal,
+  rows, placeholders, mappings, templateImage, canvasSize, pageSize, exportFormat, filenameHeader, onProgress, signal,
 }) {
   const [background] = await Promise.all([
     renderBackground(templateImage, canvasSize),
@@ -102,6 +103,7 @@ export async function runBulkGeneration({
   await exportPages({
     count: rows.length,
     size: canvasSize,
+    pageSize,
     format: exportFormat,
     drawPage: (ctx, i) => {
       ctx.drawImage(background, 0, 0, canvasSize.w, canvasSize.h)

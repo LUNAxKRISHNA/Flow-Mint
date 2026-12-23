@@ -40,7 +40,8 @@ src/
 │       │   ├── PreviewBar.jsx        Turns the preview on and picks the row
 │       │   ├── Toolbar.jsx           Add field, upload CSV, undo, zoom
 │       │   ├── PropertiesPanel.jsx   Field inspector
-│       │   └── CsvUploadModal.jsx    CSV upload and column mapping
+│       │   ├── CsvUploadModal.jsx    CSV upload and column mapping
+│       │   └── ExportCheck.jsx       Asks before an unfinished export
 │       └── lib/
 │           ├── BulkEngine.js         Draws the template and fields of each row
 │           ├── project.js            What a new FlowGen project contains
@@ -89,7 +90,7 @@ src/
 
 ### 1. Template
 
-`Onboarding.jsx` turns every template into a data URL. Images are read directly. For PDFs, `pdfjs-dist` renders page 1 to a canvas at 2× scale. The scan progress and log lines are decorative; no analysis takes place.
+`Onboarding.jsx` turns every template into a data URL. Images are read directly. For PDFs, `pdfjs-dist` renders page 1 to a canvas at 2× scale, and the project keeps the page size in pt as `pageSize`. The scan progress and log lines are decorative; no analysis takes place.
 
 The page then stores a new project, with a small thumbnail for the project list, and opens `/flowgen/<id>`. If the browser blocks storage, it opens `/flowgen/unsaved` instead and passes the project as router state, so the user can still work and export.
 
@@ -127,7 +128,7 @@ Changes to fields go through `setPlaceholders(update, step)`. Give related chang
 
 ### 3. Coordinates
 
-`Canvas.jsx` fits the template to a maximum width of 900 px and reports that size to the editor. Fields are stored in these canvas pixels. Zoom is only a CSS transform, so pointer movement is divided by `zoom` before it is applied, and exports are unaffected by it.
+`Canvas.jsx` fits the template to a maximum width of 900 px and reports that size to the editor. Fields are stored in these canvas pixels. Zoom is only a CSS transform, so pointer movement is divided by `zoom` before it is applied, and exports are unaffected by it. It follows the width of the window until the user picks a level, which stays until they choose **Fit to Width**.
 
 ### 4. CSV and mapping
 
@@ -139,13 +140,15 @@ Changes to fields go through `setPlaceholders(update, step)`. Give related chang
 
 ### 5. Generation
 
+If a field has no column, or there are no fields, `ExportCheck.jsx` asks first.
+
 `runBulkGeneration` in `BulkEngine.js` does step 1 and draws the pages. `exportPages` in `shared/export` does the rest, and any tool can use it:
 
 1. Draws the template once at twice the editor size, and loads every font needed. Canvas silently uses a fallback font if a web font has not loaded.
 2. Creates one canvas of the same size and reuses it for every row.
 3. For each row, copies the template and draws each field, on one line, shrunk to fit if the field asks for it, and clipped to its box.
 4. Hands a copy to one of up to four workers, which encode it as PNG, or as JPEG at 95% quality for PDFs. The next row is drawn in the meantime.
-5. Wraps JPEGs in minimal PDFs with `jpegsToPdf`, one per row or all in one. The page size is converted from px to pt at 96 dpi.
+5. Wraps JPEGs in minimal PDFs with `jpegsToPdf`, one per row or all in one. The page has the size of the PDF template. For images, and for PDF projects made before `pageSize` existed, it is converted from px to pt at 96 dpi.
 6. Stores separate files in an uncompressed ZIP, since JPEG and PNG are already compressed, and starts the download.
 
 Things to keep in mind when changing this:
@@ -163,7 +166,7 @@ Things to keep in mind when changing this:
 
 | Store | Contents |
 | --- | --- |
-| `projects` | Name, thumbnail, dates, revision, fields, mappings, filename column, format, and CSV filename |
+| `projects` | Name, thumbnail, dates, revision, page size, fields, mappings, filename column, format, and CSV filename |
 | `templates` | The template as a data URL. It never changes, so autosave does not rewrite it. |
 
 The editor saves 0.6 seconds after the last change, and at once when the user leaves the editor, hides the tab, or clicks **Save**. If the page is closed before a save finishes, the browser asks for confirmation.

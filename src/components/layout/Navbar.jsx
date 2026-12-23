@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion"
+import * as m from "framer-motion/m"
+import { useScroll, useTransform, AnimatePresence } from "framer-motion"
 
 export default function Navbar() {
   const navigate = useNavigate()
@@ -19,13 +20,13 @@ export default function Navbar() {
   return (
     <nav className="fixed top-0 left-0 w-full z-50 pointer-events-none font-['Space_Grotesk']">
       {/* Background layer */}
-      <motion.div
+      <m.div
         className="absolute inset-0 bg-[#f5f5f3]/80 backdrop-blur-[4px] pointer-events-auto"
         style={{ opacity: bgOpacity }}
       />
 
       {/* Thin horizontal structural divider lines extending across screen */}
-      <motion.div
+      <m.div
         className="absolute bottom-0 left-0 w-full h-[1px]"
         style={{ backgroundColor: borderColor }}
       />
@@ -123,7 +124,7 @@ export default function Navbar() {
       {/* Mobile Menu Overlay */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -147,7 +148,7 @@ export default function Navbar() {
               </button>
             </div>
 
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </nav>

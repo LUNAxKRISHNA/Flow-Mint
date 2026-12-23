@@ -29,9 +29,8 @@ Built with a modern, high-performance stack for a seamless editorial experience:
 -   **UI Primitives**: [Radix UI](https://www.radix-ui.com/)
 -   **Document Engine**: 
     -   `pdfjs-dist`: High-performance PDF parsing
-    -   `jspdf`: Vector-perfect PDF generation
-    -   `html2canvas`: Precise DOM-to-Canvas rendering
-    -   `jszip`: High-speed client-side archive creation
+    -   Canvas API: Renders each document and packs it into a PDF or PNG
+    -   `fflate`: High-speed client-side archive creation
 -   **Icons**: [Lucide React](https://lucide.dev/)
 
 ---

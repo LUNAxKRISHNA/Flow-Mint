@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import * as m from "framer-motion/m";
+import { useInView } from "framer-motion";
 
 /**
  * SectionReveal — wraps an entire section.
@@ -10,7 +11,7 @@ export function SectionReveal({ children, className = "", delay = 0 }) {
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
       initial={{ opacity: 0, y: 32 }}
@@ -18,7 +19,7 @@ export function SectionReveal({ children, className = "", delay = 0 }) {
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -39,7 +40,7 @@ export function ItemReveal({ children, className = "", delay = 0, direction = "u
   const v = variants[direction] || variants.up;
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
       initial={v.hidden}
@@ -47,7 +48,7 @@ export function ItemReveal({ children, className = "", delay = 0, direction = "u
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -63,7 +64,7 @@ export function BlueprintReveal({ children, className = "", delay = 0 }) {
   return (
     <div ref={ref} className={`relative overflow-hidden ${className}`}>
       {/* Scanline that sweeps downward */}
-      <motion.div
+      <m.div
         className="absolute inset-x-0 top-0 h-[2px] z-30 pointer-events-none"
         style={{
           background: "linear-gradient(90deg, transparent 0%, rgba(57,255,20,0.7) 50%, transparent 100%)",
@@ -75,13 +76,13 @@ export function BlueprintReveal({ children, className = "", delay = 0 }) {
       />
 
       {/* Content decrypts as scanline passes */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, filter: "blur(6px)" }}
         animate={inView ? { opacity: 1, filter: "blur(0px)" } : {}}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: delay + 0.25 }}
       >
         {children}
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -94,7 +95,7 @@ export function StaggerContainer({ children, className = "", delay = 0, stagger 
   const inView = useInView(ref, { once: true, margin: "-5% 0px" });
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
       initial="hidden"
@@ -105,7 +106,7 @@ export function StaggerContainer({ children, className = "", delay = 0, stagger 
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -114,7 +115,7 @@ export function StaggerContainer({ children, className = "", delay = 0, stagger 
  */
 export function StaggerItem({ children, className = "" }) {
   return (
-    <motion.div
+    <m.div
       className={className}
       variants={{
         hidden: { opacity: 0, y: 20, filter: "blur(4px)" },
@@ -122,7 +123,7 @@ export function StaggerItem({ children, className = "" }) {
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -142,7 +143,7 @@ export function HeadingReveal({ text, className = "", delay = 0, highlightWords 
         const isHighlight = highlightWords.includes(word);
         return (
           <div key={i} className="overflow-hidden">
-            <motion.span
+            <m.span
               className={`inline-block ${isHighlight ? "text-primary" : ""}`}
               initial={{ y: "110%", opacity: 0 }}
               animate={inView ? { y: "0%", opacity: 1 } : {}}
@@ -153,7 +154,7 @@ export function HeadingReveal({ text, className = "", delay = 0, highlightWords 
               }}
             >
               {word}
-            </motion.span>
+            </m.span>
           </div>
         );
       })}

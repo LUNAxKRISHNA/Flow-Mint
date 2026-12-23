@@ -1,25 +1,33 @@
+import { lazy, Suspense } from "react"
+import { LazyMotion, domAnimation } from "framer-motion"
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom"
 import Home from "./pages/Home"
-import Editor from "./pages/Editor"
-import Onboarding from "./pages/Onboarding"
-import Docs from "./pages/Docs"
 import Navbar from "./components/layout/Navbar"
 import { Analytics } from "@vercel/analytics/react"
 
+// Home stays in the main bundle; the other pages load when visited
+const Editor = lazy(() => import("./pages/Editor"))
+const Onboarding = lazy(() => import("./pages/Onboarding"))
+const Docs = lazy(() => import("./pages/Docs"))
+
 function App() {
   return (
-    <Router>
-      <div className="min-h-screen bg-background text-foreground font-sans">
-        <Analytics />
-        <Navbar />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/setup" element={<Onboarding />} />
-          <Route path="/editor" element={<Editor />} />
-          <Route path="/docs" element={<Docs />} />
-        </Routes>
-      </div>
-    </Router>
+    <LazyMotion features={domAnimation} strict>
+      <Router>
+        <div className="min-h-screen bg-background text-foreground font-sans">
+          <Analytics />
+          <Navbar />
+          <Suspense fallback={<div className="min-h-screen" />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/setup" element={<Onboarding />} />
+              <Route path="/editor" element={<Editor />} />
+              <Route path="/docs" element={<Docs />} />
+            </Routes>
+          </Suspense>
+        </div>
+      </Router>
+    </LazyMotion>
   )
 }
 

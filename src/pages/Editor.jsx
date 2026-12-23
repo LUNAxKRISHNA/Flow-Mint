@@ -8,7 +8,8 @@ import PropertiesPanel from "@/components/editor/PropertiesPanel"
 import CsvUploadModal from "@/components/editor/CsvUploadModal"
 import GenerationProgress from "@/components/editor/GenerationProgress"
 import PreviewBar from "@/components/editor/PreviewBar"
-import { runBulkGeneration } from "@/lib/BulkEngine"
+import { EXPORT_FORMATS, MAX_ROWS } from "@/constants/export"
+import { ExportError, runBulkGeneration } from "@/lib/BulkEngine"
 import { matchHeader } from "@/lib/csv"
 import { clampToCanvas } from "@/lib/geometry"
 import { historyReducer, startHistory } from "@/lib/history"
@@ -82,9 +83,10 @@ function Workspace({ project, storageError = null }) {
   const [previewIndex, setPreviewIndex] = useState(null) // CSV row shown on the canvas, or null
 
   // ── Bulk generation state ────────────────────────────────────────────
-  const [exportFormat, setExportFormat] = useState(project.exportFormat) // "pdf" | "png"
+  const [exportFormat, setExportFormat] = useState(project.exportFormat) // key of EXPORT_FORMATS
   const [showFormatMenu, setShowFormatMenu] = useState(false)
-  const [genProgress, setGenProgress] = useState({ isOpen: false, current: 0, total: 0, isZipping: false, isDone: false, hasFailed: false })
+  const [genProgress, setGenProgress] = useState({ isOpen: false, current: 0, total: 0, isZipping: false, isDone: false, error: null })
+  const exportAbort = useRef(null) // AbortController of the export in progress
 
   const canvasSizeRef = useRef({ w: 794, h: 1123 })
   const [zoom, setZoom] = useState(1)
@@ -223,11 +225,13 @@ function Workspace({ project, storageError = null }) {
       alert("Please upload a CSV file first via the toolbar.")
       return
     }
-    if (csvData.rows.length > 100) {
-      alert(`SYSTEM LIMIT: You are attempting to generate ${csvData.rows.length} files. The Standard Module is capped at 100 files per batch to ensure performance. Please reduce your data source rows.`)
+    if (csvData.rows.length > MAX_ROWS) {
+      alert(`This file has ${csvData.rows.length} rows. The limit is ${MAX_ROWS}, so split it into smaller files.`)
       return
     }
-    setGenProgress({ isOpen: true, current: 0, total: csvData.rows.length, isZipping: false, isDone: false, hasFailed: false })
+    setGenProgress({ isOpen: true, current: 0, total: csvData.rows.length, isZipping: false, isDone: false, error: null })
+    const controller = new AbortController()
+    exportAbort.current = controller
 
     try {
       await runBulkGeneration({
@@ -238,6 +242,7 @@ function Workspace({ project, storageError = null }) {
         canvasSize: canvasSizeRef.current,
         exportFormat,
         filenameHeader: filenameHeader || csvData.headers[0],
+        signal: controller.signal,
         onProgress: (current, total) => {
           const isZipping = current === total
           setGenProgress((prev) => ({ ...prev, current, isZipping, isDone: false }))
@@ -245,10 +250,20 @@ function Workspace({ project, storageError = null }) {
       })
       setGenProgress((prev) => ({ ...prev, isZipping: false, isDone: true }))
     } catch (err) {
-      console.error("Bulk generation failed:", err)
-      setGenProgress((prev) => ({ ...prev, isZipping: false, hasFailed: true }))
+      if (controller.signal.aborted) return
+      if (!(err instanceof ExportError)) console.error("Bulk generation failed:", err)
+      const error = err instanceof ExportError ? err.message : "Export failed. Your fields and data are still here, so you can try again."
+      setGenProgress((prev) => ({ ...prev, isZipping: false, error }))
     }
   }, [csvData, csvFileName, placeholders, mappings, templateImage, exportFormat, filenameHeader])
+
+  const handleCancelExport = useCallback(() => {
+    exportAbort.current?.abort()
+    setGenProgress((prev) => ({ ...prev, isOpen: false }))
+  }, [])
+
+  // Leaving the editor cancels the export too
+  useEffect(() => () => exportAbort.current?.abort(), [])
 
   useEditorShortcuts({
     isPaused: isCsvModalOpen || genProgress.isOpen,
@@ -313,7 +328,7 @@ function Workspace({ project, storageError = null }) {
                 className="flex items-center gap-1 px-3 h-full font-mono text-[10px] tracking-widest uppercase text-[#39FF14] hover:bg-[#39FF14]/10 transition-colors"
                 style={{ borderRight: "1px solid rgba(57,255,20,0.3)" }}
               >
-                {exportFormat.toUpperCase()}
+                {EXPORT_FORMATS[exportFormat].short}
                 <ChevronDown className="h-3 w-3" />
               </button>
               {showFormatMenu && (
@@ -325,9 +340,9 @@ function Workspace({ project, storageError = null }) {
                   />
                   <div
                     className="absolute top-full right-0 mt-1 z-50 font-mono text-[10px] tracking-widest uppercase"
-                    style={{ background: "rgba(10,10,10,0.97)", border: "1px solid rgba(57,255,20,0.25)", minWidth: 80, boxShadow: "0 8px 32px rgba(0,0,0,0.6)" }}
+                    style={{ background: "rgba(10,10,10,0.97)", border: "1px solid rgba(57,255,20,0.25)", minWidth: 200, boxShadow: "0 8px 32px rgba(0,0,0,0.6)" }}
                   >
-                    {["pdf", "png"].map((fmt) => (
+                    {Object.entries(EXPORT_FORMATS).map(([fmt, { label, detail }]) => (
                       <button
                         key={fmt}
                         onClick={() => { setExportFormat(fmt); setShowFormatMenu(false) }}
@@ -335,7 +350,10 @@ function Workspace({ project, storageError = null }) {
                         style={{ color: exportFormat === fmt ? "#39FF14" : "rgba(255,255,255,0.5)" }}
                       >
                         {exportFormat === fmt && <span className="w-1 h-1 rounded-full bg-[#39FF14]" />}
-                        {fmt.toUpperCase()}
+                        <span>
+                          {label}
+                          <span className="block mt-1 font-sans text-[11px] normal-case tracking-normal text-white/60">{detail}</span>
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -438,7 +456,8 @@ function Workspace({ project, storageError = null }) {
         format={exportFormat}
         isZipping={genProgress.isZipping}
         isDone={genProgress.isDone}
-        hasFailed={genProgress.hasFailed}
+        error={genProgress.error}
+        onCancel={handleCancelExport}
         onClose={() => setGenProgress((p) => ({ ...p, isOpen: false }))}
       />
     </div>

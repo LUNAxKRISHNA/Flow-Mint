@@ -17,7 +17,7 @@ npm run dev
 | `npm run lint` | Run ESLint |
 | `npm test` | Run the tests once |
 
-Tests use Vitest and sit next to the code they cover, such as `src/lib/csv.test.js`. They cover CSV import, saved projects, autosave, undo, snapping, filenames, and PDF output; the interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
+Tests use Vitest and sit next to the code they cover, such as `src/lib/csv.test.js`. They cover CSV import, saved projects, autosave, undo, snapping, filenames, and PDF and ZIP output; the interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
 
 ## Manual check
 
@@ -26,7 +26,7 @@ After changing the editor or the engine, run through the main flow with the file
 1. Upload the template and wait for the editor.
 2. Add, rename, move, resize, duplicate, and style a field. Undo and redo a few steps.
 3. Upload the CSV, check the mapping, and preview a few rows.
-4. Export as PDF and as PNG. Each ZIP should contain 12 files.
+4. Export in all three formats. Each ZIP should contain 12 files, and the single PDF 12 pages. Start another export and cancel it.
 5. Open a few files and compare them with the editor.
 6. Reload the page. The fields should still be there. Add the CSV again and check that the mapping was kept.
 7. Rename, duplicate, and delete a project from the list.
@@ -43,7 +43,7 @@ Include weights 400, 500, and 700 where the font has them. `GOOGLE_FONTS_URL` in
 
 ### Change the batch limit
 
-The number 100 appears in `handleGenerate` in `src/pages/Editor.jsx` and in `src/components/editor/CsvUploadModal.jsx`. Change both, along with their messages. Every file is kept in memory until the ZIP is built, so test larger limits on a low-memory device.
+Change `MAX_ROWS` in `src/constants/export.js`. Finished files stay in the browser until the download is built, so test larger limits on a low-memory device. For real timings, use a browser window that is in view: background tabs are slowed down.
 
 ### Add a field property
 

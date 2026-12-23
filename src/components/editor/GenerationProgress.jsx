@@ -1,5 +1,6 @@
 import * as m from "framer-motion/m"
 import { AnimatePresence } from "framer-motion"
+import { EXPORT_FORMATS } from "@/constants/export"
 import { Zap, FileArchive, CheckCircle2, AlertCircle, X } from "lucide-react"
 
 /**
@@ -7,10 +8,11 @@ import { Zap, FileArchive, CheckCircle2, AlertCircle, X } from "lucide-react"
  * @param {boolean} props.isOpen
  * @param {number}  props.current       - How many files are done
  * @param {number}  props.total         - Total files to generate
- * @param {"pdf"|"png"} props.format
- * @param {boolean} props.isZipping     - True when compiling the final ZIP
- * @param {boolean} props.isDone        - True when ZIP has been downloaded
- * @param {boolean} props.hasFailed     - True when the export stopped with an error
+ * @param {keyof EXPORT_FORMATS} props.format
+ * @param {boolean} props.isZipping     - True when putting the final file together
+ * @param {boolean} props.isDone        - True when the file has been downloaded
+ * @param {string|null} props.error     - Why the export stopped, or null
+ * @param {() => void} props.onCancel   - Only active while running
  * @param {() => void} props.onClose    - Only active after done or failed
  */
 export default function GenerationProgress({
@@ -20,19 +22,22 @@ export default function GenerationProgress({
   format,
   isZipping,
   isDone,
-  hasFailed,
+  error,
+  onCancel,
   onClose,
 }) {
   const pct = total > 0 ? Math.round((current / total) * 100) : 0
 
+  const hasFailed = Boolean(error)
+  const { short } = EXPORT_FORMATS[format]
   const isRunning = !isDone && !hasFailed
 
   const statusLabel = hasFailed
-    ? "Export failed. Your fields and data are still here, so you can try again."
+    ? error
     : isDone
-    ? "COMPLETE — ZIP DOWNLOADED"
+    ? `COMPLETE — ${format === "combined-pdf" ? "PDF" : "ZIP"} DOWNLOADED`
     : isZipping
-    ? "COMPILING ARCHIVE..."
+    ? "PUTTING THE FILE TOGETHER..."
     : `PROCESSING RECORD ${current} / ${total}`
 
   return (
@@ -109,7 +114,7 @@ export default function GenerationProgress({
                         FLOWMINT — BULK ENGINE
                       </p>
                       <p className="font-mono text-[10px] text-white/60 uppercase tracking-wider">
-                        Export as <span className="text-[#39FF14]">{format.toUpperCase()}</span>
+                        Export as <span className="text-[#39FF14]">{short}</span>
                       </p>
                     </div>
                   </div>
@@ -169,9 +174,9 @@ export default function GenerationProgress({
                 {/* Stats row */}
                 <div className="grid grid-cols-3 gap-3 mt-6">
                   {[
-                    ["FILES", isDone ? total : current],
+                    [format === "combined-pdf" ? "PAGES" : "FILES", isDone ? total : current],
                     ["TOTAL", total],
-                    ["FORMAT", format.toUpperCase()],
+                    ["FORMAT", short],
                   ].map(([k, v]) => (
                     <div
                       key={k}
@@ -183,6 +188,15 @@ export default function GenerationProgress({
                     </div>
                   ))}
                 </div>
+
+                {isRunning && (
+                  <button
+                    onClick={onCancel}
+                    className="mt-6 w-full h-10 text-sm text-white/80 border border-white/20 hover:bg-white/10 hover:text-white transition-colors"
+                  >
+                    Cancel
+                  </button>
+                )}
               </div>
             </div>
           </m.div>

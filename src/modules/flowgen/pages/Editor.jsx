@@ -218,16 +218,8 @@ function Workspace({ project, storageError = null }) {
 
   // ── Bulk generation handler ──────────────────────────────────────────
   const handleGenerate = useCallback(async () => {
-    if (!csvData.rows.length && csvFileName) {
-      setIsCsvModalOpen(true) // it explains that the file has to be added again
-      return
-    }
-    if (!csvData.rows.length) {
-      alert("Please upload a CSV file first via the toolbar.")
-      return
-    }
-    if (csvData.rows.length > MAX_ROWS) {
-      alert(`This file has ${csvData.rows.length} rows. The limit is ${MAX_ROWS}, so split it into smaller files.`)
+    if (!csvData.rows.length || csvData.rows.length > MAX_ROWS) {
+      setIsCsvModalOpen(true) // it asks for a file, or explains the limit
       return
     }
     setGenProgress({ isOpen: true, current: 0, total: csvData.rows.length, isZipping: false, isDone: false, error: null })
@@ -256,7 +248,7 @@ function Workspace({ project, storageError = null }) {
       const error = err instanceof ExportError ? err.message : "Export failed. Your fields and data are still here, so you can try again."
       setGenProgress((prev) => ({ ...prev, isZipping: false, error }))
     }
-  }, [csvData, csvFileName, placeholders, mappings, templateImage, exportFormat, filenameHeader])
+  }, [csvData, placeholders, mappings, templateImage, exportFormat, filenameHeader])
 
   const handleCancelExport = useCallback(() => {
     exportAbort.current?.abort()

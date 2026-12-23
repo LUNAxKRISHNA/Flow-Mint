@@ -75,7 +75,8 @@ async function renderPages({ count, size, type, drawPage, onProgress, signal }) 
  *
  * @param {Object} options
  * @param {number} options.count
- * @param {{ w: number, h: number }} options.size - Page size in px.
+ * @param {{ w: number, h: number }} options.size - Page size in px, for drawing.
+ * @param {{ w: number, h: number }} [options.pageSize] - PDF page size in pt, by default `size` at 96 dpi.
  * @param {keyof EXPORT_FORMATS} options.format
  * @param {(ctx: CanvasRenderingContext2D, index: number) => void} options.drawPage
  *   Must cover the whole page, because one canvas is reused.
@@ -84,12 +85,12 @@ async function renderPages({ count, size, type, drawPage, onProgress, signal }) 
  * @param {AbortSignal} [options.signal]   - Cancels the export, which then throws an AbortError.
  * @throws {ExportError} when the export is too large
  */
-export async function exportPages({ count, size, format, drawPage, nameOf, onProgress, signal }) {
+export async function exportPages({ count, size, pageSize, format, drawPage, nameOf, onProgress, signal }) {
   const { type } = EXPORT_FORMATS[format]
   const { images, pixels } = await renderPages({ count, size, type, drawPage, onProgress, signal })
 
   const pxToPt = (px) => (px * 72) / 96
-  const page = { w: pxToPt(size.w), h: pxToPt(size.h) }
+  const page = pageSize ?? { w: pxToPt(size.w), h: pxToPt(size.h) }
 
   if (format === "combined-pdf") {
     download(jpegsToPdf(images, pixels, page), `flowmint_combined_${Date.now()}.pdf`)

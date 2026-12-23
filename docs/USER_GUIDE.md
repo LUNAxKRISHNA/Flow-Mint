@@ -30,7 +30,7 @@ Click **FlowGen** in the navigation bar, and **New project** if you already have
 
 ![Upload screen with a certificate template loaded](images/template-scan.png)
 
-Templates wider than 900 px are scaled down to 900 px in the editor. Exports are twice the editor size, so they are at most 1800 px wide. For the sharpest result, use a template at least 1800 px wide.
+Templates wider than 900 px are scaled down to 900 px in the editor. Exports are twice the editor size, so they are at most 1800 px wide. PDFs made from a PDF template keep its page size. For the sharpest result, use a template at least 1800 px wide.
 
 ## 2. Add and style fields
 
@@ -49,7 +49,7 @@ A field marks where text from your data will appear. It is shown as `{{Field nam
 | Style it | Select it, then use the inspector |
 | Delete it | Select it, then click **Remove** |
 | Undo or redo | Use the curved arrows in the toolbar |
-| Zoom | Use the magnifier buttons |
+| Zoom | Use the magnifier buttons, and the frame button to fit the width again |
 
 Keyboard shortcuts (use Cmd instead of Ctrl on a Mac):
 
@@ -102,7 +102,11 @@ Click **Preview data** below the template to see a real row in place of the fiel
 
 ## 4. Generate the documents
 
-Choose a format next to the **Generate** button, then click **Generate**. If you have not added a CSV yet, the upload window opens first. The file downloads when the batch is finished. **Cancel** stops it, and nothing is downloaded.
+Choose a format next to the **Generate** button, then click **Generate**. If you have not added a CSV yet, the upload window opens first. If a field has no column, or there are no fields, FlowMint asks before it continues.
+
+![Window listing a field that has no column](images/export-check.webp)
+
+The file downloads when the batch is finished. **Cancel** stops it, and nothing is downloaded.
 
 ![Generation complete](images/generation-complete.png)
 
@@ -114,7 +118,7 @@ Choose a format next to the **Generate** button, then click **Generate**. If you
 
 PNG files are much larger than PDF when the template has photos or textures. An export can be up to 2 GB in total.
 
-In filenames, everything except unaccented letters, digits, `-`, and `_` becomes `_`, so `Zoë Laurent` is saved as `Zo__Laurent.pdf`. Names are limited to 64 characters. Repeated names are numbered: `Alice.pdf`, `Alice_2.pdf`.
+In filenames, everything except letters, digits, `-`, and `_` becomes `_`, so `Zoë Laurent` is saved as `Zoë_Laurent.pdf`. Letters of every script are kept. Names are limited to 64 characters. Repeated names are numbered: `Alice.pdf`, `Alice_2.pdf`.
 
 ## Your projects
 
@@ -149,6 +153,7 @@ Your template and CSV are read and processed in your browser, and FlowMint does 
 | "More values than there are columns" | Those rows contain commas without quotation marks. Add the marks, or save the file again from your spreadsheet app. |
 | "Quotation marks … do not match" | A value starts with a quotation mark but has no closing one. Fix the row named in the message. |
 | Accented letters look wrong | Save the CSV with UTF-8 encoding. |
+| The PDF page is larger than the original | The project was made before page sizes were kept. Upload the PDF template again as a new project. |
 | Text is cut off | Turn on **Shrink text to fit** for the field, widen it, or use a smaller font size. |
 | Text is too small | The value is much longer than its box. Widen the box. |
 | "Export failed" | Your work is still there, so close the window and try again. If it keeps failing, use a smaller template. |

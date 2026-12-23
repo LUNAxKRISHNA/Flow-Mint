@@ -20,7 +20,7 @@ async function loadPdfjs() {
 /**
  * Render the first page of a PDF file into a high-res DataURL.
  * @param {File} file
- * @returns {Promise<{ dataUrl: string, w: number, h: number }>}
+ * @returns {Promise<{ dataUrl: string, w: number, h: number, pageSize: { w: number, h: number } }>} pageSize is in pt
  */
 async function renderPdfToImage(file) {
   const [pdfjsLib, arrayBuffer] = await Promise.all([loadPdfjs(), file.arrayBuffer()])
@@ -28,6 +28,7 @@ async function renderPdfToImage(file) {
   const page = await pdf.getPage(1)
   const scale = 2 // 2x for high resolution
   const viewport = page.getViewport({ scale })
+  const { width, height } = page.getViewport({ scale: 1 })
 
   const canvas = document.createElement("canvas")
   canvas.width = viewport.width
@@ -39,6 +40,7 @@ async function renderPdfToImage(file) {
     dataUrl: canvas.toDataURL("image/png"),
     w: Math.round(viewport.width / scale),
     h: Math.round(viewport.height / scale),
+    pageSize: { w: width, h: height },
   }
 }
 
@@ -126,13 +128,14 @@ export default function Onboarding() {
 
     if (isPdf) {
       renderPdfToImage(f)
-        .then(({ dataUrl, w, h }) => {
+        .then(({ dataUrl, w, h, pageSize }) => {
           startScan({
             name: f.name,
             ext: "PDF",
             size: (f.size / 1024).toFixed(1) + " KB",
             w,
             h,
+            pageSize,
           }, dataUrl)
         })
         .catch((err) => {
@@ -199,13 +202,14 @@ export default function Onboarding() {
     if (phase !== "done") return
     const t = setTimeout(async () => {
       const name = fileMeta.name.replace(/\.[^.]+$/, "") || fileMeta.name
+      const { pageSize } = fileMeta
       try {
-        const project = blankProject({ name, thumbnail: await makeThumbnail(preview) })
+        const project = blankProject({ name, pageSize, thumbnail: await makeThumbnail(preview) })
         await createProject(project, preview)
         navigate(`/flowgen/${project.id}`)
       } catch (err) {
         // The browser would not store it, but the user can still work and export
-        const project = { ...blankProject({ name }), templateImage: preview }
+        const project = { ...blankProject({ name, pageSize }), templateImage: preview }
         navigate("/flowgen/unsaved", { state: { project, storageError: err.message } })
       }
     }, 1100)

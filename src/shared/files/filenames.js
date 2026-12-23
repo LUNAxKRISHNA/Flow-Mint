@@ -1,10 +1,14 @@
+/** Letters, accents and digits of every script, and the invisible joiners that some scripts need inside words. */
+const UNSAFE = /(?<=[\p{L}\p{M}])([\u200c\u200d])(?=\p{L})|[^\p{L}\p{M}\p{N}\-_]/gu
+
 /**
  * A safe filename without its extension, from the chosen column of a CSV row, or from the
  * first column if none is given.
  */
 export function rowFilename(row, index, header) {
   const value = header ? row[header] : Object.values(row)[0]
-  const slug = String(value || "").replace(/[^a-z0-9\-_]/gi, "_").slice(0, 64)
+  const safe = String(value || "").normalize("NFC").replace(UNSAFE, (_, joiner) => joiner ?? "_")
+  const slug = [...safe].slice(0, 64).join("") // by character, because some take two units
   return slug || `record_${String(index + 1).padStart(3, "0")}`
 }
 

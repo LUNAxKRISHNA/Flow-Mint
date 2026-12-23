@@ -1,4 +1,5 @@
-import { motion, AnimatePresence } from "framer-motion"
+import * as m from "framer-motion/m"
+import { AnimatePresence } from "framer-motion"
 import { Zap, FileArchive, CheckCircle2, X } from "lucide-react"
 
 /**
@@ -33,7 +34,7 @@ export default function GenerationProgress({
       {isOpen && (
         <>
           {/* Backdrop */}
-          <motion.div
+          <m.div
             key="backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -42,7 +43,7 @@ export default function GenerationProgress({
           />
 
           {/* Modal */}
-          <motion.div
+          <m.div
             key="modal"
             initial={{ opacity: 0, scale: 0.94, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -66,7 +67,7 @@ export default function GenerationProgress({
 
               {/* Scan line */}
               {!isDone && (
-                <motion.div
+                <m.div
                   className="absolute left-0 right-0 h-px pointer-events-none"
                   style={{ background: "linear-gradient(90deg, transparent, rgba(57,255,20,0.5), transparent)" }}
                   animate={{ top: ["0%", "100%"] }}
@@ -87,12 +88,12 @@ export default function GenerationProgress({
                       ) : isZipping ? (
                         <FileArchive className="h-4 w-4 text-[#39FF14]" />
                       ) : (
-                        <motion.div
+                        <m.div
                           animate={{ rotate: 360 }}
                           transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
                         >
                           <Zap className="h-4 w-4 text-[#39FF14]" />
-                        </motion.div>
+                        </m.div>
                       )}
                     </div>
                     <div>
@@ -117,7 +118,7 @@ export default function GenerationProgress({
 
                 {/* Big percentage */}
                 <div className="mb-6">
-                  <motion.p
+                  <m.p
                     key={pct}
                     initial={{ opacity: 0.4 }}
                     animate={{ opacity: 1 }}
@@ -126,12 +127,12 @@ export default function GenerationProgress({
                   >
                     {isDone ? "100" : pct}
                     <span className="text-2xl text-white/30">%</span>
-                  </motion.p>
+                  </m.p>
                 </div>
 
                 {/* Progress bar */}
                 <div className="h-px w-full mb-4 relative overflow-hidden" style={{ background: "rgba(255,255,255,0.08)" }}>
-                  <motion.div
+                  <m.div
                     className="absolute top-0 left-0 h-full"
                     style={{ background: "linear-gradient(90deg, rgba(57,255,20,0.5), #39FF14)" }}
                     animate={{ width: isDone ? "100%" : `${pct}%` }}
@@ -139,7 +140,7 @@ export default function GenerationProgress({
                   />
                   {/* Shimmer */}
                   {!isDone && (
-                    <motion.div
+                    <m.div
                       className="absolute top-0 h-full w-16 pointer-events-none"
                       style={{ background: "linear-gradient(90deg, transparent, rgba(57,255,20,0.6), transparent)" }}
                       animate={{ left: ["-10%", "110%"] }}
@@ -174,7 +175,7 @@ export default function GenerationProgress({
                 </div>
               </div>
             </div>
-          </motion.div>
+          </m.div>
         </>
       )}
     </AnimatePresence>

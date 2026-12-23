@@ -1,11 +1,11 @@
 import React from "react"
-import { motion } from "framer-motion"
+import * as m from "framer-motion/m"
 import { useNavigate } from "react-router-dom"
 import { ArrowLeft, Database, FileText, Zap, Layout, ArrowRight } from "lucide-react"
 import Footer from "@/components/layout/Footer"
 
 const Section = ({ title, icon: Icon, children, delay = 0 }) => (
-  <motion.div
+  <m.div
     initial={{ opacity: 0, y: 20 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
@@ -24,7 +24,7 @@ const Section = ({ title, icon: Icon, children, delay = 0 }) => (
     <div className="space-y-4 text-[14px] leading-relaxed text-[#1a1a1a]/70">
       {children}
     </div>
-  </motion.div>
+  </m.div>
 )
 
 export default function Docs() {
@@ -39,7 +39,7 @@ export default function Docs() {
       <main className="relative pt-32 pb-24 px-6 md:px-12 max-w-7xl mx-auto">
 
         {/* Breadcrumb / Back */}
-        <motion.button
+        <m.button
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
           onClick={() => navigate("/")}
@@ -47,11 +47,11 @@ export default function Docs() {
         >
           <ArrowLeft size={12} />
           Back to Terminal
-        </motion.button>
+        </m.button>
 
         {/* Hero Section */}
         <header className="mb-24">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
@@ -68,7 +68,7 @@ export default function Docs() {
               Engineered for precision and scale, it allows users to transform static templates into
               hundreds of personalized documents using mapped data streams.
             </p>
-          </motion.div>
+          </m.div>
         </header>
 
         {/* Feature Grid */}
@@ -113,7 +113,7 @@ export default function Docs() {
                 action: null
               }
             ].map((item, index) => (
-              <motion.div
+              <m.div
                 key={index}
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
@@ -134,7 +134,7 @@ export default function Docs() {
                     </button>
                   )}
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </section>

@@ -11,7 +11,7 @@ Thanks for helping. Bug reports, fixes, and documentation improvements are all w
 - any errors from the browser console
 - a template and CSV that reproduce the problem, with personal data removed
 
-The [known limitations](README.md#current-limitations) are good places to contribute.
+The [open issues](https://github.com/LUNAxKRISHNA/Flow-Mint/issues) are a good place to find something to work on.
 
 ## Submit a change
 

@@ -6,7 +6,7 @@ const NAV_COLUMNS = [
     label: "Modules",
     links: [
       { text: "FlowGen Workspace", path: "/setup" },
-      { text: "Your Projects", path: "/flowgen" },
+      { text: "Editor", path: "/editor" },
     ],
   },
   {

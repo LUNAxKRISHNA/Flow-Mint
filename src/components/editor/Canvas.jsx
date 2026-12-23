@@ -1,6 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from "react"
+import DataPreview from "./DataPreview"
+import { clampToCanvas, snapToCentre } from "@/lib/geometry"
 
 const MAX_CANVAS_W = 900
+const DRAG_START = 3 // screen px the pointer moves before a press becomes a drag
+const SNAP_DISTANCE = 6 // screen px
 
 export default function Canvas({
   templateImage,
@@ -12,8 +16,11 @@ export default function Canvas({
   onPropertyChange,
   onCanvasSizeChange,
   onAutoZoom,
+  previewRow = null,
+  mappings,
   zoom = 1,
 }) {
+  const [guides, setGuides] = useState({ x: false, y: false })
   const [canvasSize, setCanvasSize] = useState({ w: 794, h: 1123 })
   const containerRef = useRef(null)
 
@@ -104,6 +111,14 @@ export default function Canvas({
         <span className="absolute bottom-1 left-1 font-mono text-[7px] text-[#39FF14]/30">[0,{canvasSize.h}]</span>
         <span className="absolute bottom-1 right-1 font-mono text-[7px] text-[#39FF14]/30">[{canvasSize.w},{canvasSize.h}]</span>
 
+        {previewRow && (
+          <DataPreview row={previewRow} placeholders={placeholders} mappings={mappings} canvasSize={canvasSize} />
+        )}
+
+        {/* Centre lines, while a field is snapped to them */}
+        {guides.x && <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[#39FF14] z-30 pointer-events-none" />}
+        {guides.y && <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[#39FF14] z-30 pointer-events-none" />}
+
         {placeholders.map((ph) => (
           <DraggablePlaceholder
             key={ph.id}
@@ -113,6 +128,8 @@ export default function Canvas({
             onPositionChange={onPositionChange}
             onResize={onResize}
             onPropertyChange={onPropertyChange}
+            onGuidesChange={setGuides}
+            showLabel={!previewRow}
             canvasSize={canvasSize}
             zoom={zoom}
           />
@@ -131,6 +148,8 @@ function DraggablePlaceholder({
   onPositionChange,
   onResize,
   onPropertyChange,
+  onGuidesChange,
+  showLabel,
   canvasSize,
   zoom,
 }) {
@@ -168,7 +187,8 @@ function DraggablePlaceholder({
     // Capture pointer so move/up fire even if cursor leaves the handle
     e.currentTarget.setPointerCapture(e.pointerId)
 
-    setIsResizing(true)   // disable framer-motion drag while we resize
+    setIsResizing(true)   // disable dragging while we resize
+    const gesture = `resize-${e.timeStamp}` // the whole resize is one undo step
 
     resizeState.current = {
       corner,
@@ -219,7 +239,7 @@ function DraggablePlaceholder({
       newX = Math.max(0, Math.min(canvasSize.w - newW, newX))
       newY = Math.max(0, Math.min(canvasSize.h - newH, newY))
 
-      onResize(ph.id, { x: newX, y: newY, width: newW, height: newH })
+      onResize(ph.id, { x: newX, y: newY, width: newW, height: newH }, gesture)
     }
 
     const onPointerUp = () => {
@@ -241,42 +261,47 @@ function DraggablePlaceholder({
 
     // Capture pointer
     e.currentTarget.setPointerCapture(e.pointerId)
-    setIsDragging(true)
+    const gesture = `drag-${e.timeStamp}` // the whole drag is one undo step
 
     dragState.current = {
       startX: e.clientX,
       startY: e.clientY,
       startPx: ph.x,
       startPy: ph.y,
+      hasMoved: false,
     }
 
     const onPointerMove = (ev) => {
       const d = dragState.current
       if (!d) return
 
-      const dx = (ev.clientX - d.startX) / zoom
-      const dy = (ev.clientY - d.startY) / zoom
+      const dx = ev.clientX - d.startX
+      const dy = ev.clientY - d.startY
+      if (!d.hasMoved) {
+        if (Math.hypot(dx, dy) < DRAG_START) return
+        d.hasMoved = true
+        setIsDragging(true)
+      }
 
-      let newX = d.startPx + dx
-      let newY = d.startPy + dy
-
-      // Clamp to bounds
-      newX = Math.max(0, Math.min(canvasSize.w - ph.width, newX))
-      newY = Math.max(0, Math.min(canvasSize.h - ph.height, newY))
-
-      onPositionChange(ph.id, newX, newY)
+      const pointer = { x: d.startPx + dx / zoom, y: d.startPy + dy / zoom }
+      const snapDistance = ev.altKey ? -1 : SNAP_DISTANCE / zoom // Alt turns snapping off
+      const snapped = snapToCentre(pointer, ph, canvasSize, snapDistance)
+      const { x, y } = clampToCanvas(snapped, ph, canvasSize)
+      onGuidesChange({ x: snapped.snappedX, y: snapped.snappedY })
+      onPositionChange(ph.id, x, y, gesture)
     }
 
     const onPointerUp = () => {
       dragState.current = null
       setIsDragging(false)
+      onGuidesChange({ x: false, y: false })
       document.removeEventListener("pointermove", onPointerMove)
       document.removeEventListener("pointerup", onPointerUp)
     }
 
     document.addEventListener("pointermove", onPointerMove)
     document.addEventListener("pointerup", onPointerUp)
-  }, [isEditing, isResizing, onSelect, ph, zoom, canvasSize, onPositionChange])
+  }, [isEditing, isResizing, onSelect, ph, zoom, canvasSize, onPositionChange, onGuidesChange])
 
   const fontWeight = ph.fontWeight === "Bold" ? 700 : ph.fontWeight === "Medium" ? 500 : 400
 
@@ -317,7 +342,7 @@ function DraggablePlaceholder({
             : isSelected
             ? "rgba(57,255,20,0.08)"
             : "rgba(57,255,20,0.04)",
-          backdropFilter: "blur(1px)",
+          backdropFilter: showLabel ? "blur(1px)" : "none", // would blur the preview
           transition: "all 0.2s ease-out",
         }}
       >
@@ -348,7 +373,7 @@ function DraggablePlaceholder({
           />
         ) : (
           /* ── Placeholder key label ───────────────────────────────── */
-          <span
+          showLabel && <span
             className="font-mono leading-none pointer-events-none w-full truncate"
             style={{
               fontSize: ph.fontSize,

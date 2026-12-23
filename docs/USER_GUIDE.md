@@ -41,17 +41,32 @@ A field marks where text from your data will appear. It is shown as `{{Field nam
 | To do this | Do this |
 | --- | --- |
 | Add a field | Click the **T** button in the toolbar |
-| Move it | Drag it |
+| Move it | Drag it, or use the arrow keys. Hold Shift for steps of 10 px |
+| Centre it | Drag it near the middle until a green line appears. Hold Alt to move freely |
+| Copy it | Select it, then click **Duplicate** |
 | Resize it | Select it, then drag a corner |
 | Rename it | Double-click it, or edit **Field Name** in the inspector. Enter confirms, Esc cancels |
 | Style it | Select it, then use the inspector |
-| Delete it | Select it, then click **Remove Field** |
+| Delete it | Select it, then click **Remove** |
+| Undo or redo | Use the curved arrows in the toolbar |
 | Zoom | Use the magnifier buttons |
+
+Keyboard shortcuts (use Cmd instead of Ctrl on a Mac):
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+Z, Ctrl+Y | Undo, redo |
+| Ctrl+D | Duplicate the selected field |
+| Ctrl+S | Save now |
+| Delete | Remove the selected field |
+| Esc | Deselect |
+
+Undo covers fields only, not column mapping. It starts fresh each time you open a project.
 
 Some tips:
 
 - **Match field names to your column names.** They will then be mapped automatically.
-- **Make boxes wide enough for your longest value.** Text stays on one line and is cut off at the edge of the box.
+- **Long values shrink to fit.** Text stays on one line, and gets smaller if it is wider than the box. Turn off **Shrink text to fit** in the inspector to keep one size and cut it off instead. Fields made before this option existed have it turned off.
 - **Text is centred vertically** within its box.
 - **The green text is only for editing.** Exports use the colour set in the inspector.
 
@@ -78,6 +93,12 @@ The **Architecture** tab then shows which column fills each field:
 - **Filename Source.** The column used to name the files. With **Auto-index**, the first column is used.
 
 Click **Commit Pipeline** when you are done. Automatic mapping runs only when you upload a file, so if you add a field later, reopen this dialog and map it yourself.
+
+### Preview your data
+
+Click **Preview data** below the template to see a real row in place of the field names, and use the arrows to go through the rows. The preview matches the exported files, so check your longest values here.
+
+![Editor showing a long name shrunk to fit its field](images/data-preview.webp)
 
 ## 4. Generate the documents
 
@@ -124,7 +145,8 @@ Your template and CSV are read and processed in your browser, and FlowMint does 
 | "More values than there are columns" | Those rows contain commas without quotation marks. Add the marks, or save the file again from your spreadsheet app. |
 | "Quotation marks … do not match" | A value starts with a quotation mark but has no closing one. Fix the row named in the message. |
 | Accented letters look wrong | Save the CSV with UTF-8 encoding. |
-| Text is cut off | Widen the field or use a smaller font size. |
+| Text is cut off | Turn on **Shrink text to fit** for the field, widen it, or use a smaller font size. |
+| Text is too small | The value is much longer than its box. Widen the box. |
 | "Export failed" | Your work is still there, so close the window and try again. If it keeps failing, use a smaller template. |
 | "Your changes are not being saved" | The message gives the reason, such as full or blocked storage. You can still export before you leave. |
 | "Changed in another tab" | The project is open twice. Reload the page to continue from the latest version. |

@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
+import { AlertCircle } from "lucide-react"
 import * as m from "framer-motion/m"
 import { AnimatePresence } from "framer-motion"
 
@@ -39,6 +40,12 @@ async function renderPdfToImage(file) {
   }
 }
 
+function pdfErrorMessage(err) {
+  if (err?.name === "PasswordException") return "This PDF is password-protected. Remove the password and try again."
+  if (err?.name === "InvalidPDFException") return "This PDF is damaged or is not a real PDF. Try another file."
+  return "Could not open this PDF. Check your connection and try again."
+}
+
 const LOG_LINES = [
   "[SYS] BLUEPRINT_SCANNER v2.1 — READY",
   "[OK]  INGESTION NODE ACTIVE",
@@ -65,71 +72,78 @@ export default function Onboarding() {
   const navigate = useNavigate()
   const fileInputRef = useRef(null)
   const [phase, setPhase] = useState("idle") // idle | scanning | done
-  const [file, setFile] = useState(null)
+  const [error, setError] = useState(null)
   const [preview, setPreview] = useState(null)
   const [isDragOver, setIsDragOver] = useState(false)
   const [logLines, setLogLines] = useState(LOG_LINES)
   const [scanProgress, setScanProgress] = useState(0)
   const [fileMeta, setFileMeta] = useState(null)
 
+  const startScan = useCallback((meta, image) => {
+    setFileMeta(meta)
+    setPreview(image)
+    setLogLines([])
+    setScanProgress(0)
+    setPhase("scanning")
+  }, [])
+
   const processFile = useCallback((f) => {
     if (!f) return
+    setError(null)
     const isPdf = f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")
     const isImage = f.type.startsWith("image/")
-    if (!isPdf && !isImage) return
-
-    setFile(f)
+    if (!isPdf && !isImage) {
+      setError("This file type is not supported. Use a PNG, JPG, WEBP or PDF file.")
+      return
+    }
 
     if (isPdf) {
       renderPdfToImage(f)
         .then(({ dataUrl, w, h }) => {
-          setFileMeta({
+          startScan({
             name: f.name,
             ext: "PDF",
             size: (f.size / 1024).toFixed(1) + " KB",
             w,
             h,
-          })
-          setPreview(dataUrl)
-          setPhase("scanning")
+          }, dataUrl)
         })
-        .catch(() => {
-          // Silent fail — could show an error state here in the future
+        .catch((err) => {
+          console.error("Could not open PDF:", err)
+          setError(pdfErrorMessage(err))
         })
     } else {
       const reader = new FileReader()
       reader.onload = (e) => {
         const img = new Image()
         img.onload = () => {
-          setFileMeta({
+          startScan({
             name: f.name,
             ext: f.name.split(".").pop().toUpperCase(),
             size: (f.size / 1024).toFixed(1) + " KB",
             w: img.naturalWidth,
             h: img.naturalHeight,
-          })
-          setPreview(e.target.result)
-          setPhase("scanning")
+          }, e.target.result)
         }
+        img.onerror = () => setError("This image could not be opened. Try another file.")
         img.src = e.target.result
       }
+      reader.onerror = () => setError("This file could not be read. Try again.")
       reader.readAsDataURL(f)
     }
-  }, [])
+  }, [startScan])
 
   // Scan phase: progress bar + log animation
   useEffect(() => {
     if (phase !== "scanning") return
-
-    setLogLines([])
-    setScanProgress(0)
 
     let lineIdx = 0
     let progress = 0
 
     const logInterval = setInterval(() => {
       if (lineIdx < SCAN_LOGS.length) {
-        setLogLines((prev) => [...prev, SCAN_LOGS[lineIdx]])
+        const line = SCAN_LOGS[lineIdx]
+        setLogLines((prev) => [...prev, line])
         lineIdx++
       }
     }, 380)
@@ -169,7 +183,10 @@ export default function Onboarding() {
     processFile(f)
   }
 
-  const handleFileChange = (e) => processFile(e.target.files[0])
+  const handleFileChange = (e) => {
+    processFile(e.target.files[0])
+    e.target.value = "" // lets the same file be picked again after an error
+  }
 
   return (
     <div className="relative min-h-screen w-full bg-background system-grid overflow-hidden flex flex-col items-center justify-center font-['Space_Grotesk']">
@@ -280,6 +297,13 @@ export default function Onboarding() {
                   className="hidden"
                   onChange={handleFileChange}
                 />
+
+                {error && (
+                  <div role="alert" className="mt-4 p-3 bg-red-500/10 border border-red-500/20 flex items-center gap-3 text-red-600 text-xs">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    {error}
+                  </div>
+                )}
               </m.div>
             )}
 

@@ -4,7 +4,6 @@ import { BlueprintReveal, SectionReveal, ItemReveal, StaggerContainer, StaggerIt
 
 // --- SplashSection.jsx ---
 export function SplashSection() {
-  const navigate = useNavigate()
   const scrollToNext = () => {
     document.getElementById("hero")?.scrollIntoView({ behavior: "smooth" })
   }

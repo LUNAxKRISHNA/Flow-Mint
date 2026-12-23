@@ -12,11 +12,6 @@ export default function Navbar() {
   const bgOpacity = useTransform(scrollY, [0, 100], [0, 1])
   const borderColor = useTransform(scrollY, [0, 100], ["rgba(26,26,26,0)", "rgba(26,26,26,0.08)"])
 
-  const scrollTo = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
-    setMobileMenuOpen(false)
-  }
-
   return (
     <nav className="fixed top-0 left-0 w-full z-50 pointer-events-none font-['Space_Grotesk']">
       {/* Background layer */}

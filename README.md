@@ -1,104 +1,109 @@
-# ✦ FlowMint
-### Modular Creative OS // Orchestrated Efficiency
+<div align="center">
 
-[![React](https://img.shields.io/badge/React-19-blue?logo=react)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite)](https://vitejs.dev/)
-[![Tailwind](https://img.shields.io/badge/Tailwind-3-38B2AC?logo=tailwind-css)](https://tailwindcss.com/)
-[![License](https://img.shields.io/badge/Status-v1.0.0--Stable-39FF14)](https://github.com/LUNAxKRISHNA/Flow-Mint)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png">
+  <img src="public/logo.png" alt="FlowMint" width="420">
+</picture>
 
-**FlowMint** is a high-performance creative operating system designed to automate complex design workflows. It provides a suite of modular tools for developers and designers to orchestrate asset generation, data mapping, and bulk document production at scale.
+**Turn one template and a CSV into a ZIP of personalised PDFs or PNGs, entirely in your browser.**
 
----
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind CSS 3](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-## ⚡ Flagship Module: FlowGen (Module 01)
-**FlowGen** is our intelligent bulk document generation engine. It enables the transformation of static design templates into thousands of personalized documents in seconds.
+[**Live demo**](https://k-flowmint.vercel.app/) · [User guide](docs/USER_GUIDE.md) · [Architecture](docs/ARCHITECTURE.md) · [Development](docs/DEVELOPMENT.md) · [Design](docs/DESIGN.md) · [Contributing](CONTRIBUTING.md)
 
-### The Pipeline Architecture:
-1.  **Template Ingestion**: High-fidelity support for `.PNG`, `.JPG`, and `.PDF` templates.
-2.  **Variable Mapping**: Intuitive canvas editor to place `{{variable}}` tokens with sub-pixel precision.
-3.  **Data Binding**: Intelligent CSV/XLSX ingestion with automatic field mapping and validation.
-4.  **Batch Rendering**: Industrial-grade engine producing high-resolution PDFs and PNGs bundled into ZIP archives.
+</div>
 
----
+![Uploading a certificate template, placing fields, mapping a CSV and generating 12 PDFs](docs/images/demo.webp)
 
-## 🛠️ Technical Stack
-Built with a modern, high-performance stack for a seamless editorial experience:
+FlowMint's working module, **FlowGen**, fills in certificates, badges, invitations, or any other design where only a few lines of text change. There is no account and no backend: your template and data are processed on your own device.
 
--   **Core**: [React 19](https://react.dev/) + [Vite](https://vite.dev/)
--   **Styling**: [Tailwind CSS](https://tailwindcss.com/) + [Framer Motion](https://www.framer.com/motion/) (Editorial Animations)
--   **UI Primitives**: [Radix UI](https://www.radix-ui.com/)
--   **Document Engine**: 
-    -   `pdfjs-dist`: High-performance PDF parsing
-    -   Canvas API: Renders each document and packs it into a PDF or PNG
-    -   `fflate`: High-speed client-side archive creation
--   **Icons**: [Lucide React](https://lucide.dev/)
+## Features
 
----
+- **Image and PDF templates.** Use a PNG, JPG, WebP, or the first page of a PDF.
+- **Visual editor.** Drag, resize, and rename text fields directly on the template.
+- **Typography controls.** 12 font families, plus size, weight, italic, alignment, and colour.
+- **Automatic column mapping.** Fields are matched to similarly named CSV columns, and you can change any match.
+- **Batch export.** Up to 100 documents per run, rendered at 2× and downloaded as one ZIP.
+- **Named files.** Pick the column used for filenames; duplicates get a number.
+- **Mobile layout.** On small screens the toolbar and inspector move to the bottom.
 
-## 📂 Project Structure
-```text
-src/
-├── components/
-│   ├── editor/      # Precision canvas and property panels
-│   ├── landing/     # High-fidelity landing page (Splash, Hero, Ecosystem)
-│   ├── dashboard/   # System diagnostics and data management
-│   ├── layout/      # Core application shell and navigation
-│   └── ui/          # Atomic design components (Shadcn-inspired)
-├── pages/
-│   ├── Home.jsx     # Landing portal
-│   ├── Editor.jsx   # Creative workspace
-│   ├── Docs.jsx     # Documentation & Guides
-│   └── Onboarding.jsx # Setup & Ingestion workflow
-├── lib/             # Core engines and mapping logic
-├── constants/       # Global configuration
-└── assets/          # Static branding & design tokens
-```
+## Quick start
 
----
+You need [Node.js](https://nodejs.org/) 22.13 or later.
 
-## 🚀 Getting Started
-
-### Prerequisites
--   Node.js (v18 or higher)
--   npm or yarn
-
-### Installation
 ```bash
-# Clone the repository
 git clone https://github.com/LUNAxKRISHNA/Flow-Mint.git
-
-# Navigate to project
 cd Flow-Mint
-
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
 ```
 
-### Production Build
-```bash
-npm run build
-npm run preview
-```
+Open the URL that Vite prints, normally <http://localhost:5173>.
 
----
+### Try it with the sample files
 
-## 💎 Design Philosophy
-FlowMint adheres to a **High-Tech Editorial** aesthetic:
--   **Precision Grid System**: Uniform 24px/48px grid layouts.
--   **Glassmorphism**: Layered depth with backdrop blurs.
--   **Mono-Labeling**: Technical metadata and coordinate markers for a "system" feel.
--   **Scanning Effects**: Subtle micro-animations that imply live data processing.
+1. Click **FlowGen** and upload [`examples/certificate-template.png`](examples/certificate-template.png).
+2. Click the **T** button to add a field, and name it `Name`. Repeat for `Course`, `Date`, and `Certificate ID`, dragging each into place.
+3. Click the database button and upload [`examples/certificate-data.csv`](examples/certificate-data.csv). The columns are mapped for you.
+4. Click **Commit Pipeline**, choose **PDF** or **PNG**, then click **Generate**.
 
----
+This is the kind of result you get:
 
-## 🛰️ Ecosystem Status
--   **Module 01: FlowGen** — `STABLE`
--   **Module 02: AssetFlow** — `IN_DEVELOPMENT`
--   **Module 03: PulseNet** — `CONCEPT`
+![Six certificates generated from the sample template and CSV](docs/images/output.png)
 
----
+## Screenshots
 
-Developed with ❤️ by **LUNA x KRISHNA** // 2026
+| Load a template | Place and style fields |
+| :---: | :---: |
+| ![Template upload screen scanning a certificate](docs/images/template-scan.png) | ![Editor with four fields and the field inspector](docs/images/editor.png) |
+| **Map CSV columns** | **Download the batch** |
+| ![CSV mapping dialog with all fields mapped](docs/images/csv-mapping.png) | ![Generation complete dialog showing 12 of 12 files](docs/images/generation-complete.png) |
+
+<details>
+<summary>Landing page and mobile editor</summary>
+
+<br>
+
+![Scrolling through the FlowMint landing page](docs/images/landing.webp)
+
+<img src="docs/images/mobile-editor.png" alt="Field inspector on a phone-sized screen" width="280">
+
+</details>
+
+## Current limitations
+
+- Work is not saved. The **Save** button is a placeholder, and reloading the editor clears your fields and data.
+- Data must be a `.csv` file. Excel files must be saved as CSV first.
+- Exported PDFs contain a flat image, so their text cannot be selected or searched.
+- Each field is a single line. Text that is too long is cut off at the edge of its box.
+
+The [user guide](docs/USER_GUIDE.md#troubleshooting) covers these and their workarounds.
+
+## Tech stack
+
+| Area | Tools |
+| --- | --- |
+| App | React 19, React Router 7, Vite 8 |
+| Interface | Tailwind CSS 3, Radix UI, Framer Motion, Lucide |
+| Documents | Canvas API, `pdfjs-dist` (reads PDF templates), `fflate` (creates the ZIP) |
+| Hosting | Vercel, with Vercel Web Analytics |
+
+PDF files are written by a small built-in function, with no PDF-writing library. See [Architecture](docs/ARCHITECTURE.md) for how the pieces fit together.
+
+## Project status
+
+| Module | Purpose | Status |
+| --- | --- | --- |
+| FlowGen | Bulk document generation | Available |
+| AssetFlow | Digital asset management | Planned |
+| DataSync | Live data from APIs | Planned |
+
+## Contributing
+
+Bug reports and pull requests are welcome. Start with the [contributing guide](CONTRIBUTING.md).
+
+## Author
+
+Made by [LUNAxKRISHNA](https://github.com/LUNAxKRISHNA).

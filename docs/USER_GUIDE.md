@@ -1,0 +1,112 @@
+# User guide
+
+How to make a batch of documents with FlowGen, from template to ZIP.
+
+- [Before you start](#before-you-start)
+- [1. Load a template](#1-load-a-template)
+- [2. Add and style fields](#2-add-and-style-fields)
+- [3. Add your data](#3-add-your-data)
+- [4. Generate the documents](#4-generate-the-documents)
+- [Privacy](#privacy)
+- [Troubleshooting](#troubleshooting)
+
+## Before you start
+
+You need two files:
+
+| File | Requirements |
+| --- | --- |
+| Template | An image (PNG, JPG, or WebP) or a PDF. Only the first page of a PDF is used. Leave blank space where the text will go. |
+| Data | A `.csv` file with column names in the first row, and up to 100 rows below it. |
+
+To practise first, use the [sample template](../examples/certificate-template.png) and [sample data](../examples/certificate-data.csv).
+
+> [!IMPORTANT]
+> Finish in one sitting. FlowMint does not save your work yet, and reloading the editor clears your fields and data.
+
+## 1. Load a template
+
+Click **FlowGen** in the navigation bar, then drop your template on the upload area or click to browse. After a short scanning animation the editor opens.
+
+![Upload screen with a certificate template loaded](images/template-scan.png)
+
+Templates wider than 900 px are scaled down to 900 px in the editor. Exports are twice the editor size, so they are at most 1800 px wide. For the sharpest result, use a template at least 1800 px wide.
+
+## 2. Add and style fields
+
+A field marks where text from your data will appear. It is shown as `{{Field name}}`.
+
+![Editor with four fields placed on a certificate](images/editor.png)
+
+| To do this | Do this |
+| --- | --- |
+| Add a field | Click the **T** button in the toolbar |
+| Move it | Drag it |
+| Resize it | Select it, then drag a corner |
+| Rename it | Double-click it, or edit **Field Name** in the inspector. Enter confirms, Esc cancels |
+| Style it | Select it, then use the inspector |
+| Delete it | Select it, then click **Remove Field** |
+| Zoom | Use the magnifier buttons |
+
+Some tips:
+
+- **Match field names to your column names.** They will then be mapped automatically.
+- **Make boxes wide enough for your longest value.** Text stays on one line and is cut off at the edge of the box.
+- **Text is centred vertically** within its box.
+- **The green text is only for editing.** Exports use the colour set in the inspector.
+
+On a phone, the toolbar sits at the bottom, and the inspector slides up when you select a field.
+
+## 3. Add your data
+
+Click the database button in the toolbar and choose your CSV file.
+
+```csv
+Name,Course,Date,Certificate ID
+Aarav Mehta,Introduction to Web Design,12 Jan 2026,FM-1001
+Sofia Rossi,Data Analysis Foundations,12 Jan 2026,FM-1002
+```
+
+If a value contains a comma, it needs quotation marks around it: `"Rossi, Sofia"`. Excel and Google Sheets add them for you. Files separated by semicolons or tabs also work.
+
+The **Architecture** tab then shows which column fills each field:
+
+![CSV mapping dialog](images/csv-mapping.png)
+
+- **Column mapping.** Similar names are matched automatically, ignoring case, spaces, and punctuation. Check the sample value under each one and change it if it is wrong. You will also see how many rows are empty in that column.
+- **Warnings.** A yellow box lists anything unusual, such as columns with no name.
+- **Filename Source.** The column used to name the files. With **Auto-index**, the first column is used.
+
+Click **Commit Pipeline** when you are done. Automatic mapping runs only when you upload a file, so if you add a field later, reopen this dialog and map it yourself.
+
+## 4. Generate the documents
+
+Choose **PDF** or **PNG** next to the **Generate** button, then click **Generate**. The ZIP downloads when the batch is finished.
+
+![Generation complete](images/generation-complete.png)
+
+| Format | What you get |
+| --- | --- |
+| PDF | One page per file, containing a high-quality JPEG image. Text cannot be selected. |
+| PNG | A lossless image, twice the editor size. |
+
+In filenames, everything except unaccented letters, digits, `-`, and `_` becomes `_`, so `Zoë Laurent` is saved as `Zo__Laurent.pdf`. Names are limited to 64 characters. Repeated names are numbered: `Alice.pdf`, `Alice_2.pdf`.
+
+## Privacy
+
+Your template and CSV are read and processed in your browser, and FlowMint does not upload them. The site does load fonts from Google Fonts, and the hosted version uses Vercel Web Analytics to count page visits.
+
+## Troubleshooting
+
+| Problem | Cause and fix |
+| --- | --- |
+| "This PDF is password-protected" or "damaged" | Save an unlocked copy, or export the page as a PNG, and try again. |
+| "This is not a CSV file" | The filename must end in `.csv`. Save Excel files as CSV first. |
+| "The limit is 100" or `SYSTEM LIMIT` | The file has more than 100 rows. Split it into smaller files. |
+| `{{Field name}}` appears in the output | That field has no column. Open the data dialog and map it. |
+| "More values than there are columns" | Those rows contain commas without quotation marks. Add the marks, or save the file again from your spreadsheet app. |
+| "Quotation marks … do not match" | A value starts with a quotation mark but has no closing one. Fix the row named in the message. |
+| Accented letters look wrong | Save the CSV with UTF-8 encoding. |
+| Text is cut off | Widen the field or use a smaller font size. |
+| "Export failed" | Your work is still there, so close the window and try again. If it keeps failing, use a smaller template. |
+| "No template loaded" in the editor | You opened the editor directly. Start from **FlowGen** in the navigation bar. |

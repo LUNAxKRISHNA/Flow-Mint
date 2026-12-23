@@ -42,7 +42,7 @@ export default function Navbar() {
         {/* LEFT SIDE: Workspace, Templates (Desktop) */}
         <div className="hidden md:flex items-center gap-10 w-1/3 pl-4">
           <button
-            onClick={() => navigate("/setup")}
+            onClick={() => navigate("/flowgen")}
             className="group flex items-center gap-2 opacity-60 hover:opacity-100 transition-opacity"
           >
             <span className="text-[9px] font-mono tracking-widest text-[#1a1a1a]/50 group-hover:text-[#39FF14] transition-colors">01</span>
@@ -128,7 +128,7 @@ export default function Navbar() {
           >
             <div className="flex flex-col px-6 py-8 gap-6">
               <button
-                onClick={() => { navigate("/setup"); setMobileMenuOpen(false); }}
+                onClick={() => { navigate("/flowgen"); setMobileMenuOpen(false); }}
                 className="flex items-center justify-between py-2 border-b border-[#1a1a1a]/5"
               >
                 <span className="text-[14px] font-medium tracking-[0.15em] text-[#1a1a1a] uppercase">FlowGen</span>

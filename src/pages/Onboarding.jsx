@@ -1,8 +1,9 @@
 import { useState, useRef, useCallback, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { AlertCircle } from "lucide-react"
 import * as m from "framer-motion/m"
 import { AnimatePresence } from "framer-motion"
+import { blankProject, createProject, listProjects } from "@/lib/projects"
 
 /** Load pdfjs on demand: it is large and only needed for PDF templates. */
 async function loadPdfjs() {
@@ -37,6 +38,26 @@ async function renderPdfToImage(file) {
     dataUrl: canvas.toDataURL("image/png"),
     w: Math.round(viewport.width / scale),
     h: Math.round(viewport.height / scale),
+  }
+}
+
+/** A small JPEG of the template for the project list, or null if it cannot be drawn. */
+async function makeThumbnail(templateImage) {
+  try {
+    const img = new Image()
+    img.src = templateImage
+    await img.decode()
+    const scale = Math.min(1, 480 / Math.max(img.naturalWidth, img.naturalHeight))
+    const canvas = document.createElement("canvas")
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
+    const ctx = canvas.getContext("2d")
+    ctx.fillStyle = "#ffffff" // JPEG has no transparency
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    return canvas.toDataURL("image/jpeg", 0.8)
+  } catch {
+    return null
   }
 }
 
@@ -78,6 +99,11 @@ export default function Onboarding() {
   const [logLines, setLogLines] = useState(LOG_LINES)
   const [scanProgress, setScanProgress] = useState(0)
   const [fileMeta, setFileMeta] = useState(null)
+  const [projectCount, setProjectCount] = useState(0)
+
+  useEffect(() => {
+    listProjects().then((projects) => setProjectCount(projects.length), () => {})
+  }, [])
 
   const startScan = useCallback((meta, image) => {
     setFileMeta(meta)
@@ -167,11 +193,19 @@ export default function Onboarding() {
     }
   }, [phase])
 
-  // Auto-navigate once done
+  // Once done, create the project and open it
   useEffect(() => {
     if (phase !== "done") return
-    const t = setTimeout(() => {
-      navigate("/editor", { state: { templateImage: preview, fileName: fileMeta?.name } })
+    const t = setTimeout(async () => {
+      const name = fileMeta.name.replace(/\.[^.]+$/, "") || fileMeta.name
+      try {
+        const id = await createProject({ name, thumbnail: await makeThumbnail(preview), templateImage: preview })
+        navigate(`/flowgen/${id}`)
+      } catch (err) {
+        // The browser would not store it, but the user can still work and export
+        const project = { ...blankProject({ name }), templateImage: preview }
+        navigate("/flowgen/unsaved", { state: { project, storageError: err.message } })
+      }
     }, 1100)
     return () => clearTimeout(t)
   }, [phase, navigate, preview, fileMeta])
@@ -229,6 +263,11 @@ export default function Onboarding() {
             <p className="text-sm text-foreground/40 mt-4 max-w-xs leading-relaxed">
               Upload a template image. The system will map anchor zones and initialize the workspace.
             </p>
+            {projectCount > 0 && (
+              <Link to="/flowgen" className="inline-block mt-4 text-sm underline underline-offset-4 decoration-[#39FF14] decoration-2 hover:decoration-foreground">
+                Open a saved project ({projectCount})
+              </Link>
+            )}
           </div>
 
           {/* Drop zone */}

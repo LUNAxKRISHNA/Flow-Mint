@@ -1,13 +1,15 @@
 # Architecture
 
-FlowMint is a single-page React app with no backend. Templates, data, and generated files stay in browser memory.
+FlowMint is a single-page React app with no backend. Projects are stored in the browser with IndexedDB. CSV data and generated files stay in memory.
 
 ## Overview
 
 ```mermaid
 flowchart LR
     T[Template<br>image or PDF] --> O[Onboarding.jsx]
-    O -- "image data URL<br>via router state" --> E[Editor.jsx<br>owns all state]
+    O -- "new project" --> S[(IndexedDB<br>projects.js)]
+    S <-- "load and autosave" --> E[Editor.jsx<br>owns all state]
+    S --> L[Projects.jsx]
     D[CSV file] --> M[CsvUploadModal.jsx]
     M -- "headers, rows" --> E
     E <--> C[Canvas.jsx]
@@ -25,6 +27,7 @@ src/
 ├── index.css                 Google Fonts, theme variables, shared effects
 ├── pages/
 │   ├── Home.jsx              Landing page
+│   ├── Projects.jsx          Project list; rename, duplicate, delete
 │   ├── Onboarding.jsx        Template upload; converts PDFs to images
 │   ├── Editor.jsx            Workspace; owns the editor state
 │   └── Docs.jsx              In-app documentation
@@ -42,6 +45,9 @@ src/
 └── lib/
     ├── BulkEngine.js         Rendering, PDF writing, ZIP creation
     ├── csv.js                CSV reading and column matching
+    ├── projects.js           Saved projects in IndexedDB
+    ├── autosave.js           Decides when to save
+    ├── useAutosave.js        Connects autosave to the editor
     └── utils.js              cn() class name helper
 ```
 
@@ -51,7 +57,9 @@ src/
 | --- | --- | --- |
 | `/` | Home | Main bundle |
 | `/setup` | Onboarding | On demand |
-| `/editor` | Editor | On demand |
+| `/flowgen` | Projects; goes to `/setup` when there are none | On demand |
+| `/flowgen/:id` | Editor | On demand |
+| `/editor` | Old address, redirects to `/flowgen` | |
 | `/docs` | Docs | On demand |
 
 `pdfjs-dist` is also imported only when someone uploads a PDF, because it is large.
@@ -62,11 +70,11 @@ src/
 
 `Onboarding.jsx` turns every template into a data URL. Images are read directly. For PDFs, `pdfjs-dist` renders page 1 to a canvas at 2× scale. The scan progress and log lines are decorative; no analysis takes place.
 
-The page then navigates to `/editor`, passing `{ templateImage, fileName }` as router state. Opening `/editor` directly therefore shows an empty page.
+The page then stores a new project, with a small thumbnail for the project list, and opens `/flowgen/<id>`. If the browser blocks storage, it opens `/flowgen/unsaved` instead and passes the project as router state, so the user can still work and export.
 
 ### 2. Editor state
 
-`Editor.jsx` holds the state and passes it down as props. There is no state library and nothing is persisted.
+`Editor.jsx` holds the state and passes it down as props. There is no state library. The initial values come from the saved project.
 
 | State | Shape |
 | --- | --- |
@@ -76,9 +84,11 @@ The page then navigates to `/editor`, passing `{ templateImage, fileName }` as r
 | `filenameHeader` | Header used for filenames, or empty for the first column |
 | `exportFormat` | `"pdf"` or `"png"` |
 
+Everything except the CSV rows is saved; see [Saving](#6-saving).
+
 ```js
 {
-  id: "ph_1",
+  id: "8653ee65402438e3", // random and permanent
   key: "Name",            // shown as {{Name}}
   x: 150, y: 244,         // px, from the top left of the canvas
   width: 600, height: 80,
@@ -113,6 +123,21 @@ The page then navigates to `/editor`, passing `{ templateImage, fileName }` as r
 6. Stores all files in an uncompressed ZIP, since JPEG and PNG are already compressed, and starts the download.
 
 All generated files are held in memory until the ZIP is built. The limit of 100 rows is enforced in `handleGenerate`, and the CSV dialog also warns about it.
+
+### 6. Saving
+
+`projects.js` keeps two stores in the `flowmint` database, both keyed by project ID:
+
+| Store | Contents |
+| --- | --- |
+| `projects` | Name, thumbnail, dates, revision, fields, mappings, filename column, format, and CSV filename |
+| `templates` | The template as a data URL. It never changes, so autosave does not rewrite it. |
+
+The editor saves 0.6 seconds after the last change, and at once when the user leaves the editor, hides the tab, or clicks **Save**. If the page is closed before a save finishes, the browser asks for confirmation.
+
+Each save states the `revision` it is based on. If another tab has saved since, it is refused, so that neither tab silently overwrites the other. Renaming does not change the revision.
+
+To change the shape of a saved project, handle older ones too: raise `DB_VERSION` and convert them in `onupgradeneeded`, or supply a default when reading.
 
 ## External requests
 

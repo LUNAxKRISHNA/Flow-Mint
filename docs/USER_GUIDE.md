@@ -7,6 +7,7 @@ How to make a batch of documents with FlowGen, from template to ZIP.
 - [2. Add and style fields](#2-add-and-style-fields)
 - [3. Add your data](#3-add-your-data)
 - [4. Generate the documents](#4-generate-the-documents)
+- [Your projects](#your-projects)
 - [Privacy](#privacy)
 - [Troubleshooting](#troubleshooting)
 
@@ -21,12 +22,11 @@ You need two files:
 
 To practise first, use the [sample template](../examples/certificate-template.png) and [sample data](../examples/certificate-data.csv).
 
-> [!IMPORTANT]
-> Finish in one sitting. FlowMint does not save your work yet, and reloading the editor clears your fields and data.
+Your work is saved as you go, so you can close the browser and [come back to it](#your-projects) later.
 
 ## 1. Load a template
 
-Click **FlowGen** in the navigation bar, then drop your template on the upload area or click to browse. After a short scanning animation the editor opens.
+Click **FlowGen** in the navigation bar, and **New project** if you already have some. Then drop your template on the upload area or click to browse. After a short scanning animation the editor opens.
 
 ![Upload screen with a certificate template loaded](images/template-scan.png)
 
@@ -92,9 +92,26 @@ Choose **PDF** or **PNG** next to the **Generate** button, then click **Generate
 
 In filenames, everything except unaccented letters, digits, `-`, and `_` becomes `_`, so `Zoë Laurent` is saved as `Zo__Laurent.pdf`. Names are limited to 64 characters. Repeated names are numbered: `Alice.pdf`, `Alice_2.pdf`.
 
+## Your projects
+
+Each template you upload becomes a project. Click **FlowGen** in the navigation bar to see them all, and use the menu on a project to rename, duplicate, or delete it.
+
+![Project list with two projects](images/projects.webp)
+
+The editor saves a moment after every change, and shows **Saving…** or **Saved** under the project name. **Save** does it immediately.
+
+| Saved | Not saved |
+| --- | --- |
+| Template, fields, column mapping, filename column, PDF or PNG choice | The CSV file, because it often holds personal details |
+
+After reopening a project, add the CSV file again. Your column choices are kept if the file has the same columns.
+
+> [!IMPORTANT]
+> Projects stay in the browser where you made them. They do not appear on other devices, and clearing the site data deletes them. Private windows forget them when closed, and Safari may remove them if you do not visit the site for a week.
+
 ## Privacy
 
-Your template and CSV are read and processed in your browser, and FlowMint does not upload them. The site does load fonts from Google Fonts, and the hosted version uses Vercel Web Analytics to count page visits.
+Your template and CSV are read and processed in your browser, and FlowMint does not upload them. Projects are stored in your browser too, so anyone using the same browser profile can open them. The site does load fonts from Google Fonts, and the hosted version uses Vercel Web Analytics to count page visits.
 
 ## Troubleshooting
 
@@ -109,4 +126,6 @@ Your template and CSV are read and processed in your browser, and FlowMint does 
 | Accented letters look wrong | Save the CSV with UTF-8 encoding. |
 | Text is cut off | Widen the field or use a smaller font size. |
 | "Export failed" | Your work is still there, so close the window and try again. If it keeps failing, use a smaller template. |
-| "No template loaded" in the editor | You opened the editor directly. Start from **FlowGen** in the navigation bar. |
+| "Your changes are not being saved" | The message gives the reason, such as full or blocked storage. You can still export before you leave. |
+| "Changed in another tab" | The project is open twice. Reload the page to continue from the latest version. |
+| "Project not found" | It was deleted, or it was made in another browser. |

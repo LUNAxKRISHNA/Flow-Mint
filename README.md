@@ -25,6 +25,7 @@ FlowMint's working module, **FlowGen**, fills in certificates, badges, invitatio
 - **Visual editor.** Drag, resize, and rename text fields directly on the template.
 - **Typography controls.** 12 font families, plus size, weight, italic, alignment, and colour.
 - **Automatic column mapping.** Fields are matched to similarly named CSV columns, and you can change any match.
+- **Saved projects.** Work saves itself in your browser, ready to reopen, copy, or rename.
 - **Batch export.** Up to 100 documents per run, rendered at 2× and downloaded as one ZIP.
 - **Named files.** Pick the column used for filenames; duplicates get a number.
 - **Mobile layout.** On small screens the toolbar and inspector move to the bottom.
@@ -74,7 +75,8 @@ This is the kind of result you get:
 
 ## Current limitations
 
-- Work is not saved. The **Save** button is a placeholder, and reloading the editor clears your fields and data.
+- Projects are saved only in the browser where you made them. They do not sync between devices, and clearing the site data removes them.
+- CSV files are not saved with projects, because they often hold personal details. Add the file again after reopening one.
 - Data must be a `.csv` file. Excel files must be saved as CSV first.
 - Exported PDFs contain a flat image, so their text cannot be selected or searched.
 - Each field is a single line. Text that is too long is cut off at the edge of its box.

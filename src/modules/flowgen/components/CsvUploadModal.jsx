@@ -1,10 +1,11 @@
 import { useState } from "react"
-import { AlertCircle, CheckCircle2, ChevronRight, FileSpreadsheet, TriangleAlert } from "lucide-react"
+import { AlertCircle, CheckCircle2, ChevronRight, FileSpreadsheet } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { MAX_ROWS } from "@/shared/export/formats"
-import { parseCsv, CsvError } from "@/shared/csv/csv"
+import { openCsv, rowLimitError } from "@/shared/csv/csv"
+import WarningNote from "@/shared/page/WarningNote"
 import FileDrop from "@/shared/files/FileDrop"
 
 const TAB_CLASS = "data-[state=active]:bg-transparent data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-primary-ink rounded-none px-1 pb-2.5 pt-2 text-sm"
@@ -30,28 +31,16 @@ export default function CsvUploadModal({
   const [error, setError] = useState(null)
 
   const handleFile = async (file) => {
-    if (!file.name.toLowerCase().endsWith(".csv")) {
-      setError("This is not a CSV file. In Excel or Google Sheets, save or download it as CSV first.")
-      return
-    }
-
     setIsReading(true)
-    setError(null)
-    try {
-      const data = await parseCsv(file)
-      onCsvData({ ...data, fileName: file.name })
-      if (data.rows.length <= MAX_ROWS) setActiveTab("columns")
-    } catch (err) {
-      if (!(err instanceof CsvError)) console.error("Could not read CSV:", err)
-      setError(err instanceof CsvError ? err.message : "This file could not be read. Try again.")
-    } finally {
-      setIsReading(false)
-    }
+    const { data, error } = await openCsv(file)
+    setIsReading(false)
+    setError(error ?? null)
+    if (!data) return
+    onCsvData(data)
+    if (data.rows.length <= MAX_ROWS) setActiveTab("columns")
   }
 
-  const tooManyRows = csvData.rows.length > MAX_ROWS
-    ? `This file has ${csvData.rows.length} rows. The limit is ${MAX_ROWS}, so split it into smaller files.`
-    : null
+  const tooManyRows = rowLimitError(csvData.rows, MAX_ROWS)
   const problem = activeTab === "file" ? error ?? tooManyRows : null
   const isReady = Boolean(csvData.fileName) && !tooManyRows
 
@@ -92,9 +81,9 @@ export default function CsvUploadModal({
 
             <TabsContent value="file" className="m-0 flex flex-col gap-5">
               {missingFileName && (
-                <Warning>
+                <WarningNote>
                   <p>CSV files are not saved with projects. Add <strong>{missingFileName}</strong> again to continue. Your column choices are kept.</p>
-                </Warning>
+                </WarningNote>
               )}
 
               <FileDrop
@@ -119,11 +108,11 @@ export default function CsvUploadModal({
 
             <TabsContent value="columns" className="m-0 space-y-5">
               {csvData.warnings.length > 0 && (
-                <Warning>
+                <WarningNote>
                   <ul className="space-y-1">
                     {csvData.warnings.map((warning) => <li key={warning}>{warning}</li>)}
                   </ul>
-                </Warning>
+                </WarningNote>
               )}
 
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
@@ -188,15 +177,6 @@ export default function CsvUploadModal({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
-}
-
-function Warning({ children }) {
-  return (
-    <div role="status" className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-sm flex gap-3 text-sm text-foreground/80">
-      <TriangleAlert className="h-4 w-4 mt-0.5 shrink-0 text-amber-600" />
-      {children}
-    </div>
   )
 }
 

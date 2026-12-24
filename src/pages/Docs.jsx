@@ -1,6 +1,6 @@
 import * as m from "framer-motion/m"
 import { useNavigate } from "react-router-dom"
-import { ArrowLeft, Database, Zap, Layout, ArrowRight } from "lucide-react"
+import { ArrowLeft, Database, Zap, Layout, ArrowRight, Palette, QrCode } from "lucide-react"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 import Footer from "@/components/layout/Footer"
 
@@ -28,7 +28,7 @@ const Section = ({ title, icon: Icon, children, delay = 0 }) => (
 )
 
 export default function Docs() {
-  usePageTitle("How FlowGen works")
+  usePageTitle("How FlowMint works")
   const navigate = useNavigate()
 
   return (
@@ -61,12 +61,12 @@ export default function Docs() {
               Documentation
             </span>
             <h1 className="font-bold tracking-tight leading-none text-6xl md:text-8xl mb-8">
-              <span className="mark">FlowGen</span> <br />
-              <span className="text-foreground/65">Bulk Engine.</span>
+              How it <br />
+              <span className="mark">works.</span>
             </h1>
             <p className="max-w-2xl text-lg text-foreground/65 leading-relaxed">
-              FlowGen makes many documents from one design. Add text fields to a template, choose a CSV file,
-              and download a finished certificate, badge, or letter for every row.
+              FlowGen makes a certificate, badge, or letter for every row of a CSV. FlowCode designs QR codes,
+              one at a time or for a whole list.
             </p>
           </m.div>
         </header>
@@ -137,6 +137,30 @@ export default function Docs() {
               </m.div>
             ))}
           </div>
+        </section>
+
+        <section>
+          <div className="flex items-center gap-4 mb-12">
+            <h2 className="text-2xl font-bold tracking-tight">How to use FlowCode</h2>
+            <div className="h-px flex-1 bg-foreground/10" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Section title="Content" icon={QrCode}>
+              <p>Choose a link, text, Wi-Fi, or a business card that saves you as a contact. For many codes, add a CSV and pick the column with the content. A printed code cannot be changed later.</p>
+            </Section>
+            <Section title="Style" icon={Palette} delay={0.1}>
+              <p>Set the colours and shapes, and add a logo or a caption. A message below the preview tells you when a code may be hard to scan.</p>
+            </Section>
+            <Section title="Files" icon={Zap} delay={0.2}>
+              <p>Use PNG for screens. SVG and PDF stay sharp at any size, so they are best for printing. Test a code with your phone before you print it.</p>
+            </Section>
+          </div>
+          <button
+            onClick={() => navigate("/flowcode/new")}
+            className="mt-10 flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:gap-4 transition-all"
+          >
+            Make a QR code <ArrowRight size={14} />
+          </button>
         </section>
 
       </main>

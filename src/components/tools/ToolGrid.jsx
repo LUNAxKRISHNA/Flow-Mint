@@ -5,11 +5,20 @@ import { isLive } from "@/modules/registry"
 /** Cards for the given tools: the ones that are ready are large and come first. */
 export default function ToolGrid({ tools }) {
   const live = tools.filter(isLive)
+  const planned = tools.filter((tool) => !isLive(tool))
   return (
-    <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {live.map((tool) => <LiveCard key={tool.id} tool={tool} isOnly={live.length === 1} />)}
-      {tools.filter((tool) => !isLive(tool)).map((tool) => <PlannedCard key={tool.id} tool={tool} />)}
-    </ul>
+    <div className="space-y-4">
+      {live.length > 0 && (
+        <ul className={`grid gap-4 ${live.length > 1 ? "lg:grid-cols-2" : ""}`}>
+          {live.map((tool) => <LiveCard key={tool.id} tool={tool} />)}
+        </ul>
+      )}
+      {planned.length > 0 && (
+        <ul className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
+          {planned.map((tool) => <PlannedCard key={tool.id} tool={tool} />)}
+        </ul>
+      )}
+    </div>
   )
 }
 
@@ -22,10 +31,10 @@ function CardLabel({ tool, children }) {
   )
 }
 
-function LiveCard({ tool, isOnly }) {
+function LiveCard({ tool }) {
   const { Art, icon: Icon, start } = tool
   return (
-    <li className={`group relative flex flex-col md:flex-row overflow-hidden rounded-sm border border-foreground/25 bg-white transition-colors hover:border-foreground sm:col-span-2 ${isOnly ? "lg:col-span-4" : ""}`}>
+    <li className="group relative flex flex-col sm:flex-row overflow-hidden rounded-sm border border-foreground/25 bg-white transition-colors hover:border-foreground">
       <div className="flex flex-1 flex-col p-6 md:p-8">
         <CardLabel tool={tool} />
         <h3 className="mt-6 text-3xl md:text-4xl font-bold tracking-tight">
@@ -44,7 +53,7 @@ function LiveCard({ tool, isOnly }) {
           )}
         </div>
       </div>
-      <div className="flex min-h-[220px] items-center justify-center overflow-hidden system-grid bg-primary/10 p-10 md:w-[42%]">
+      <div className="flex min-h-[220px] items-center justify-center overflow-hidden system-grid bg-primary/10 p-10 sm:w-[42%]">
         {Art ? <Art /> : <Icon className="h-20 w-20" strokeWidth={1.25} aria-hidden="true" />}
       </div>
     </li>

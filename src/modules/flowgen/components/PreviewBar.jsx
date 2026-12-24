@@ -1,5 +1,6 @@
-import { ChevronLeft, ChevronRight, Eye, EyeOff } from "lucide-react"
+import { Eye, EyeOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import RowStepper from "@/shared/editor/RowStepper"
 
 /** Switches the canvas between field names and the values of one CSV row. */
 export default function PreviewBar({ rowIndex, rowCount, onChange }) {
@@ -11,17 +12,7 @@ export default function PreviewBar({ rowIndex, rowCount, onChange }) {
         {isOn ? <EyeOff /> : <Eye />}
         {isOn ? "Show field names" : "Preview data"}
       </Button>
-      {isOn && (
-        <>
-          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Previous row" disabled={rowIndex === 0} onClick={() => onChange(rowIndex - 1)}>
-            <ChevronLeft />
-          </Button>
-          <span role="status" className="min-w-[88px] text-center tabular-nums">Row {rowIndex + 1} of {rowCount}</span>
-          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Next row" disabled={rowIndex >= rowCount - 1} onClick={() => onChange(rowIndex + 1)}>
-            <ChevronRight />
-          </Button>
-        </>
-      )}
+      {isOn && <RowStepper rowIndex={rowIndex} rowCount={rowCount} onChange={onChange} />}
     </div>
   )
 }

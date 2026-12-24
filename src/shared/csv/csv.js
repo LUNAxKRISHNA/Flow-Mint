@@ -70,6 +70,27 @@ export async function parseCsv(file) {
   return { headers, rows, warnings }
 }
 
+/**
+ * Read a file that the user chose, and explain what is wrong if it cannot be used.
+ * @param {File} file
+ * @returns {Promise<{ data?: { headers: string[], rows: Object[], warnings: string[], fileName: string }, error?: string }>}
+ */
+export async function openCsv(file) {
+  if (!file.name.toLowerCase().endsWith(".csv")) {
+    return { error: "This is not a CSV file. In Excel or Google Sheets, save or download it as CSV first." }
+  }
+  try {
+    return { data: { ...(await parseCsv(file)), fileName: file.name } }
+  } catch (err) {
+    if (!(err instanceof CsvError)) console.error("Could not read CSV:", err)
+    return { error: err instanceof CsvError ? err.message : "This file could not be read. Try again." }
+  }
+}
+
+/** Why a file cannot be exported at once, or null. */
+export const rowLimitError = (rows, most) =>
+  rows.length > most ? `This file has ${rows.length} rows. The limit is ${most}, so split it into smaller files.` : null
+
 const normalize = (text) => text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "")
 
 /**

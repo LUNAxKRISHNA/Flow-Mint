@@ -1,67 +1,34 @@
-import { useState, useCallback, useEffect, useMemo, useReducer, useRef } from "react"
-import { useNavigate, useLocation, useParams } from "react-router-dom"
-import { AlertCircle, ArrowLeft, Save, Play, ChevronDown, PanelRight } from "lucide-react"
+import { useState, useCallback, useMemo, useReducer, useRef } from "react"
+import { useNavigate } from "react-router-dom"
+import { PanelRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Toolbar from "../components/Toolbar"
 import Canvas from "../components/Canvas"
 import PropertiesPanel from "../components/PropertiesPanel"
 import CsvUploadModal from "../components/CsvUploadModal"
-import GenerationProgress from "@/shared/export/GenerationProgress"
 import ExportCheck from "../components/ExportCheck"
 import PreviewBar from "../components/PreviewBar"
-import { EXPORT_FORMATS, MAX_ROWS } from "@/shared/export/formats"
-import { ExportError } from "@/shared/export/exportPages"
 import { runBulkGeneration } from "../lib/BulkEngine"
-import { matchHeader } from "@/shared/csv/csv"
 import { clampToCanvas, fitToCanvas, stepZoom } from "../lib/geometry"
-import { historyReducer, startHistory } from "../lib/history"
-import MessageScreen from "@/shared/page/MessageScreen"
-import { usePageTitle } from "@/shared/page/usePageTitle"
-import { getProject, newId } from "@/shared/storage/projects"
-import { useAutosave } from "@/shared/storage/useAutosave"
-import { useEditorShortcuts } from "../lib/useEditorShortcuts"
+import { matchHeader } from "@/shared/csv/csv"
+import { historyReducer, startHistory } from "@/shared/editor/history"
+import { useEditorShortcuts } from "@/shared/editor/useEditorShortcuts"
+import { useProjectSaving } from "@/shared/editor/useProjectSaving"
+import WorkspaceHeader from "@/shared/editor/WorkspaceHeader"
+import ExportButton from "@/shared/export/ExportButton"
+import { EXPORT_FORMATS, MAX_ROWS } from "@/shared/export/formats"
+import GenerationProgress from "@/shared/export/GenerationProgress"
+import { useExport } from "@/shared/export/useExport"
+import OpenProject from "@/shared/projects/OpenProject"
+import { newId } from "@/shared/storage/projects"
 
-/** Loads the project named in the address, then opens the workspace. */
 export default function Editor() {
-  const { id } = useParams()
-  const navigate = useNavigate()
-  const location = useLocation()
-  const [loaded, setLoaded] = useState(null) // { id, project, error }
-
-  // Set by the upload page when the browser would not store the project
-  const unsaved = id === "unsaved" ? location.state : null
-
-  useEffect(() => {
-    if (unsaved) return
-    let active = true
-    getProject(id).then(
-      (project) => active && setLoaded({ id, project }),
-      (error) => active && setLoaded({ id, error })
-    )
-    return () => { active = false }
-  }, [id, unsaved])
-
-  usePageTitle(unsaved?.project.name ?? (loaded?.id === id ? loaded.project?.name ?? "Project not found" : null))
-
-  if (unsaved) return <Workspace project={unsaved.project} storageError={unsaved.storageError} />
-  if (loaded?.id !== id) return <div className="min-h-screen" />
-  if (loaded.project) return <Workspace key={id} project={loaded.project} />
-
-  return (
-    <MessageScreen
-      title={loaded.error ? "This project could not be opened" : "Project not found"}
-      text={loaded.error?.message ?? "It may have been deleted, or it was made in another browser. Projects stay in the browser where they were created."}
-    >
-      <Button onClick={() => navigate("/flowgen")}>Go to your projects</Button>
-    </MessageScreen>
-  )
+  return <OpenProject tool="flowgen" Editor={Workspace} />
 }
 
 const TYPING_PAUSE = 1000 // ms; edits closer together than this are one undo step
 
-const STATUS_TEXT = { saving: "Saving…", saved: "Saved", error: "Not saved" }
-
-function Workspace({ project, storageError = null }) {
+function Workspace({ project, storageError }) {
   const navigate = useNavigate()
   const { templateImage, name } = project
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false)
@@ -85,10 +52,8 @@ function Workspace({ project, storageError = null }) {
 
   // ── Bulk generation state ────────────────────────────────────────────
   const [exportFormat, setExportFormat] = useState(project.exportFormat) // key of EXPORT_FORMATS
-  const [showFormatMenu, setShowFormatMenu] = useState(false)
-  const [genProgress, setGenProgress] = useState({ isOpen: false, current: 0, total: 0, isZipping: false, isDone: false, error: null })
+  const { progress, run: runExport, cancel: cancelExport, close: closeExport } = useExport()
   const [isCheckOpen, setIsCheckOpen] = useState(false) // asks before an unfinished export
-  const exportAbort = useRef(null) // AbortController of the export in progress
 
   const canvasSizeRef = useRef({ w: 794, h: 1123 })
   const [fittingZoom, setFittingZoom] = useState(1)
@@ -103,9 +68,7 @@ function Workspace({ project, storageError = null }) {
     () => ({ placeholders, mappings, filenameHeader, exportFormat, csvFileName }),
     [placeholders, mappings, filenameHeader, exportFormat, csvFileName]
   )
-  const autosave = useAutosave(project, savedData, !storageError)
-  const saveStatus = storageError ? "error" : autosave.status
-  const saveError = storageError ? { message: storageError, canRetry: false } : autosave.error
+  const saving = useProjectSaving(project, savedData, storageError)
 
   const handleZoom = (direction) => setChosenZoom((prev) => stepZoom(prev ?? fittingZoom, direction, fittingZoom))
 
@@ -232,14 +195,10 @@ function Workspace({ project, storageError = null }) {
     }
   }
 
-  const startExport = useCallback(async () => {
+  const startExport = () => {
     setIsCheckOpen(false)
-    setGenProgress({ isOpen: true, current: 0, total: csvData.rows.length, isZipping: false, isDone: false, error: null })
-    const controller = new AbortController()
-    exportAbort.current = controller
-
-    try {
-      await runBulkGeneration({
+    runExport(csvData.rows.length, (control) =>
+      runBulkGeneration({
         rows: csvData.rows,
         placeholders,
         mappings,
@@ -248,35 +207,17 @@ function Workspace({ project, storageError = null }) {
         pageSize: project.pageSize,
         exportFormat,
         filenameHeader: filenameHeader || csvData.headers[0],
-        signal: controller.signal,
-        onProgress: (current, total) => {
-          const isZipping = current === total
-          setGenProgress((prev) => ({ ...prev, current, isZipping, isDone: false }))
-        },
+        ...control,
       })
-      setGenProgress((prev) => ({ ...prev, isZipping: false, isDone: true }))
-    } catch (err) {
-      if (controller.signal.aborted) return
-      if (!(err instanceof ExportError)) console.error("Bulk generation failed:", err)
-      const error = err instanceof ExportError ? err.message : "Export failed. Your fields and data are still here, so you can try again."
-      setGenProgress((prev) => ({ ...prev, isZipping: false, error }))
-    }
-  }, [csvData, placeholders, mappings, templateImage, project.pageSize, exportFormat, filenameHeader])
-
-  const handleCancelExport = useCallback(() => {
-    exportAbort.current?.abort()
-    setGenProgress((prev) => ({ ...prev, isOpen: false }))
-  }, [])
-
-  // Leaving the editor cancels the export too
-  useEffect(() => () => exportAbort.current?.abort(), [])
+    )
+  }
 
   useEditorShortcuts({
-    isPaused: isCsvModalOpen || isCheckOpen || genProgress.isOpen,
+    isPaused: isCsvModalOpen || isCheckOpen || progress.isOpen,
     hasSelection: Boolean(selectedPlaceholder),
     onUndo: handleUndo,
     onRedo: handleRedo,
-    onSave: storageError ? null : autosave.saveNow,
+    onSave: saving.saveNow,
     onDuplicate: () => handleDuplicatePlaceholder(selectedId),
     onDelete: () => handleDeletePlaceholder(selectedId),
     onDeselect: () => setSelectedId(null),
@@ -285,115 +226,21 @@ function Workspace({ project, storageError = null }) {
 
   return (
     <div className="h-dvh w-full flex flex-col bg-background pt-16">
-      {/* Top Header */}
-      <header className="h-14 border-b border-border flex items-center justify-between px-4 bg-card/50 z-50 relative">
-        <div className="flex items-center gap-2 min-w-0">
-          <Button variant="ghost" size="icon" aria-label="Back to projects" onClick={() => navigate("/flowgen")}>
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <div className="h-4 w-px bg-border mx-1 shrink-0" />
-          <div className="min-w-0 max-w-[120px] xs:max-w-[160px] md:max-w-[240px]">
-            <h1 className="font-medium text-sm leading-tight truncate">{name}</h1>
-            <p role="status" className={`text-[11px] leading-tight ${saveStatus === "error" ? "text-red-600" : "text-foreground/65"}`}>
-              {STATUS_TEXT[saveStatus]}
-            </p>
-          </div>
-          {placeholders.length > 0 && (
-            <span className="hidden sm:inline text-xs font-mono text-foreground/80 bg-primary/10 px-2 py-0.5 rounded-sm border border-primary-ink/30 shrink-0">
-              {placeholders.length} field{placeholders.length !== 1 ? "s" : ""}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          {/* Mobile inspector toggle */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            onClick={() => setShowInspector(prev => !prev)}
-            aria-label="Field settings"
-          >
-            <PanelRight className="h-4 w-4" />
-          </Button>
-
-          <Button variant="outline" size="sm" className="hidden sm:flex" disabled={!!storageError} onClick={autosave.saveNow}>
-            <Save className="h-4 w-4 sm:mr-2" />
-            <span className="hidden sm:inline">Save</span>
-          </Button>
-          <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Save" disabled={!!storageError} onClick={autosave.saveNow}>
-            <Save className="h-4 w-4" />
-          </Button>
-
-          {/* Format toggle + Generate button */}
-          <div
-            className="flex items-stretch border border-primary-ink/40 rounded-sm"
-            onKeyDown={(e) => { if (e.key === "Escape") setShowFormatMenu(false) }}
-          >
-            {/* Format picker */}
-            <div className="relative">
-              <button
-                onClick={() => setShowFormatMenu((p) => !p)}
-                aria-label={`File format: ${EXPORT_FORMATS[exportFormat].label}`}
-                aria-expanded={showFormatMenu}
-                className="flex items-center gap-1 px-3 h-full font-mono text-[10px] tracking-widest uppercase text-foreground hover:bg-primary/10 transition-colors"
-              >
-                {EXPORT_FORMATS[exportFormat].short}
-                <ChevronDown className="h-3 w-3" />
-              </button>
-              {showFormatMenu && (
-                <>
-                  {/* Click-away backdrop */}
-                  <div
-                    className="fixed inset-0 z-40"
-                    onClick={() => setShowFormatMenu(false)}
-                  />
-                  <div
-                    className="absolute top-full right-0 mt-1 z-50 font-mono text-[10px] tracking-widest uppercase"
-                    style={{ background: "rgba(10,10,10,0.97)", border: "1px solid hsl(var(--primary) / 0.25)", minWidth: 200, boxShadow: "0 8px 32px rgba(0,0,0,0.6)" }}
-                  >
-                    {Object.entries(EXPORT_FORMATS).map(([fmt, { label, detail }]) => (
-                      <button
-                        key={fmt}
-                        onClick={() => { setExportFormat(fmt); setShowFormatMenu(false) }}
-                        className="w-full px-4 py-2.5 text-left hover:bg-primary/10 transition-colors flex items-center gap-2"
-                        style={{ color: exportFormat === fmt ? "hsl(var(--primary))" : "rgba(255,255,255,0.7)" }}
-                        aria-pressed={exportFormat === fmt}
-                      >
-                        {exportFormat === fmt && <span className="w-1 h-1 rounded-full bg-primary" />}
-                        <span>
-                          {label}
-                          <span className="block mt-1 font-sans text-[11px] normal-case tracking-normal text-white/60">{detail}</span>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Generate button */}
-            <button
-              onClick={handleGenerate}
-              className="flex items-center gap-2 px-3 sm:px-4 py-1.5 font-mono text-[10px] tracking-widest uppercase font-bold text-black hover:opacity-90 transition-opacity"
-              style={{ background: "hsl(var(--primary))" }}
-            >
-              <Play className="h-3 w-3" />
-              <span className="sr-only sm:not-sr-only">Generate {csvData.rows.length > 0 ? `(${csvData.rows.length})` : ""}</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {saveError && (
-        <div role="alert" className="px-4 py-2 bg-red-500/10 border-b border-red-500/20 flex items-center gap-3 text-red-700 text-xs">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span className="flex-1">Your changes are not being saved. {saveError.message}</span>
-          {saveError.canRetry && (
-            <Button variant="outline" size="sm" className="h-7 text-xs" onClick={autosave.saveNow}>Try again</Button>
-          )}
-        </div>
-      )}
+      <WorkspaceHeader
+        backLabel="Back to projects"
+        onBack={() => navigate("/flowgen")}
+        name={<h1 className="font-medium text-sm leading-tight truncate">{name}</h1>}
+        badge={placeholders.length > 0 && `${placeholders.length} field${placeholders.length !== 1 ? "s" : ""}`}
+        saving={saving}
+      >
+        {/* Mobile inspector toggle */}
+        <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setShowInspector((prev) => !prev)} aria-label="Field settings">
+          <PanelRight className="h-4 w-4" />
+        </Button>
+        <ExportButton formats={EXPORT_FORMATS} format={exportFormat} onFormat={setExportFormat} onExport={handleGenerate}>
+          Generate {csvData.rows.length > 0 ? `(${csvData.rows.length})` : ""}
+        </ExportButton>
+      </WorkspaceHeader>
 
       {/* Main Workspace */}
       <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
@@ -472,15 +319,11 @@ function Workspace({ project, storageError = null }) {
 
       {/* Bulk Generation Progress */}
       <GenerationProgress
-        isOpen={genProgress.isOpen}
-        current={genProgress.current}
-        total={genProgress.total}
-        format={exportFormat}
-        isZipping={genProgress.isZipping}
-        isDone={genProgress.isDone}
-        error={genProgress.error}
-        onCancel={handleCancelExport}
-        onClose={() => setGenProgress((p) => ({ ...p, isOpen: false }))}
+        {...progress}
+        format={EXPORT_FORMATS[exportFormat]}
+        isPdf={exportFormat === "combined-pdf"}
+        onCancel={cancelExport}
+        onClose={closeExport}
       />
     </div>
   )

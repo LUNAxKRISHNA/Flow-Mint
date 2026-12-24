@@ -15,12 +15,12 @@ export class ExportError extends Error {}
  * A canvas at export size, scaled so that drawing uses page pixels. It is kept in ordinary
  * memory, because copying pages back from the graphics card is slower than drawing them.
  */
-export function createPage({ w, h }) {
+export function createPage({ w, h }, scale = RENDER_SCALE) {
   const canvas = document.createElement("canvas")
-  canvas.width = w * RENDER_SCALE
-  canvas.height = h * RENDER_SCALE
+  canvas.width = w * scale
+  canvas.height = h * scale
   const ctx = canvas.getContext("2d", { willReadFrequently: true })
-  ctx.scale(RENDER_SCALE, RENDER_SCALE)
+  ctx.scale(scale, scale)
   return { canvas, ctx }
 }
 
@@ -28,9 +28,9 @@ export function createPage({ w, h }) {
  * Draw every page and return the images in order.
  * Pages are drawn one at a time while earlier ones are still being encoded.
  */
-async function renderPages({ count, size, type, drawPage, onProgress, signal }) {
+async function renderPages({ count, size, scale, type, drawPage, onProgress, signal }) {
   signal?.throwIfAborted()
-  const { canvas, ctx } = createPage(size)
+  const { canvas, ctx } = createPage(size, scale)
 
   const images = new Array(count)
   let next = 0
@@ -77,6 +77,7 @@ async function renderPages({ count, size, type, drawPage, onProgress, signal }) 
  * @param {number} options.count
  * @param {{ w: number, h: number }} options.size - Page size in px, for drawing.
  * @param {{ w: number, h: number }} [options.pageSize] - PDF page size in pt, by default `size` at 96 dpi.
+ * @param {number} [options.scale] - Pixels of the image per px of the page.
  * @param {keyof EXPORT_FORMATS} options.format
  * @param {(ctx: CanvasRenderingContext2D, index: number) => void} options.drawPage
  *   Must cover the whole page, because one canvas is reused.
@@ -85,9 +86,9 @@ async function renderPages({ count, size, type, drawPage, onProgress, signal }) 
  * @param {AbortSignal} [options.signal]   - Cancels the export, which then throws an AbortError.
  * @throws {ExportError} when the export is too large
  */
-export async function exportPages({ count, size, pageSize, format, drawPage, nameOf, onProgress, signal }) {
+export async function exportPages({ count, size, scale, pageSize, format, drawPage, nameOf, onProgress, signal }) {
   const { type } = EXPORT_FORMATS[format]
-  const { images, pixels } = await renderPages({ count, size, type, drawPage, onProgress, signal })
+  const { images, pixels } = await renderPages({ count, size, scale, type, drawPage, onProgress, signal })
 
   const pxToPt = (px) => (px * 72) / 96
   const page = pageSize ?? { w: pxToPt(size.w), h: pxToPt(size.h) }

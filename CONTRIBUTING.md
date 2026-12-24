@@ -62,7 +62,7 @@ After changing the editor or the engine, run through the main flow with the file
 ### Add a font
 
 1. Add it to the Google Fonts `@import` at the top of `src/index.css`. This is what loads it.
-2. Add its name and category to `FONT_LIST` in `src/modules/flowgen/lib/fonts.js`. This lists it in the inspector.
+2. Add its name and category to `FONT_LIST` in `src/shared/editor/fonts.js`. This lists it in FlowGen and FlowCode.
 
 Include weights 400, 500, and 700 where the font has them. `GOOGLE_FONTS_URL` in `fonts.js` is not used anywhere at the moment.
 

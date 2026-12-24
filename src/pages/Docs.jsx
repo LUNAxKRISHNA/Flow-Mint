@@ -1,6 +1,6 @@
 import * as m from "framer-motion/m"
 import { useNavigate } from "react-router-dom"
-import { ArrowLeft, Database, Zap, Layout, ArrowRight, Files, Palette, Printer, QrCode, Scissors, LockKeyhole } from "lucide-react"
+import { ArrowLeft, Database, Zap, Layout, ArrowRight, Files, Palette, Printer, QrCode, Scissors, LockKeyhole, Scaling, Minimize2, Stamp, AppWindow } from "lucide-react"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 import Footer from "@/components/layout/Footer"
 
@@ -67,6 +67,7 @@ export default function Docs() {
             <p className="max-w-2xl text-lg text-foreground/65 leading-relaxed">
               FlowGen makes a certificate, badge, or letter for every row of a CSV. FlowCode designs QR codes,
               one at a time or for a whole list. FlowPDF merges PDFs and photos, splits PDFs, makes print sheets and page images, and adds watermarks and passwords.
+              FlowImage changes many images at once, and turns a logo into an icon set.
             </p>
           </m.div>
         </header>
@@ -187,6 +188,33 @@ export default function Docs() {
             className="mt-10 flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:gap-4 transition-all"
           >
             Open FlowPDF <ArrowRight size={14} />
+          </button>
+        </section>
+
+        <section className="mt-32">
+          <div className="flex items-center gap-4 mb-12">
+            <h2 className="text-2xl font-bold tracking-tight">How to use FlowImage</h2>
+            <div className="h-px flex-1 bg-foreground/10" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Section title="Resize and crop" icon={Scaling}>
+              <p>Add up to 200 images. Fit keeps the whole image inside a size, and Fill gives every image exactly that size. Or crop to a shape, such as 1:1. Click Before and drag the frame to choose what stays. To turn an image, select it in the list.</p>
+            </Section>
+            <Section title="Convert and compress" icon={Minimize2} delay={0.1}>
+              <p>Save as JPG, PNG, or WebP. Choose a quality, or type a largest file size, such as 200 KB for an online form. After shows the finished image and its size.</p>
+            </Section>
+            <Section title="Rename and watermark" icon={Stamp} delay={0.2}>
+              <p>Build names from the original name, a number, and today&apos;s date. Put text or a logo on every image. Hidden details, such as the place a photo was taken, are always removed. Your images are not saved, so export before you close the tab.</p>
+            </Section>
+            <Section title="Icon set" icon={AppWindow} delay={0.3}>
+              <p>Turn a logo into the icons for browser tabs, iPhones, and Android. Best is an SVG, or a square image of 512 px or more. The ZIP also has the lines to add to your website.</p>
+            </Section>
+          </div>
+          <button
+            onClick={() => navigate("/flowimage")}
+            className="mt-10 flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:gap-4 transition-all"
+          >
+            Open FlowImage <ArrowRight size={14} />
           </button>
         </section>
 

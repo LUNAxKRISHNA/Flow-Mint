@@ -52,6 +52,9 @@ src/
 │   │       ├── unlock.js, lock.js    Opens locked PDFs, and checks a new password
 │   │       ├── watermark.js, useMark.js, writeMark.js
 │   │       │                         Plans, prepares, and writes the watermark
+│   │       ├── items.js, drawText.js, useDrawings.js
+│   │       │                         Texts, images, and signatures that are added to a page
+│   │       ├── signature.js          Makes a signature from lines or a photo
 │   │       ├── pages.js              Moving and turning pages
 │   │       ├── sheet.js              Works out where each page goes
 │   │       ├── split.js              Works out which pages go in which file
@@ -253,7 +256,8 @@ To change the shape of a saved project, handle older ones too: raise `DB_VERSION
 - **A photo becomes a PDF when it is added**, so everything else treats it like one. It has two pages with the same picture, on A4 and in the shape of the photo, and `photoPage` chooses which one counts. The photo is redrawn first, which turns it upright and drops hidden details such as the location.
 - **A locked PDF is replaced by an unlocked copy.** Only the copy is kept, in memory, and the password is not kept at all. `removeLock` clears old tables that `@cantoo/pdf-lib` leaves behind, because they still call the copy encrypted.
 - **`placeMark` in `watermark.js`** places the watermark for the preview and the export. Its text is made of shapes, like captions in FlowCode, so every script works. Each PDF stores it once.
-- **Markdown, compressing, watermarking, and locking** keep every file apart, with `pagesByFile`. The last three use the same export as a split.
+- **What people add to a page** is in `page.items`, so undo and turning work without extra code. A place is measured from the middle of the page, before the page is turned. `placeItem` in `items.js` gives the place for the editor, the preview, and every export. `useDrawings` gives what to draw there. Items with the same image share one drawing, and each PDF stores that once. Added text becomes shapes too, so it cannot be selected.
+- **Editing, Markdown, compressing, watermarking, and locking** keep every file apart, with `pagesByFile`. All except Markdown use the same export as a split.
 - **`shrinkPhotos.js` compresses** by drawing the photos again as smaller JPGs, just before a PDF is saved. The size it allows is for a photo that fills the longest page, whatever its size on the page. It skips kinds whose look could change, such as CMYK, masks, and inverted pictures. A file that would save less than 5% or 20 KB is given back unchanged, unless something else was changed too.
 - **Markdown is worked out from the layout**, on the page itself. `readText.js` gets the text pieces and their places from `pdfjs-dist`. `textLines.js` joins them into lines, puts columns in order, and takes out repeated headers. `markdown.js` finds paragraphs, headings, lists, and tables. The file is opened once more for this, because `pdfjs-dist` gives the names of fonts, which tell what is bold, only if asked when opening.
 - **A new password** is component state and not part of the undo history or the kept work. Files are encrypted with AES-256.

@@ -96,7 +96,8 @@ Use `print-handout.pdf`:
 6. Compress a PDF with photos at each level. Colours and direction should stay the same, and the size shown should match the file. A PDF with only text should come back unchanged.
 7. Save a report with two columns, a list, and a table as Markdown, and read it next to the PDF. Copy it too. A scan should say that it has no text.
 8. Export with a password, then add that file again. A wrong password should show a message, and the right one should add the file.
-9. Visit another page and come back. The work should still be there. Closing the tab should ask first.
+9. In **Edit PDF**, add a text, a photo, and a drawn signature, on an upright and a turned page. Move, resize, turn, duplicate, and remove them, with a mouse, a finger, and the keys, and undo. Compare the export with the page. Then try the same pages as images and on a sheet.
+10. Visit another page and come back. The work should still be there. Closing the tab should ask first.
 
 ## Common changes
 

@@ -180,10 +180,11 @@ Click **Tools**, then **FlowPDF**. Choose what to do, and add PDFs or photos, su
 | **Compress PDF** | Your PDFs with smaller photos and scans |
 | **Multiple pages per sheet** | One PDF with several pages on each sheet of paper, for handouts, cards, or saving paper |
 | **Lock or unlock PDF** | Your PDFs with a new password, or without the old one |
+| **Edit PDF** | Your PDFs with text, images, or a signature added |
 | **PDF to Markdown** | The text of each PDF as an `.md` file |
 | **Add watermark** | Your PDFs with text or a logo on every page |
 
-With the last four, every file you add stays its own file. Several come in a ZIP. You can also add a watermark or password while you merge, split, or put pages on a sheet.
+With **Compress PDF** and the last four, every file you add stays its own file. Several come in a ZIP. You can also add a watermark or password while you merge, split, or put pages on a sheet.
 
 You can add up to 50 files, with 500 pages and 200 MB in total. A photo counts as one page. A file that cannot be used is named in a yellow box, and the others are still added.
 
@@ -272,6 +273,23 @@ Makes the photos and scans in a PDF smaller. Text and drawings stay sharp, and t
 You see the size before and after once the export is done. If a PDF would hardly get smaller, you get it back unchanged. This is common when it has only text. Photos in print colours (CMYK) and black-and-white scans also stay as they are.
 
 In a smaller copy, bookmarks are lost, and form fields can no longer be filled in. The smaller photos cannot be made sharp again, so keep the original.
+
+### Edit PDF
+
+Go to a page with the arrows below it, then click **Text**, **Image**, or **Signature**. It appears in the middle of the page.
+
+| To | Do this |
+| --- | --- |
+| Move it | Drag it, or use the arrow keys. Shift makes bigger steps |
+| Resize it | Drag a corner, or use the slider |
+| Change a text | Double-click it, or use the box in the panel |
+| Turn, duplicate, or remove it | Use the buttons in the panel. Ctrl+D and Delete work too |
+
+For a signature, draw it, or choose a photo of one in dark ink on white paper. The paper is removed. You can use the same signature again until you close the tab. It is a picture, not a digital signature with a certificate, so ask first if someone needs that kind.
+
+What you add is also in the other exports, except Markdown. Added text stays sharp and can be in any script, but it cannot be selected or searched.
+
+You cannot change or remove text that is already in the PDF. Do not cover private details with an image, because the text below it stays in the file. In the edited copy, bookmarks are lost, and form fields can no longer be filled in.
 
 ### Watermark
 

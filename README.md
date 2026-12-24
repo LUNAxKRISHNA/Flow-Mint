@@ -96,6 +96,7 @@ Everyday jobs for PDFs and photos, on one page and without uploading them.
 | **Compress PDF** | Smaller photos and scans, with text that stays sharp |
 | **Multiple pages per sheet** | 2, 4, 6, or 9 pages on A4 or Letter, with margins, gaps, and cut lines |
 | **Lock or unlock PDF** | Add a password, or remove one you know |
+| **Edit PDF** | Add text, images, and a drawn or photographed signature to any page |
 | **PDF to Markdown** | The text with headings, lists, and simple tables, for notes and AI tools |
 | **Add watermark** | Text in any script, or an image, on every page |
 | **Your order** | Add several files, then move, turn, or remove pages |

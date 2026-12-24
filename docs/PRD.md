@@ -191,7 +191,7 @@ The order is agreed. The [specifications](#module-specifications) say exactly wh
 
 | Module | First version | Size |
 | --- | --- | --- |
-| **FlowPDF** | Merge PDFs and photos, split and reorder pages, make print sheets and page images, make files smaller, save text as Markdown, and add watermarks and passwords | L |
+| **FlowPDF** | Merge PDFs and photos, split and reorder pages, make print sheets and page images, make files smaller, save text as Markdown, and add text, images, signatures, watermarks, and passwords | L |
 | **FlowSheet** | Open a CSV, fix duplicates, name capitals, and empty cells, then save it as a CSV | M |
 | **FlowImage** | Resize, convert, and rename many images | M |
 
@@ -293,7 +293,7 @@ The limits and targets are proposals. None has been measured yet, except the siz
 
 ### FlowPDF specification
 
-Puts several PDF pages on one sheet for printing, and merges, splits, and reorders pages. Print sheets are built first, because printing is important. The first version does not edit text, fill in forms, or read scans.
+Puts several PDF pages on one sheet for printing, and merges, splits, and reorders pages. Print sheets are built first, because printing is important. FlowPDF does not change text that is already in a PDF, fill in forms, or read scans.
 
 **Artifacts**
 
@@ -311,6 +311,7 @@ Puts several PDF pages on one sheet for printing, and merges, splits, and reorde
 | **P-A10** | Page images | Every page as a PNG or JPG at 96, 150, or 300 pixels per inch, in a ZIP if there are several |
 | **P-A11** | Smaller files | Photos and scans at one of three levels, with the text unchanged. Shows the size before and after. |
 | **P-A12** | Markdown | The text of each file as Markdown, with headings, lists, simple tables, and the reading order of columns. To save or to copy. Pages without text are marked. |
+| **P-A13** | Page editor | Text, images, and a drawn or photographed signature on any page, to move, resize, turn, duplicate, and remove. They are part of every export except Markdown. Text that is already in the PDF does not change. |
 
 Files and page order are not saved. The page warns before the tab is closed with unfinished work, and keeps the work while someone visits another page of FlowMint.
 
@@ -331,6 +332,7 @@ Files and page order are not saved. The page warns before the tab is closed with
 | **P-M11** | Page images | Exactly the size shown, and the same direction and watermark as the preview. 500 pages at 150 pixels per inch in 60 seconds or less. | Test of the size, then compare and time an export |
 | **P-M12** | Smaller files | Never larger than the original without other changes, the same text, and the same colours and direction of photos | Tests, then compare the drawn pages |
 | **P-M13** | Markdown | All words of the page in reading order, for one and two columns. 500 pages in 60 seconds or less. | Tests with known layouts, then a timed run |
+| **P-M14** | Added items | Within 1 pt of the editor, for every direction, cropped pages, and print sheets | Tests that read the result again, then compare the drawn pages |
 
 **Why `@cantoo/pdf-lib`:** it keeps selectable text on print sheets, and one library covers every export. In a test with 500 small generated pages, its merged file was 3% larger than the sources. With `extractPages` from `pdfjs-dist` it was twice as large, and that function cannot make print sheets. The original `pdf-lib` is no longer updated, and could not open files that restrict editing. Only generated PDFs have been tested so far.
 
@@ -344,6 +346,7 @@ Files and page order are not saved. The page warns before the tab is closed with
 4. **Page images.** Built on 24 December 2026.
 5. **Smaller files.** Built on 24 December 2026.
 6. **PDF to Markdown.** Built on 24 December 2026. Reading scans is not part of it.
+7. **Edit PDF.** Text, images, and signatures. Built on 24 December 2026. Highlights, shapes, and covering up text are not part of it yet.
 
 **Changed by merging and splitting:** form fields become part of the page, and bookmarks, attachments, and valid signatures are lost. Pages that are not in a file are never hidden in it.
 

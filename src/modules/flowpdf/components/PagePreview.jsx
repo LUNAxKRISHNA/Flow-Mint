@@ -1,7 +1,5 @@
 import { FileStack } from "lucide-react"
-import { toSvgPath } from "@/shared/qr/path"
-import { usePicture } from "../lib/pictures"
-import { placeMark } from "../lib/watermark"
+import PlacedPage from "./PlacedPage"
 
 /**
  * What will be in the PDF. Print sheets use the same plan as the export.
@@ -41,34 +39,5 @@ export default function PagePreview({ view, pages, filesById, mark, isPaper, lab
       </div>
       {view && <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 px-4 pb-3 md:pb-6">{children}</div>}
     </div>
-  )
-}
-
-function PlacedPage({ place: { x, y, w, h }, page, file, mark }) {
-  const { url } = usePicture(file, page.index)
-  // The picture is not turned yet, so it is placed on its side and then turned around its middle
-  const [pictureW, pictureH] = page.turn % 180 ? [h, w] : [w, h]
-  const [middleX, middleY] = [x + w / 2, y + h / 2]
-  return (
-    <>
-      <rect x={x} y={y} width={w} height={h} fill="white" />
-      {url
-        ? <image href={url} x={middleX - pictureW / 2} y={middleY - pictureH / 2} width={pictureW} height={pictureH} preserveAspectRatio="none" transform={`rotate(${page.turn} ${middleX} ${middleY})`} />
-        : <rect x={x} y={y} width={w} height={h} className="fill-foreground/5" />}
-      {mark && <Mark mark={mark} place={{ x, y, w, h }} />}
-      {/* Only here, to show where white pages end */}
-      <rect x={x} y={y} width={w} height={h} fill="none" className="stroke-foreground/15" vectorEffect="non-scaling-stroke" />
-    </>
-  )
-}
-
-function Mark({ mark, place }) {
-  const { x, y, scale } = placeMark(mark, place)
-  return (
-    <g opacity={mark.opacity} transform={`translate(${place.x + x} ${place.y + y}) rotate(${-mark.angle}) scale(${scale}) translate(${-mark.w / 2} ${-mark.h / 2})`}>
-      {mark.image
-        ? <image href={mark.image.url} width={mark.w} height={mark.h} />
-        : <path d={toSvgPath(mark.commands)} fill={mark.color} fillRule="evenodd" />}
-    </g>
   )
 }

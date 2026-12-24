@@ -10,26 +10,34 @@ import { placeMark } from "./watermark"
 
 const MOST_BYTES = 2 * 1024 ** 3 // well inside the 4 GB that a ZIP can hold
 
-/** Prepare a watermark, so that it can be drawn on any page. Same place as in the preview. */
-async function markDrawer(mark) {
-  if (!mark) return () => {}
-  const picture = mark.image ? await createImageBitmap(mark.image.blob) : new Path2D(toSvgPath(mark.commands))
+/** Prepare what goes over the pages: added items, and a watermark. Same places as in the preview. */
+async function overlayDrawer(pages, mark) {
+  const pictures = new Map()
+  const drawings = pages.flatMap(({ items = [] }) => items.map((item) => item.drawing))
+  for (const drawing of mark ? [...drawings, mark] : drawings) {
+    if (!pictures.has(drawing)) pictures.set(drawing, drawing.image ? await createImageBitmap(drawing.image.blob) : new Path2D(toSvgPath(drawing.commands)))
+  }
+  const draw = (ctx, drawing, { x, y, scale, angle }) => {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate((angle * Math.PI) / 180)
+    ctx.scale(scale, scale)
+    ctx.translate(-drawing.w / 2, -drawing.h / 2)
+    ctx.globalAlpha = drawing.opacity ?? 1
+    if (drawing.image) {
+      ctx.imageSmoothingQuality = "high"
+      ctx.drawImage(pictures.get(drawing), 0, 0, drawing.w, drawing.h)
+    } else {
+      ctx.fillStyle = drawing.color
+      ctx.fill(pictures.get(drawing), "evenodd")
+    }
+    ctx.restore()
+  }
   return (ctx, page, scale) => {
-    const place = placeMark(mark, seenSize(page))
     ctx.save()
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
-    ctx.translate(place.x, place.y)
-    ctx.rotate((-mark.angle * Math.PI) / 180)
-    ctx.scale(place.scale, place.scale)
-    ctx.translate(-mark.w / 2, -mark.h / 2)
-    ctx.globalAlpha = mark.opacity
-    if (mark.image) {
-      ctx.imageSmoothingQuality = "high"
-      ctx.drawImage(picture, 0, 0, mark.w, mark.h)
-    } else {
-      ctx.fillStyle = mark.color
-      ctx.fill(picture, "evenodd")
-    }
+    page.items?.forEach((item) => draw(ctx, item.drawing, item))
+    if (mark) draw(ctx, mark, { ...placeMark(mark, seenSize(page)), angle: -mark.angle })
     ctx.restore()
   }
 }
@@ -38,14 +46,14 @@ async function markDrawer(mark) {
  * Draw every page as an image, then download it, or a ZIP if there are several. For `run` of `useExport`.
  *
  * @param {Object} options
- * @param {{ doc: Object, index: number, box: number[], rotation: number, name: string }[]} options.pages -
- *   `doc` is from pdfjs, and `name` is the filename without its extension
+ * @param {{ doc: Object, index: number, box: number[], rotation: number, items?: Object[], name: string }[]} options.pages -
+ *   `doc` is from pdfjs, `items` are from `placeItem`, and `name` is the filename without its extension
  * @param {{ type: keyof IMAGE_TYPES, dpi: number, mark: Object | null }} options.look
  * @param {string} options.zipName
  */
 export async function exportImages({ pages, look, zipName, onProgress, signal }) {
   signal.throwIfAborted()
-  const drawMark = await markDrawer(look.mark)
+  const drawOverlay = await overlayDrawer(pages, look.mark)
   const blobs = new Array(pages.length)
   const running = new Set()
   let next = 0
@@ -68,7 +76,7 @@ export async function exportImages({ pages, look, zipName, onProgress, signal })
         task = source.render({ canvas, viewport: source.getViewport({ scale, rotation: page.rotation }), intent: "print" })
         running.add(task)
         await task.promise
-        drawMark(canvas.getContext("2d"), page, scale)
+        drawOverlay(canvas.getContext("2d"), page, scale)
         blobs[i] = await encoder.encode(canvas)
       } catch (err) {
         signal.throwIfAborted()

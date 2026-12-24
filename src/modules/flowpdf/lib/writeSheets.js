@@ -3,9 +3,9 @@ import {
   clip, concatTransformationMatrix, decodePDFRawStream, drawObject, endPath, lineTo, moveTo,
   popGraphicsState, pushGraphicsState, rectangle, setDashPattern, setLineWidth, setStrokingRgbColor, stroke,
 } from "@cantoo/pdf-lib"
-import { placeMatrix } from "./sheet"
+import { placeMatrix, seenSize } from "./sheet"
 import { copying, finishPdf, name, newPdf, openSources, printedAnnotations } from "./source"
-import { storeMark } from "./writeMark"
+import { drawingStore, storeItems, storeMark } from "./writeMark"
 
 /** Everything a page draws, as one piece that can be placed on a sheet. Null for a blank page. */
 function pageForm(page, box) {
@@ -34,7 +34,8 @@ function pageForm(page, box) {
  * Write the sheets of a plan. Pages are copied, so text stays text.
  *
  * @param {{ w: number, h: number, cuts: Object[], sheets: Object[][] }} plan - From `planSheets`
- * @param {{ file: number, index: number, box: number[], rotation: number }[]} pages - `file` is an index in `files`
+ * @param {{ file: number, index: number, box: number[], rotation: number }[]} pages - `file` is an index in `files`.
+ *   `items` are from `placeItem`.
  * @param {{ name: string, blob: Blob, pageCount: number }[]} files
  * @param {{ mark?: Object, password?: string, onSheet?: (done: number) => void }} [options] - `mark` is
  *   from `readMark`, and goes on every page
@@ -43,7 +44,8 @@ function pageForm(page, box) {
  */
 export async function writeSheets(plan, pages, files, { mark = null, password, onSheet = () => {} } = {}) {
   const output = await newPdf()
-  const drawMark = await storeMark(output, mark)
+  const drawingOf = drawingStore(output)
+  const drawMark = await storeMark(drawingOf, mark)
   const sourceOf = openSources(files)
   const copiers = new Map() // one per file, so that what pages share is stored once
 
@@ -59,6 +61,8 @@ export async function writeSheets(plan, pages, files, { mark = null, password, o
         const sourcePage = source.getPage(page.index)
         const [left, bottom, right, top] = page.box
         const form = pageForm(sourcePage, page.box)
+        const seen = { ...place, y: plan.h - place.y - place.h }
+        const drawItems = await storeItems(drawingOf, page.items)
         sheet.pushOperators(
           pushGraphicsState(),
           concatTransformationMatrix(...placeMatrix(page, place, plan.h)),
@@ -68,7 +72,11 @@ export async function writeSheets(plan, pages, files, { mark = null, password, o
             pushGraphicsState(), concatTransformationMatrix(...matrix), draw(copier.copy(ref)), popGraphicsState(),
           ]),
           popGraphicsState(),
-          ...drawMark(sheet.node, { ...place, y: plan.h - place.y - place.h })
+          pushGraphicsState(),
+          rectangle(seen.x, seen.y, seen.w, seen.h), clip(), endPath(),
+          ...drawItems(sheet.node, seen, place.w / seenSize(page).w),
+          popGraphicsState(),
+          ...drawMark(sheet.node, seen)
         )
       })
     }

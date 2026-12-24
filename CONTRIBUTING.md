@@ -2,6 +2,8 @@
 
 Thanks for helping. Bug reports, fixes, and documentation improvements are all welcome.
 
+[Report a bug](#report-a-bug) · [Submit a change](#submit-a-change) · [Setup](#setup) · [Manual check](#manual-check) · [Common changes](#common-changes) · [Conventions](#conventions) · [Deployment](#deployment)
+
 ## Report a bug
 
 [Open an issue](https://github.com/LUNAxKRISHNA/Flow-Mint/issues) with:
@@ -9,29 +11,37 @@ Thanks for helping. Bug reports, fixes, and documentation improvements are all w
 - what you did, what you expected, and what happened
 - your browser and operating system
 - any errors from the browser console
-- a template and CSV that reproduce the problem, with personal data removed
+- the tool, and a template, CSV, or QR code content that reproduces the problem, with personal data removed
 
 The [open issues](https://github.com/LUNAxKRISHNA/Flow-Mint/issues) are a good place to find something to work on.
 
 ## Submit a change
 
-1. For anything large, open an issue first to agree on the approach.
+1. Open an issue first, unless there is one already. Keep it short. For anything large, agree on the approach there before you start.
 2. Fork the repository and create a branch from `main`.
 3. Follow [Setup](#setup) to run the project.
 4. Keep the change focused, and match the style of the surrounding code.
 5. Run `npm run lint`, `npm test`, and `npm run build`, and go through the [manual check](#manual-check).
-6. Open a pull request that explains what changed and why. Add screenshots for visual changes.
+6. Open a pull request with a few bullet points on what changed and why, and the issue number. Add screenshots for visual changes.
 
-Commit messages use a short prefix, such as `feat: add line wrapping` or `fix: handle quoted commas`.
+Commit messages are one short line with a prefix, such as `feat: add line wrapping` or `fix: handle quoted commas`. Add a few brief bullet points only if more detail is needed.
+
+For how things should look and be worded, see [Design](docs/DESIGN.md). For how the code fits together, see [Architecture](docs/ARCHITECTURE.md).
 
 ## Setup
 
 Use Node.js 22.13 or later; `pdfjs-dist` sets this minimum. No environment variables are needed.
 
+Fork the repository on GitHub, then:
+
 ```bash
+git clone https://github.com/<your-username>/Flow-Mint.git
+cd Flow-Mint
 npm install
 npm run dev
 ```
+
+Open the URL that Vite prints, normally <http://localhost:5173>.
 
 | Command | Purpose |
 | --- | --- |
@@ -41,11 +51,15 @@ npm run dev
 | `npm run lint` | Run ESLint |
 | `npm test` | Run the tests once |
 
-Tests use Vitest and sit next to the code they cover, such as `src/shared/csv/csv.test.js`. They cover CSV import, saved projects, tool search, autosave, undo, snapping, filenames, PDF and ZIP output, and merging, splitting, and print sheets; the interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
+Tests use Vitest and sit next to the code they cover, such as `src/shared/csv/csv.test.js`. They cover CSV import, saved projects, tool search, autosave, undo, snapping, filenames, QR codes, PDF and ZIP output, and every FlowPDF export except images. The interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
 
 ## Manual check
 
-After changing the editor or the engine, run through the main flow with the files in [`examples/`](examples):
+Use the files in [`examples/`](examples). After a change to shared code, check all three tools.
+
+### FlowGen
+
+Use `certificate-template.png` and `certificate-data.csv`:
 
 1. Upload the template and wait for the editor.
 2. Add, rename, move, resize, duplicate, and style a field. Undo and redo a few steps.
@@ -57,7 +71,22 @@ After changing the editor or the engine, run through the main flow with the file
 8. Repeat with a PDF template, and at a phone-sized width. The exported PDF should have the template's page size.
 9. Zoom to 200% and scroll to every edge. Generate with a field that has no column.
 
-After changing FlowPDF, use `print-handout.pdf`:
+### FlowCode
+
+Use `ticket-links.csv` for the last three steps:
+
+1. Make a code for a link, a Wi-Fi network, and a business card, and scan each with a phone.
+2. Change the colours, shapes, and caption, and add a logo. Undo and redo a few steps.
+3. Choose a light code on a light background. A warning should appear below the preview.
+4. Export as PNG, SVG, and PDF, and compare each file with the preview.
+5. Reload the page. The design should still be there.
+6. Switch to **From a CSV**, add the file, and choose the columns for the content and the caption. Go through the rows.
+7. Export in every format. Each ZIP should contain 6 files, and the single PDF 6 pages. Scan a few codes.
+8. Repeat at a phone-sized width.
+
+### FlowPDF
+
+Use `print-handout.pdf`:
 
 1. Add it, then move a page by dragging, with the buttons, and with the arrow keys. Turn and remove a few, and undo.
 2. Try each number of pages per sheet, with cut lines, and compare the exported PDF with the preview.
@@ -76,19 +105,21 @@ After changing FlowPDF, use `print-handout.pdf`:
 1. Add it to the Google Fonts `@import` at the top of `src/index.css`. This is what loads it.
 2. Add its name and category to `FONT_LIST` in `src/shared/editor/fonts.js`. This lists it in FlowGen and FlowCode.
 
-Include weights 400, 500, and 700 where the font has them. `GOOGLE_FONTS_URL` in `fonts.js` is not used anywhere at the moment.
+Include weights 400, 500, and 700 where the font has them.
 
 ### Change the batch limit
 
 Change `MAX_ROWS` in `src/shared/export/formats.js`. Finished files stay in the browser until the download is built, so test larger limits on a low-memory device. For real timings, use a browser window that is in view: background tabs are slowed down.
 
-### Add a field property
+### Add a field property in FlowGen
 
-1. Give it a default in `handleAddPlaceholder` in `Editor.jsx`. Fields in saved projects will not have it, so handle a missing value.
-2. Add a control in `PropertiesPanel.jsx`.
-3. Apply it in `drawField` or `fontOf` in `BulkEngine.js`, which covers the export and the data preview, and in `Canvas.jsx` if it should also change how the field name looks.
+These files are in `src/modules/flowgen`.
 
-### Conventions
+1. Give it a default in `handleAddPlaceholder` in `pages/Editor.jsx`. Fields in saved projects will not have it, so handle a missing value.
+2. Add a control in `components/PropertiesPanel.jsx`.
+3. Apply it in `drawField` or `fontOf` in `lib/BulkEngine.js`, which covers the export and the data preview, and in `components/Canvas.jsx` if it should also change how the field name looks.
+
+## Conventions
 
 - `@/` is an alias for `src/`.
 - `src/modules/registry.js` lists every tool. To add one, make a folder in `src/modules` with an `index.js`, then add it to the list. The dashboard, home page, footer, and routes follow.

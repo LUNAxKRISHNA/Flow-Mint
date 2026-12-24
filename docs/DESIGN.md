@@ -143,7 +143,7 @@ Never show invented numbers, scores, or checks in a working screen. They look li
 
 - Follows the list layout: heading, recent projects, then all tools. Once 5 tools are live, search and category filters sit above the tools. The [product requirements](PRD.md#tools-dashboard) describe each part.
 - A **tool card** has the module number, name, one plain sentence, and its category. A live tool gets a large card with a picture. The whole card is the link.
-- A tool that is not ready has a dashed border and is labelled **Coming soon**. It is not a link.
+- A tool that is not ready has a dashed border, blurred details, and a clear **Coming soon** label on top. It is not a link. The footer blurs its name too.
 - Recent projects use a small version of the card from the project list, with the name of their tool.
 - Page parts to reuse: `PageHeader`, `MessageScreen`, `ErrorNote`, `ProjectGrid`, and `FileDrop`, all in `src/shared`.
 

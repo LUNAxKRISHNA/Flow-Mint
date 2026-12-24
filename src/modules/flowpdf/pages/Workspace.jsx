@@ -50,12 +50,12 @@ const NEW_WORK = {
 const TASKS = {
   merge: { title: "Merge PDFs", detail: "Join PDFs and photos into one PDF, in any order", icon: Files, noun: "page" },
   split: { title: "Split PDF", detail: "Turn pages or ranges into separate PDFs", icon: Scissors, noun: "file" },
-  sheets: { title: "Multiple pages per sheet", detail: "Fit 2, 4, 6, or 9 pages on one sheet to print", icon: LayoutGrid, noun: "sheet" },
   images: { title: "PDF to images", detail: "Save every page as a JPG or PNG", icon: Images, noun: "image" },
-  markdown: { title: "PDF to Markdown", detail: "Save the text for notes and AI tools", icon: FileText, noun: "file" },
   compress: { title: "Compress PDF", detail: "Make files with photos or scans smaller", icon: Minimize2, noun: "file" },
-  watermark: { title: "Add watermark", detail: "Put text or a logo on every page", icon: Stamp, noun: "file" },
+  sheets: { title: "Multiple pages per sheet", detail: "Fit 2, 4, 6, or 9 pages on one sheet to print", icon: LayoutGrid, noun: "sheet" },
   password: { title: "Lock or unlock PDF", detail: "Add a password, or remove one you know", icon: LockKeyhole, noun: "file" },
+  markdown: { title: "PDF to Markdown", detail: "Save the text for notes and AI tools", icon: FileText, noun: "file" },
+  watermark: { title: "Add watermark", detail: "Put text or a logo on every page", icon: Stamp, noun: "file" },
 }
 /** `index` is the page in the PDF that `writePhoto` makes. */
 const PHOTO_PAGES = { a4: { label: "A4", index: 0 }, own: { label: "Shape of the photo", index: 1 } }

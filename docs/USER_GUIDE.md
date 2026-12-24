@@ -176,12 +176,12 @@ Click **Tools**, then **FlowPDF**. Choose what to do, and add PDFs or photos, su
 | --- | --- |
 | **Merge PDFs** | One PDF with all pages in your list. With a single file, use it to move, turn, or remove pages |
 | **Split PDF** | Several PDFs, in a ZIP |
-| **Multiple pages per sheet** | One PDF with several pages on each sheet of paper, for handouts, cards, or saving paper |
 | **PDF to images** | Every page as a PNG or JPG, in a ZIP if there are several |
-| **PDF to Markdown** | The text of each PDF as an `.md` file |
 | **Compress PDF** | Your PDFs with smaller photos and scans |
-| **Add watermark** | Your PDFs with text or a logo on every page |
+| **Multiple pages per sheet** | One PDF with several pages on each sheet of paper, for handouts, cards, or saving paper |
 | **Lock or unlock PDF** | Your PDFs with a new password, or without the old one |
+| **PDF to Markdown** | The text of each PDF as an `.md` file |
+| **Add watermark** | Your PDFs with text or a logo on every page |
 
 With the last four, every file you add stays its own file. Several come in a ZIP. You can also add a watermark or password while you merge, split, or put pages on a sheet.
 

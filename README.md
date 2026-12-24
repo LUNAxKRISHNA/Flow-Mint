@@ -92,12 +92,12 @@ Everyday jobs for PDFs and photos, on one page and without uploading them.
 | --- | --- |
 | **Merge PDFs** | PDFs and photos in one file, in any order |
 | **Split PDF** | One PDF per page, per range, or for every few pages |
-| **Multiple pages per sheet** | 2, 4, 6, or 9 pages on A4 or Letter, with margins, gaps, and cut lines |
 | **PDF to images** | Every page as a PNG or JPG |
-| **PDF to Markdown** | The text with headings, lists, and simple tables, for notes and AI tools |
 | **Compress PDF** | Smaller photos and scans, with text that stays sharp |
-| **Add watermark** | Text in any script, or an image, on every page |
+| **Multiple pages per sheet** | 2, 4, 6, or 9 pages on A4 or Letter, with margins, gaps, and cut lines |
 | **Lock or unlock PDF** | Add a password, or remove one you know |
+| **PDF to Markdown** | The text with headings, lists, and simple tables, for notes and AI tools |
+| **Add watermark** | Text in any script, or an image, on every page |
 | **Your order** | Add several files, then move, turn, or remove pages |
 | **Limits** | 50 files, 500 pages, and 200 MB at a time |
 

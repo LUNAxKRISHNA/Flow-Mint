@@ -3,12 +3,19 @@ import { LazyMotion, MotionConfig, domAnimation } from "framer-motion"
 import { BrowserRouter as Router, Navigate, Routes, Route } from "react-router-dom"
 import Home from "./pages/Home"
 import Navbar from "./components/layout/Navbar"
-import { TOOLS } from "./modules/registry"
+import { LIVE_TOOLS } from "./modules/registry"
+import { useScrollToTop } from "./shared/page/useScrollToTop"
 import { Analytics } from "@vercel/analytics/react"
 
 // Home stays in the main bundle; the other pages load when visited
+const Tools = lazy(() => import("./pages/Tools"))
 const Docs = lazy(() => import("./pages/Docs"))
 const NotFound = lazy(() => import("./pages/NotFound"))
+
+function ScrollToTop() {
+  useScrollToTop()
+  return null
+}
 
 function App() {
   return (
@@ -17,15 +24,17 @@ function App() {
         <Router>
           <div className="min-h-screen bg-background text-foreground font-sans">
             <Analytics />
+            <ScrollToTop />
             <Navbar />
             <Suspense fallback={<div className="min-h-screen" />}>
               <Routes>
                 <Route path="/" element={<Home />} />
+                <Route path="/tools" element={<Tools />} />
                 <Route path="/docs" element={<Docs />} />
-                {TOOLS.flatMap((tool) => tool.pages).map(({ path, Page }) => (
+                {LIVE_TOOLS.flatMap((tool) => tool.pages).map(({ path, Page }) => (
                   <Route key={path} path={path} element={<Page />} />
                 ))}
-                {TOOLS.flatMap((tool) => Object.entries(tool.redirects ?? {})).map(([from, to]) => (
+                {LIVE_TOOLS.flatMap((tool) => Object.entries(tool.redirects ?? {})).map(([from, to]) => (
                   <Route key={from} path={from} element={<Navigate to={to} replace />} />
                 ))}
                 <Route path="*" element={<NotFound />} />

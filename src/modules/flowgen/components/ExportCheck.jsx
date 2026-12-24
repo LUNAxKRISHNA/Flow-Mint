@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 export default function ExportCheck({ isOpen, rowCount, hasFields, unmappedFields, onClose, onAddField, onChooseColumns, onExport }) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="font-['Space_Grotesk']">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center justify-center sm:justify-start gap-2">
             <TriangleAlert className="h-5 w-5 shrink-0 text-amber-600" />

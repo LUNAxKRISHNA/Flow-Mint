@@ -108,7 +108,7 @@ Low contrast, very small labels, and a faint focus ring from the [design guide](
 | --- | --- | --- |
 | 1 | **FlowGen** | Documents from a template and a CSV. Live. |
 | 2 | **FlowCode** | QR codes, one at a time or in bulk. Live. |
-| 3 | **FlowPDF** | Rearranging PDFs and preparing them for printing |
+| 3 | **FlowPDF** | Rearranging PDFs and preparing them for printing. Live. |
 | 4 | **FlowSheet** | Cleaning up a list before using it |
 | 5 | **FlowImage** | Changing many images at once |
 
@@ -191,7 +191,7 @@ The order is agreed. The [specifications](#module-specifications) say exactly wh
 
 | Module | First version | Size |
 | --- | --- | --- |
-| **FlowPDF** | Merge, split, and reorder pages, and put several pages on a sheet for printing | L |
+| **FlowPDF** | Merge PDFs and photos, split and reorder pages, make print sheets and page images, and add watermarks and passwords | L |
 | **FlowSheet** | Open a CSV, fix duplicates, name capitals, and empty cells, then save it as a CSV | M |
 | **FlowImage** | Resize, convert, and rename many images | M |
 
@@ -300,13 +300,17 @@ Puts several PDF pages on one sheet for printing, and merges, splits, and reorde
 | ID | Artifact | What it is exactly |
 | --- | --- | --- |
 | **P-A1** | Merged PDF | One PDF with the chosen pages of one or more files, in the chosen order. Pages are copied, not turned into pictures. |
-| **P-A2** | Split files | A ZIP of PDFs: one per page, one per range such as `1-3, 4-6`, or one for every so many pages |
+| **P-A2** | Split files | A ZIP of PDFs: one per page, one per range such as `1-3, 4-6`, or one for every so many pages. A single file is not zipped. |
 | **P-A3** | Print sheet | One PDF with 2, 4, 6, or 9 pages per sheet, on A4 or Letter, upright or sideways, with adjustable margins and gaps and optional cut lines |
 | **P-A4** | Work page | `/flowpdf`: add files, see every page as a small picture, then move, turn, or remove pages, and export |
-| **P-A5** | Page engine | Reads the files and writes P-A1 and P-A2. The installed `pdfjs-dist` offers a function for this (`extractPages`), which needs to be tried first. |
-| **P-A6** | Sheet planner | Works out the position and size of each page on a sheet |
+| **P-A5** | Page engine | `@cantoo/pdf-lib` writes P-A1 to P-A3 in a background worker, so that an export can be cancelled. For print sheets, only its lower-level parts are used. `pdfjs-dist` draws the page pictures and recognises locked and damaged files. Both load only when used. |
+| **P-A6** | Sheet planner | Works out the position and size of each page on a sheet, including turned and cropped pages |
+| **P-A7** | Photo pages | JPG, PNG, and WebP photos as pages, on A4 or in the shape of the photo, upright and without location details |
+| **P-A8** | Watermark | Text or an image on every page of any export, with position, size, angle, and strength. The preview shows it. |
+| **P-A9** | Passwords | Unlocks a PDF with its password, which is used once and never saved. Locks any exported PDF with a new password (AES-256). |
+| **P-A10** | Page images | Every page as a PNG or JPG at 96, 150, or 300 pixels per inch, in a ZIP if there are several |
 
-Files and page order are not saved. The page warns before it is closed with unfinished work.
+Files and page order are not saved. The page warns before the tab is closed with unfinished work, and keeps the work while someone visits another page of FlowMint.
 
 **Measures**
 
@@ -319,9 +323,26 @@ Files and page order are not saved. The page warns before it is closed with unfi
 | **P-M5** | Limits | 50 files, 500 pages, and 200 MB in total. More is refused with a message. | Test at and above each limit |
 | **P-M6** | Speed | First page pictures within 2 seconds, and a merge of 500 pages in 15 seconds or less | Timed run |
 | **P-M7** | File size | A merged file is at most 10% larger than its source files together | Compare sizes |
-| **P-M8** | Problem files | Locked and damaged files are named in a message, and the other files stay usable | Files from A5 |
+| **P-M8** | Problem files | Locked files ask for their password, damaged files are named in a message, and the other files stay usable | Files from A5 |
+| **P-M9** | Watermark | Within 1 pt of the preview, for every direction and cropped pages | Test that reads the result again |
+| **P-M10** | Passwords | An unlocked copy contains nothing of the lock. A locked export opens only with the new password. 0 passwords in browser storage. | Tests, then a look at the storage |
+| **P-M11** | Page images | Exactly the size shown, and the same direction and watermark as the preview. 500 pages at 150 pixels per inch in 60 seconds or less. | Test of the size, then compare and time an export |
 
-**To decide first:** `extractPages` does not put several pages on one sheet. P-A3 needs either another PDF library, or pages drawn as pictures, which loses selectable text.
+**Why `@cantoo/pdf-lib`:** it keeps selectable text on print sheets, and one library covers every export. In a test with 500 small generated pages, its merged file was 3% larger than the sources. With `extractPages` from `pdfjs-dist` it was twice as large, and that function cannot make print sheets. The original `pdf-lib` is no longer updated, and could not open files that restrict editing. Only generated PDFs have been tested so far.
+
+**Handled on print sheets:** the library's own function for placing pages ignores their direction and cropping, drops filled-in form fields, fails on blank pages, and stores every page twice. FlowPDF places pages itself for these reasons.
+
+**Order**
+
+1. **Print sheets**, with the work page: adding files, and moving, turning, and removing pages. Built on 24 December 2026. Its description names only what works.
+2. **Merging and splitting**, on the same page. Built on 24 December 2026.
+3. **Photos, watermarks, and passwords.** Built on 24 December 2026.
+4. **Page images.** Built on 24 December 2026.
+5. **PDF to Markdown and smaller files.** Kept for later.
+
+**Changed by merging and splitting:** form fields become part of the page, and bookmarks, attachments, and valid signatures are lost. Pages that are not in a file are never hidden in it.
+
+**Measured**, on 24 December 2026 with a generated file of 500 pages in a Chromium browser: first page picture after 1.3 seconds, 250 sheets written in 0.4 seconds, 500 pages merged in 0.2 seconds with a file 0.4% larger, 500 split files in 0.4 seconds, and 500 JPG images at 150 pixels per inch in 6.7 seconds. Still to do for P-M4 and M8: a printed sheet and a ruler, Firefox, Safari, and a real phone.
 
 ### FlowSheet specification
 
@@ -410,7 +431,7 @@ F2 (Excel files) was dropped, and its number is not reused.
 1. **Fixes B1 to B14.** Done.
 2. **Tools dashboard** and a new home page. Done.
 3. **FlowCode**. Done, except for the test with real phones. Its engine is shared, so F7 can use it.
-4. **FlowPDF**, starting with print sheets, then merging and splitting. If F11 is agreed, build it here, since both may need the same PDF library.
+4. **FlowPDF**. Done, except for the tests with real files, a printed sheet, other browsers, and a phone. If F11 is agreed, build it after this, since it can use the same PDF library.
 5. **FlowSheet**
 6. **FlowImage**
 
@@ -453,8 +474,8 @@ Answered on 23 December 2026.
 | Count finished exports? | No. Privacy comes first. |
 | Keep the upload animation? | No. It delays people and shows checks that never happen. See B12. |
 | Support non-Latin scripts? | Only in filenames, which already works |
+| Should print sheets keep selectable text? | Yes, with `@cantoo/pdf-lib`. Decided on 24 December 2026. |
 
 ## Open questions
 
 1. Are the limits and targets in the [module specifications](#module-specifications) right?
-2. Should print sheets in FlowPDF keep selectable text? It needs another PDF library, but prints sharper than pictures of pages. Recommended, because printing is important.

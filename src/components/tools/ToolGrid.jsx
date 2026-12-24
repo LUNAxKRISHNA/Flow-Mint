@@ -9,7 +9,7 @@ export default function ToolGrid({ tools }) {
   return (
     <div className="space-y-4">
       {live.length > 0 && (
-        <ul className={`grid gap-4 ${live.length > 1 ? "lg:grid-cols-2" : ""}`}>
+        <ul className={`grid gap-4 ${live.length > 1 ? "lg:grid-cols-2 lg:[&>li:last-child:nth-child(odd)]:col-span-2" : ""}`}>
           {live.map((tool) => <LiveCard key={tool.id} tool={tool} />)}
         </ul>
       )}

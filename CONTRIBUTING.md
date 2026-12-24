@@ -41,7 +41,7 @@ npm run dev
 | `npm run lint` | Run ESLint |
 | `npm test` | Run the tests once |
 
-Tests use Vitest and sit next to the code they cover, such as `src/shared/csv/csv.test.js`. They cover CSV import, saved projects, tool search, autosave, undo, snapping, filenames, and PDF and ZIP output; the interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
+Tests use Vitest and sit next to the code they cover, such as `src/shared/csv/csv.test.js`. They cover CSV import, saved projects, tool search, autosave, undo, snapping, filenames, PDF and ZIP output, and merging, splitting, and print sheets; the interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
 
 ## Manual check
 
@@ -56,6 +56,16 @@ After changing the editor or the engine, run through the main flow with the file
 7. Rename, duplicate, and delete a project from the list.
 8. Repeat with a PDF template, and at a phone-sized width. The exported PDF should have the template's page size.
 9. Zoom to 200% and scroll to every edge. Generate with a field that has no column.
+
+After changing FlowPDF, use `print-handout.pdf`:
+
+1. Add it, then move a page by dragging, with the buttons, and with the arrow keys. Turn and remove a few, and undo.
+2. Try each number of pages per sheet, with cut lines, and compare the exported PDF with the preview.
+3. Merge it with a second PDF, then split it by page, by ranges, and every few pages. Check the pages in each file.
+4. Add a photo from a phone, and try both page sizes. Add a watermark, and compare the export with the preview.
+5. Save the pages as PNG and JPG, with pages of different sizes and directions.
+6. Export with a password, then add that file again. A wrong password should show a message, and the right one should add the file.
+7. Visit another page and come back. The work should still be there. Closing the tab should ask first.
 
 ## Common changes
 

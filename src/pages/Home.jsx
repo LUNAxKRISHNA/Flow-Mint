@@ -95,7 +95,7 @@ export default function Home() {
           <div className={WIDTH}>
             <h2 className={HEADING}>More tools<br /><span className="mark">on the way.</span></h2>
             <p className="mt-5 mb-10 max-w-md leading-relaxed text-foreground/75">
-              {LIVE_TOOLS.map((tool) => tool.name).join(" and ")} {LIVE_TOOLS.length > 1 ? "are" : "is"} ready today. The others follow in this order, and work the same way: no upload and no account.
+              {new Intl.ListFormat("en-US").format(LIVE_TOOLS.map((tool) => tool.name))} {LIVE_TOOLS.length > 1 ? "are" : "is"} ready today. The others follow in this order, and work the same way: no upload and no account.
             </p>
             <ToolGrid tools={TOOLS} />
           </div>

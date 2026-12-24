@@ -1,6 +1,6 @@
 # User guide
 
-How to make a batch of documents with FlowGen, and QR codes with [FlowCode](#qr-codes-with-flowcode).
+How to make a batch of documents with FlowGen, QR codes with [FlowCode](#qr-codes-with-flowcode), and merged, split, and printed PDFs with [FlowPDF](#pdfs-with-flowpdf).
 
 - [Before you start](#before-you-start)
 - [1. Load a template](#1-load-a-template)
@@ -8,6 +8,7 @@ How to make a batch of documents with FlowGen, and QR codes with [FlowCode](#qr-
 - [3. Add your data](#3-add-your-data)
 - [4. Generate the documents](#4-generate-the-documents)
 - [QR codes with FlowCode](#qr-codes-with-flowcode)
+- [PDFs with FlowPDF](#pdfs-with-flowpdf)
 - [Your projects](#your-projects)
 - [Privacy](#privacy)
 - [Troubleshooting](#troubleshooting)
@@ -167,6 +168,105 @@ Rows without content, and rows too long for a code, are listed and left out. The
 | SVG | Design apps, at any size |
 | PDF | Printing, at any size. With a CSV, also as a single PDF with one code per page |
 
+## PDFs with FlowPDF
+
+Click **Tools**, then **FlowPDF**. Choose what to make, and add PDFs or photos, such as the [sample handout](../examples/print-handout.pdf). You can change what to make at any time, under **Make**.
+
+| Choice | What you get |
+| --- | --- |
+| **Merge** | One PDF with all pages in your list. With a single file, use it to move, turn, or remove pages |
+| **Split** | Several PDFs, in a ZIP |
+| **Print sheets** | One PDF with several pages on each sheet of paper, for handouts, cards, or saving paper. Called **Sheets** under **Make** |
+| **Images** | Every page as a PNG or JPG, in a ZIP if there are several |
+
+You can add up to 50 files, with 500 pages and 200 MB in total. A photo counts as one page. A file that cannot be used is named in a yellow box, and the others are still added.
+
+### Pages
+
+| To do this | Do this |
+| --- | --- |
+| Move a page | Drag it with a mouse. Or select it, then use the arrows or type its new position |
+| Turn or remove a page | Select it, then use the buttons at the bottom of the list |
+| Turn or remove a whole file | Use the buttons next to its name |
+| Undo or redo | Use the curved arrows at the top, or Ctrl+Z and Ctrl+Y |
+
+With a page selected, the arrow keys move it, Delete removes it, and Esc deselects it.
+
+### Photos
+
+Add JPG, PNG, or WebP photos next to your PDFs. Each one becomes a page that you can move, turn, or remove. Under **Photos**, choose the page size:
+
+- **A4.** The whole photo on an A4 page, upright or sideways to match it, with 5 mm left free for printers.
+- **Shape of the photo.** A page without white edges.
+
+Hidden details, such as the place a photo was taken, are removed. Photos are made smaller if a side is over 4000 px. HEIC photos from an iPhone open only in some browsers, so save them as JPG if you see a message.
+
+### Locked PDFs
+
+If a PDF needs a password, FlowPDF asks for it once and then works with an unlocked copy. The password is not saved, sent, or used again. The copy is gone when you close the tab.
+
+**The PDF you export opens without the old password.** Set a new one under **Password** if it should stay locked. FlowPDF cannot open a file whose password you do not know.
+
+Some PDFs open for everyone, but limit printing, changing, or copying. A message names them, because the PDF you export has no such limits.
+
+### Split
+
+- **Each page.** One PDF for every page.
+- **Ranges.** Type the pages of each file, such as `1-3, 4-6`. Every comma starts a new file, and `7-` means from page 7 to the end. Pages you do not name are left out.
+- **Every few.** A new PDF after every so many pages.
+
+The numbers are the ones in your page list, so they change when you move pages. The arrows below the preview go through the files.
+
+![Splitting pages by ranges, with a preview of the first file](images/flowpdf-split.webp)
+
+### What merging and splitting keep
+
+Pages are copied, so text, pictures, size, and links to websites stay the same. A few things change:
+
+- Filled-in form fields become part of the page and can no longer be edited.
+- Links to another page work only if that page is in the same file.
+- Bookmarks and attached files are not copied, and digital signatures are no longer valid.
+
+### Images
+
+Every page in your list becomes one image, as you see it in the preview. Remove the pages you do not need first.
+
+- **JPG** makes small files, good for photos and scans. **PNG** keeps every detail, good for text and drawings.
+- **Sharpness.** **Screen** is 96 pixels per inch, **Sharp** 150, and **Print** 300. The size in pixels is shown below it.
+
+Very large pages, such as posters, are limited to 16 million pixels. Text in an image cannot be selected, and an image cannot have a password.
+
+### Watermark
+
+Under **Watermark**, choose **Text** or **Image**, then set the position, size, angle, and strength. It goes on every page, and works with every choice under **Make**. Text can be in any script. A PNG image with a transparent background works best.
+
+A watermark shows who a file belongs to, but someone with a PDF editor can still remove it.
+
+### Password
+
+Tick **Lock with a password** and type a new password twice. The exported PDF then opens only with that password. This is not available for images. After splitting, every PDF gets the same one.
+
+> [!WARNING]
+> FlowMint does not save the password and cannot recover it. Keep a copy of the PDF without a password.
+
+### Print sheets
+
+![Four pages of a handout on one sheet, with cut lines](images/flowpdf.webp)
+
+- **Pages per sheet.** 2, 4, 6, or 9, from left to right and then down.
+- **Direction.** **Best fit** chooses the one that shows your pages larger.
+- **Margin and gap.** Many printers leave the outer 5 mm empty, so keep the margin at 5 mm or more.
+- **Cut lines.** Dashed lines halfway between the pages.
+
+Pages are never stretched or cut off. The thin outlines in the preview are not printed.
+
+Text stays sharp and can be selected. Filled-in form fields and stamps are kept, but links and notes that are not meant for printing are not.
+
+When you print it, choose **Actual size** or **100%**. Otherwise the printer may shrink the sheet.
+
+> [!IMPORTANT]
+> Your files and changes are not saved. They stay while you visit other pages of FlowMint, but are gone when you close or reload the tab.
+
 ## Your projects
 
 Each template you upload becomes a project, and so does each QR code design. The **Tools** page shows the six you edited last, and **FlowGen** there opens the full list. Use the menu on a project to rename, duplicate, or delete it.
@@ -178,7 +278,7 @@ The editor saves a moment after every change, and shows **Saving…** or **Saved
 | Saved | Not saved |
 | --- | --- |
 | Template, fields, column mapping, filename column, PDF or PNG choice | The CSV file, because it often holds personal details |
-| QR code design, logo, and the content of a single code, including a Wi-Fi password | |
+| QR code design, logo, and the content of a single code, including a Wi-Fi password | Everything in FlowPDF |
 
 After reopening a project, add the CSV file again. Your column choices are kept if the file has the same columns.
 
@@ -187,13 +287,16 @@ After reopening a project, add the CSV file again. Your column choices are kept 
 
 ## Privacy
 
-Your template and CSV are read and processed in your browser, and FlowMint does not upload them. Projects are stored in your browser too, so anyone using the same browser profile can open them. The site does load fonts from Google Fonts, and the hosted version uses Vercel Web Analytics to count page visits.
+Your templates, CSV files, and PDFs are read and processed in your browser, and FlowMint does not upload them. Projects are stored in your browser too, so anyone using the same browser profile can open them. The site does load fonts from Google Fonts, and the hosted version uses Vercel Web Analytics to count page visits.
 
 ## Troubleshooting
 
 | Problem | Cause and fix |
 | --- | --- |
-| "This PDF is password-protected" or "damaged" | Save an unlocked copy, or export the page as a PNG, and try again. |
+| "That password does not open this file" | Check capitals and the keyboard language. FlowPDF cannot open a file without its password. |
+| "This PDF is password-protected" or "damaged" in FlowGen | Save an unlocked copy, or export the page as a PNG, and try again. |
+| "Form fields that cannot be copied" or "Page … could not be copied" | Open the PDF, print it to a new PDF, and add that one instead. |
+| Printed sheets are smaller than expected | Choose **Actual size** or **100%** in the print window. |
 | "This is not a CSV file" | The filename must end in `.csv`. Save Excel files as CSV first. |
 | "The limit is 500" | The file has more than 500 rows. Split it into smaller files. |
 | "Over 2 GB together" | Usually PNGs of a photo template. Use PDF, or split the CSV into smaller files. |

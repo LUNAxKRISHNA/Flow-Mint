@@ -42,13 +42,13 @@ There is no account and no backend. Your template and data are processed on your
 
 ## Tools
 
-FlowMint is a set of small tools that share one dashboard. FlowGen and FlowCode are ready, and the others are planned.
+FlowMint is a set of small tools that share one dashboard. FlowGen, FlowCode, and FlowPDF are ready, and the others are planned.
 
 | Tool | What it is for | Status |
 | --- | --- | --- |
 | **FlowGen** | Documents from a design and a CSV | Ready |
 | **FlowCode** | QR codes, one at a time or in bulk | Ready |
-| **FlowPDF** | Print sheets, merging, and splitting | Planned |
+| **FlowPDF** | Merging PDFs and photos, splitting, print sheets, page images, watermarks, and passwords | Ready |
 | **FlowSheet** | Cleaning up a list | Planned |
 | **FlowImage** | Changing many images at once | Planned |
 
@@ -60,6 +60,20 @@ FlowMint is a set of small tools that share one dashboard. FlowGen and FlowCode 
 - **Files:** PNG, SVG, and PDF; SVG and PDF stay sharp at any size
 
 ![Designing a QR code with its own colours and a caption](docs/images/flowcode.webp)
+
+### FlowPDF
+
+- **Merge:** PDFs and photos in one file, in any order
+- **Split:** one PDF per page, per range, or for every few pages
+- **Print sheets:** 2, 4, 6, or 9 pages on A4 or Letter, with margins, gaps, and cut lines
+- **Images:** every page as a PNG or JPG
+- **Watermark:** text in any script, or an image, on every page
+- **Passwords:** unlock a PDF whose password you know, or lock the one you export
+- **Your order:** add several files, then move, turn, or remove pages
+- **Sharp results:** pages are copied, so text can still be selected
+- **Limits:** 50 files, 500 pages, and 200 MB at a time
+
+![Four pages of a handout on one sheet, with cut lines](docs/images/flowpdf.webp)
 
 | Home page | Tools dashboard |
 | :---: | :---: |
@@ -97,7 +111,7 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 3. Click the database button and upload [`certificate-data.csv`](examples/certificate-data.csv). The columns are mapped for you.
 4. Click **Done**, choose **PDF** or **PNG**, then click **Generate**.
 
-For FlowCode, choose **Many from a CSV** and use [`ticket-links.csv`](examples/ticket-links.csv).
+For FlowCode, choose **Many from a CSV** and use [`ticket-links.csv`](examples/ticket-links.csv). For FlowPDF, use [`print-handout.pdf`](examples/print-handout.pdf).
 
 ## Tech stack
 
@@ -105,14 +119,14 @@ For FlowCode, choose **Many from a CSV** and use [`ticket-links.csv`](examples/t
 | --- | --- |
 | Application | React 19, React Router 7, Vite 8 |
 | Interface | Tailwind CSS 3, Radix UI, Framer Motion, Lucide |
-| Documents | Canvas API, `pdfjs-dist`, `papaparse`, `uqr`; PDF and ZIP files are written by built-in code |
+| Documents | Canvas API, `pdfjs-dist`, `@cantoo/pdf-lib`, `papaparse`, `uqr`; other PDF files and ZIP files are written by built-in code |
 | Hosting | Vercel, with Vercel Web Analytics |
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
-| [User guide](docs/USER_GUIDE.md) | Making documents and QR codes, and troubleshooting |
+| [User guide](docs/USER_GUIDE.md) | Making documents and QR codes, working with PDFs, and troubleshooting |
 | [Architecture](docs/ARCHITECTURE.md) | Source layout, data flow, and the generation engine |
 | [Product requirements](docs/PRD.md) | Goals, known problems, and what comes next |
 | [Design](docs/DESIGN.md) | Visual design reference |

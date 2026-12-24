@@ -40,6 +40,22 @@ There is no account and no backend. Your template and data are processed on your
 | **Custom filenames** | Name files from any column; duplicates are numbered |
 | **Responsive layout** | The editor adapts to phones and small screens |
 
+## Tools
+
+FlowMint is becoming a set of small tools that share one dashboard. FlowGen is ready, and the others are planned.
+
+| Tool | What it is for | Status |
+| --- | --- | --- |
+| **FlowGen** | Documents from a design and a CSV | Ready |
+| **FlowCode** | QR codes, one at a time or in bulk | Planned |
+| **FlowPDF** | Print sheets, merging, and splitting | Planned |
+| **FlowSheet** | Cleaning up a list | Planned |
+| **FlowImage** | Changing many images at once | Planned |
+
+| Home page | Tools dashboard |
+| :---: | :---: |
+| ![Home page with a certificate to try](docs/images/home.webp) | ![Dashboard with recent projects and all tools](docs/images/tools.webp) |
+
 ## How it works
 
 | 1. Load a template | 2. Place and style fields |
@@ -67,7 +83,7 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 
 ### Try the sample files
 
-1. Click **FlowGen** and upload [`certificate-template.png`](examples/certificate-template.png).
+1. Click **Start with a design** and upload [`certificate-template.png`](examples/certificate-template.png).
 2. Click the **T** button to add a field, and name it `Name`. Repeat for `Course`, `Date`, and `Certificate ID`, dragging each into place.
 3. Click the database button and upload [`certificate-data.csv`](examples/certificate-data.csv). The columns are mapped for you.
 4. Click **Done**, choose **PDF** or **PNG**, then click **Generate**.
@@ -87,13 +103,12 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 | --- | --- |
 | [User guide](docs/USER_GUIDE.md) | Making a batch from start to finish, and troubleshooting |
 | [Architecture](docs/ARCHITECTURE.md) | Source layout, data flow, and the generation engine |
-| [Development](docs/DEVELOPMENT.md) | Setup, tests, common changes, and deployment |
 | [Product requirements](docs/PRD.md) | Goals, known problems, and what comes next |
 | [Design](docs/DESIGN.md) | Visual design reference |
 
 ## Contributing
 
-Bug reports and pull requests are welcome. Start with the [contributing guide](CONTRIBUTING.md).
+Bug reports and pull requests are welcome. The [contributing guide](CONTRIBUTING.md) covers setup, tests, common changes, and deployment.
 
 ---
 

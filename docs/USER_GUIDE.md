@@ -26,7 +26,7 @@ Your work is saved as you go, so you can close the browser and [come back to it]
 
 ## 1. Load a template
 
-Click **FlowGen** in the navigation bar, and **New project** if you already have some. Then drop your template on the upload area or click to browse. The editor opens as soon as the file is ready.
+Click **Tools** in the navigation bar, then **New project** on the FlowGen card. Drop your template on the upload area or click to browse. The editor opens as soon as the file is ready.
 
 ![Upload page for a template](images/upload.webp)
 
@@ -124,7 +124,7 @@ In filenames, everything except letters, digits, `-`, and `_` becomes `_`, so `Z
 
 ## Your projects
 
-Each template you upload becomes a project. Click **FlowGen** in the navigation bar to see them all, and use the menu on a project to rename, duplicate, or delete it.
+Each template you upload becomes a project. The **Tools** page shows the six you edited last, and **FlowGen** there opens the full list. Use the menu on a project to rename, duplicate, or delete it.
 
 ![Project list with two projects](images/projects.webp)
 

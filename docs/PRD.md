@@ -5,7 +5,7 @@ What FlowMint is for, what it does today, and what comes next. For how it is bui
 | | |
 | --- | --- |
 | **Status** | Draft for discussion |
-| **Updated** | 23 December 2026 |
+| **Updated** | 24 December 2026 |
 | **Live** | <https://k-flowmint.vercel.app> |
 
 - [Summary](#summary)
@@ -76,9 +76,10 @@ They know spreadsheets but not design software, and often work on an ordinary la
 
 ### Hub
 
-- A list of tools ([`registry.js`](../src/modules/registry.js)) provides the routes. It holds only FlowGen.
+- A list of tools ([`registry.js`](../src/modules/registry.js)) provides the routes, dashboard, home page cards, and footer. Only FlowGen is live; the other four are marked **Coming soon**.
+- The dashboard at `/tools` shows recent projects and every tool.
 - CSV reading, export, storage, and filenames are shared code.
-- The landing page has cards for FlowGen and the next two tools, written by hand.
+- The home page explains FlowGen with a certificate that visitors can try.
 - The upload box is shared, and every page has its own title.
 
 ## Known problems
@@ -88,8 +89,8 @@ None are open. These were found and fixed on 23 December 2026. B1 to B5 are in [
 | ID | Problem | Now |
 | --- | --- | --- |
 | **B6** | Resizing stretched a field beyond the template. | It stops at the edge, and so do new fields and larger text. Older stretched fields are corrected when resized. |
-| **B7** | An unknown address showed only the navbar. | A "page not found" screen links to FlowGen and the home page. |
-| **B8** | The landing page promised Excel, DOCX, and columns mapped by dragging. | The landing page and the in-app docs describe only what works, without invented figures. |
+| **B7** | An unknown address showed only the navbar. | A "page not found" screen links to the tools and the home page. |
+| **B8** | The home page promised Excel, DOCX, and columns mapped by dragging. | The home page and the in-app docs describe only what works, without invented figures. |
 | **B9** | Fields could not be selected with the keyboard. | Tab reaches each field, and Enter renames it. |
 | **B10** | The CSV window ignored dropped files. | A dropped CSV is read. A file dropped beside the box no longer replaces the page. |
 | **B11** | The CSV window used unclear words and an invented time estimate. | Plain words and real counts. |
@@ -109,11 +110,13 @@ Low contrast, very small labels, and a faint focus ring from the [design guide](
 | 4 | **FlowSheet** | Cleaning up a list before using it |
 | 5 | **FlowImage** | Changing many images at once |
 
-The tools dashboard comes before FlowCode, because every new module uses it.
+The tools dashboard came first, because every new module uses it.
 
 ### Tools dashboard
 
-`/tools` becomes the home of every tool: the place to pick one, or to carry on with saved work. The landing page at `/` stays, and explains FlowMint to new visitors.
+Built on 24 December 2026.
+
+`/tools` becomes the home of every tool: the place to pick one, or to carry on with saved work. The home page at `/` explains FlowMint to new visitors.
 
 **What the page shows, from top to bottom**
 
@@ -136,8 +139,8 @@ If the browser blocks storage, the tools still open, and a message explains why 
 
 **What changes elsewhere**
 
-- The navbar, footer, and landing page cards come from the tool list. The navbar gets one **Tools** link instead of a link per tool.
-- The main button on the landing page still goes straight to FlowGen, so the first result does not take longer.
+- The navbar, footer, and home page cards come from the tool list. The navbar gets one **Tools** link instead of a link per tool.
+- The main button on the home page still goes straight to FlowGen, so the first result does not take longer.
 - The "page not found" screen links to the dashboard.
 
 **Done when** a tool added to the list appears everywhere without editing another page, and existing links and projects still work. The [specification](#tools-dashboard-specification) has the details.
@@ -202,7 +205,7 @@ The limits and targets are proposals. None has been measured yet, except the siz
 
 | ID | Artifact | What it is exactly |
 | --- | --- | --- |
-| **A1** | Tool entry | `src/modules/<name>/index.js`, added to `registry.js`. Holds the number, name, one-sentence description, category, icon, status (live or coming soon), pages, and redirects. Today it holds only pages and redirects; the tools dashboard adds the rest. |
+| **A1** | Tool entry | `src/modules/<name>/index.js`, added to `registry.js`. Holds the number, name, one-sentence description, category, icon, search words, pages, and redirects. A tool without pages shows as **Coming soon**. The four planned tools already have their folder and entry. |
 | **A2** | Pages | React pages in `src/modules/<name>/pages`, loaded only when opened, each with its own title |
 | **A3** | Logic | Plain functions in `src/modules/<name>/lib`, without React, so that they can be tested |
 | **A4** | Automatic tests | A `.test.js` file next to each logic file, run by GitHub on every pull request |
@@ -232,25 +235,25 @@ The limits and targets are proposals. None has been measured yet, except the siz
 | --- | --- | --- |
 | **D-A1** | Dashboard page | `/tools`, in `src/pages/Tools.jsx` |
 | **D-A2** | Full tool list | `registry.js` with every detail from A1, plus search words. Planned tools have an entry without pages. |
-| **D-A3** | Tool card | One card for the dashboard and the landing page |
+| **D-A3** | Tool card | One card for the dashboard and the home page |
 | **D-A4** | Project card | The card, menu, and rename and delete windows from the FlowGen list, moved to shared code |
 | **D-A5** | Tool name in projects | A `tool` value in every saved project. Projects without one belong to FlowGen. Each tool lists only its own; today the list returns every project. |
 | **D-A6** | Shared page parts | The page layout and error screen that every new module uses. The upload box exists, in `src/shared/files/FileDrop.jsx`. |
-| **D-A7** | Not found page | Exists, in `src/pages/NotFound.jsx`. Its link to FlowGen changes to the dashboard. |
-| **D-A8** | Titles and link preview | Exist: `usePageTitle`, and the description and image in `index.html`. The dashboard needs its own title. |
-| **D-A9** | Navbar, footer, and landing page | Changed to read the tool list |
+| **D-A7** | Not found page | Exists, in `src/pages/NotFound.jsx`. Links to the dashboard. |
+| **D-A8** | Titles and link preview | Exist: `usePageTitle`, and the description and image in `index.html`. |
+| **D-A9** | Navbar, footer, and home page | Changed to read the tool list |
 
 **Measures**
 
 | ID | Component | Target | How to check |
 | --- | --- | --- | --- |
-| **D-M1** | Adding a tool | 1 new folder and 1 changed file, `registry.js`. The tool then appears on the dashboard, landing page, footer, and in search. | Add a test tool, then remove it |
+| **D-M1** | Adding a tool | 1 new folder and 1 changed file, `registry.js`. The tool then appears on the dashboard, home page, footer, and in search. | Add a test tool, then remove it |
 | **D-M2** | Old projects | 100% of projects saved before the change open and appear under FlowGen | Automatic test with projects in the old form |
 | **D-M3** | Old links | `/flowgen`, `/flowgen/new`, `/flowgen/:id`, `/setup`, `/editor`, and `/docs` all still work | Open each one |
 | **D-M4** | Speed | Recent projects appear within 0.5 seconds with 100 saved projects, and nothing jumps when they do | Timed run |
 | **D-M5** | Clicks | 1 click from the dashboard to any live tool or recent project | By hand |
 | **D-M6** | Search | Updates within 100 ms, and finds the right tool for 10 of 10 everyday words | Automatic test with a word list |
-| **D-M7** | Honest claims | 0 features on the landing page, dashboard, or footer that do not exist, unless marked **Coming soon** | Read each claim against the app |
+| **D-M7** | Honest claims | 0 features on the home page, dashboard, or footer that do not exist, unless marked **Coming soon** | Read each claim against the app |
 | **D-M8** | Titles | Every page has a different title, and a link to the site shows a description and image | Open each page, and share one link |
 
 ### FlowCode specification
@@ -400,7 +403,7 @@ F2 (Excel files) was dropped, and its number is not reused.
 ## Order of work
 
 1. **Fixes B1 to B14.** Done.
-2. **Tools dashboard**
+2. **Tools dashboard** and a new home page. Done.
 3. **FlowCode**. If F7 is agreed, build it here, so that the QR engine is built once.
 4. **FlowPDF**, starting with print sheets, then merging and splitting. If F11 is agreed, build it here, since both may need the same PDF library.
 5. **FlowSheet**

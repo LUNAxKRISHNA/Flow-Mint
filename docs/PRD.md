@@ -126,7 +126,7 @@ Built on 24 December 2026.
 | --- | --- |
 | **Heading** | What the page is for, in one sentence, and that files stay on the device |
 | **Recent projects** | The 6 projects edited last, from every tool: picture, name, tool, and date. Hidden when there are none. |
-| **All tools** | One card per tool: number, icon, name, one sentence, and category. Live tools come first. Planned ones are faded, say **Coming soon**, and cannot be opened. |
+| **All tools** | One card per tool: number, icon, name, one sentence, and category. Live tools come first. Planned ones are blurred, say **Coming soon**, and cannot be opened. |
 | **Search and categories** | Shown only once 5 tools are live, because a shorter list can be read at a glance |
 
 There are two categories: **Create** (FlowGen, FlowCode) and **Prepare** (FlowPDF, FlowSheet, FlowImage).

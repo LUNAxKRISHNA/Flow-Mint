@@ -22,12 +22,9 @@ export default function ToolGrid({ tools }) {
   )
 }
 
-function CardLabel({ tool, children }) {
+function CardLabel({ tool }) {
   return (
-    <p className="mono-label flex justify-between gap-2 whitespace-nowrap text-foreground/70">
-      <span>{tool.number} · {tool.category}</span>
-      {children}
-    </p>
+    <p className="mono-label whitespace-nowrap text-foreground/70">{tool.number} · {tool.category}</p>
   )
 }
 
@@ -60,14 +57,20 @@ function LiveCard({ tool }) {
   )
 }
 
+/** The details are blurred and hidden from screen readers, so only "Coming soon" can be read. */
 function PlannedCard({ tool }) {
   const { icon: Icon } = tool
   return (
-    <li className="flex flex-col rounded-sm border border-dashed border-foreground/30 p-5 xl:p-6">
-      <CardLabel tool={tool}><span>Coming soon</span></CardLabel>
-      <Icon className="mt-6 h-7 w-7 text-foreground/60" strokeWidth={1.5} aria-hidden="true" />
-      <h3 className="mt-4 text-xl font-bold tracking-tight text-foreground/75">{tool.name}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-foreground/70">{tool.description}</p>
+    <li className="relative overflow-hidden rounded-sm border border-dashed border-foreground/30">
+      <div aria-hidden="true" className="flex select-none flex-col p-5 blur-[6px] xl:p-6">
+        <CardLabel tool={tool} />
+        <Icon className="mt-6 h-7 w-7 text-foreground/60" strokeWidth={1.5} />
+        <p className="mt-4 text-xl font-bold tracking-tight text-foreground/75">{tool.name}</p>
+        <p className="mt-2 text-sm leading-relaxed text-foreground/70">{tool.description}</p>
+      </div>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="mono-label rounded-sm border border-foreground/25 bg-white px-4 py-2">Coming soon</span>
+      </div>
     </li>
   )
 }

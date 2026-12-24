@@ -35,7 +35,11 @@ const LINK_STYLE = "inline-block py-1 font-mono text-[13px] text-white/60 decora
 function FooterLink({ text, path, href }) {
   if (path) return <Link to={path} className={LINK_STYLE}>{text}</Link>
   if (href) return <a href={href} target="_blank" rel="noopener noreferrer" className={LINK_STYLE}>{text}</a>
-  return <span className="inline-block py-1 font-mono text-[13px] text-white/60">{text} (soon)</span>
+  return (
+    <span className="inline-block py-1 font-mono text-[13px] text-white/60">
+      <span aria-hidden="true" className="inline-block select-none blur-[4px]">{text}</span> Coming soon
+    </span>
+  )
 }
 
 // Lucide no longer ships brand icons

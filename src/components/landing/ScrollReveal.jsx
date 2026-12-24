@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import * as m from "framer-motion/m";
-import { useInView } from "framer-motion";
+import { useInView, useReducedMotion } from "framer-motion";
 
 /**
  * SectionReveal — wraps an entire section.
@@ -58,22 +58,23 @@ export function ItemReveal({ children, className = "", delay = 0, direction = "u
  * then the content decrypts (fades + blurs) from behind it.
  */
 export function BlueprintReveal({ children, className = "", delay = 0 }) {
+  const still = useReducedMotion();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
 
   return (
     <div ref={ref} className={`relative overflow-hidden ${className}`}>
       {/* Scanline that sweeps downward */}
-      <m.div
+      {!still && <m.div
         className="absolute inset-x-0 top-0 h-[2px] z-30 pointer-events-none"
         style={{
-          background: "linear-gradient(90deg, transparent 0%, rgba(57,255,20,0.7) 50%, transparent 100%)",
-          boxShadow: "0 0 16px rgba(57,255,20,0.5)",
+          background: "linear-gradient(90deg, transparent 0%, hsl(var(--primary) / 0.7) 50%, transparent 100%)",
+          boxShadow: "0 0 16px hsl(var(--primary) / 0.5)",
         }}
         initial={{ top: "0%", opacity: 0 }}
         animate={inView ? { top: ["0%", "100%"], opacity: [0, 1, 1, 0] } : {}}
         transition={{ duration: 0.9, ease: "easeInOut", delay, times: [0, 0.05, 0.9, 1] }}
-      />
+      />}
 
       {/* Content decrypts as scanline passes */}
       <m.div

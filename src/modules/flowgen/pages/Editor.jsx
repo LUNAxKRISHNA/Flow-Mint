@@ -13,8 +13,9 @@ import { EXPORT_FORMATS, MAX_ROWS } from "@/shared/export/formats"
 import { ExportError } from "@/shared/export/exportPages"
 import { runBulkGeneration } from "../lib/BulkEngine"
 import { matchHeader } from "@/shared/csv/csv"
-import { clampToCanvas, stepZoom } from "../lib/geometry"
+import { clampToCanvas, fitToCanvas, stepZoom } from "../lib/geometry"
 import { historyReducer, startHistory } from "../lib/history"
+import { usePageTitle } from "@/shared/page/usePageTitle"
 import { getProject, newId } from "@/shared/storage/projects"
 import { useAutosave } from "@/shared/storage/useAutosave"
 import { useEditorShortcuts } from "../lib/useEditorShortcuts"
@@ -39,6 +40,8 @@ export default function Editor() {
     return () => { active = false }
   }, [id, unsaved])
 
+  usePageTitle(unsaved?.project.name ?? (loaded?.id === id ? loaded.project?.name ?? "Project not found" : null))
+
   if (unsaved) return <Workspace project={unsaved.project} storageError={unsaved.storageError} />
   if (loaded?.id !== id) return <div className="min-h-screen" />
   if (loaded.project) return <Workspace key={id} project={loaded.project} />
@@ -49,7 +52,7 @@ export default function Editor() {
         <h1 className="text-2xl font-bold tracking-tight">
           {loaded.error ? "This project could not be opened" : "Project not found"}
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-foreground/60">
+        <p className="mt-3 text-sm leading-relaxed text-foreground/65">
           {loaded.error?.message ?? "It may have been deleted, or it was made in another browser. Projects stay in the browser where they were created."}
         </p>
         <Button className="mt-6" onClick={() => navigate("/flowgen")}>Go to your projects</Button>
@@ -149,7 +152,7 @@ function Workspace({ project, storageError = null }) {
       color: "#1e293b",
       shrinkToFit: true,
     }
-    setPlaceholders((prev) => [...prev, field])
+    setPlaceholders((prev) => [...prev, fitToCanvas(field, canvasSizeRef.current)])
     setSelectedId(field.id)
   }, [setPlaceholders])
 
@@ -191,7 +194,7 @@ function Workspace({ project, storageError = null }) {
         const updated = { ...p, [field]: value }
         if (field === "fontSize") {
           const minH = Math.ceil(value * 1.8) + 8  // line-height ≈ 1.8× + padding
-          if (updated.height < minH) updated.height = minH
+          if (updated.height < minH) return fitToCanvas({ ...updated, height: minH }, canvasSizeRef.current)
         }
         return updated
       }),
@@ -203,6 +206,8 @@ function Workspace({ project, storageError = null }) {
   const handleDeletePlaceholder = useCallback((id) => {
     setPlaceholders((prev) => prev.filter((p) => p.id !== id))
     setSelectedId(null)
+    // The focused field or button disappears, so keep the keyboard at the template
+    document.getElementById("canvas")?.focus({ preventScroll: true })
   }, [setPlaceholders])
 
   // Apply resize from corner drag (x, y, width, height all may change)
@@ -293,12 +298,12 @@ function Workspace({ project, storageError = null }) {
           <div className="h-4 w-px bg-border mx-1 shrink-0" />
           <div className="min-w-0 max-w-[120px] xs:max-w-[160px] md:max-w-[240px]">
             <h1 className="font-medium text-sm leading-tight truncate">{name}</h1>
-            <p role="status" className={`text-[11px] leading-tight ${saveStatus === "error" ? "text-red-600" : "text-foreground/60"}`}>
+            <p role="status" className={`text-[11px] leading-tight ${saveStatus === "error" ? "text-red-600" : "text-foreground/65"}`}>
               {STATUS_TEXT[saveStatus]}
             </p>
           </div>
           {placeholders.length > 0 && (
-            <span className="hidden sm:inline text-xs font-mono text-[#39FF14] bg-[#39FF14]/10 px-2 py-0.5 rounded-sm border border-[#39FF14]/20 shrink-0">
+            <span className="hidden sm:inline text-xs font-mono text-foreground/80 bg-primary/10 px-2 py-0.5 rounded-sm border border-primary-ink/30 shrink-0">
               {placeholders.length} field{placeholders.length !== 1 ? "s" : ""}
             </span>
           )}
@@ -311,7 +316,7 @@ function Workspace({ project, storageError = null }) {
             size="icon"
             className="md:hidden"
             onClick={() => setShowInspector(prev => !prev)}
-            title="Toggle Inspector"
+            aria-label="Field settings"
           >
             <PanelRight className="h-4 w-4" />
           </Button>
@@ -325,13 +330,17 @@ function Workspace({ project, storageError = null }) {
           </Button>
 
           {/* Format toggle + Generate button */}
-          <div className="flex items-stretch" style={{ border: "1px solid rgba(57,255,20,0.3)", borderRadius: 2 }}>
+          <div
+            className="flex items-stretch border border-primary-ink/40 rounded-sm"
+            onKeyDown={(e) => { if (e.key === "Escape") setShowFormatMenu(false) }}
+          >
             {/* Format picker */}
             <div className="relative">
               <button
                 onClick={() => setShowFormatMenu((p) => !p)}
-                className="flex items-center gap-1 px-3 h-full font-mono text-[10px] tracking-widest uppercase text-[#39FF14] hover:bg-[#39FF14]/10 transition-colors"
-                style={{ borderRight: "1px solid rgba(57,255,20,0.3)" }}
+                aria-label={`File format: ${EXPORT_FORMATS[exportFormat].label}`}
+                aria-expanded={showFormatMenu}
+                className="flex items-center gap-1 px-3 h-full font-mono text-[10px] tracking-widest uppercase text-foreground hover:bg-primary/10 transition-colors"
               >
                 {EXPORT_FORMATS[exportFormat].short}
                 <ChevronDown className="h-3 w-3" />
@@ -345,16 +354,17 @@ function Workspace({ project, storageError = null }) {
                   />
                   <div
                     className="absolute top-full right-0 mt-1 z-50 font-mono text-[10px] tracking-widest uppercase"
-                    style={{ background: "rgba(10,10,10,0.97)", border: "1px solid rgba(57,255,20,0.25)", minWidth: 200, boxShadow: "0 8px 32px rgba(0,0,0,0.6)" }}
+                    style={{ background: "rgba(10,10,10,0.97)", border: "1px solid hsl(var(--primary) / 0.25)", minWidth: 200, boxShadow: "0 8px 32px rgba(0,0,0,0.6)" }}
                   >
                     {Object.entries(EXPORT_FORMATS).map(([fmt, { label, detail }]) => (
                       <button
                         key={fmt}
                         onClick={() => { setExportFormat(fmt); setShowFormatMenu(false) }}
-                        className="w-full px-4 py-2.5 text-left hover:bg-[#39FF14]/10 transition-colors flex items-center gap-2"
-                        style={{ color: exportFormat === fmt ? "#39FF14" : "rgba(255,255,255,0.5)" }}
+                        className="w-full px-4 py-2.5 text-left hover:bg-primary/10 transition-colors flex items-center gap-2"
+                        style={{ color: exportFormat === fmt ? "hsl(var(--primary))" : "rgba(255,255,255,0.7)" }}
+                        aria-pressed={exportFormat === fmt}
                       >
-                        {exportFormat === fmt && <span className="w-1 h-1 rounded-full bg-[#39FF14]" />}
+                        {exportFormat === fmt && <span className="w-1 h-1 rounded-full bg-primary" />}
                         <span>
                           {label}
                           <span className="block mt-1 font-sans text-[11px] normal-case tracking-normal text-white/60">{detail}</span>
@@ -370,10 +380,10 @@ function Workspace({ project, storageError = null }) {
             <button
               onClick={handleGenerate}
               className="flex items-center gap-2 px-3 sm:px-4 py-1.5 font-mono text-[10px] tracking-widest uppercase font-bold text-black hover:opacity-90 transition-opacity"
-              style={{ background: "#39FF14" }}
+              style={{ background: "hsl(var(--primary))" }}
             >
               <Play className="h-3 w-3" />
-              <span className="hidden sm:inline">Generate {csvData.rows.length > 0 ? `(${csvData.rows.length})` : ""}</span>
+              <span className="sr-only sm:not-sr-only">Generate {csvData.rows.length > 0 ? `(${csvData.rows.length})` : ""}</span>
             </button>
           </div>
         </div>

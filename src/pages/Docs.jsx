@@ -1,6 +1,7 @@
 import * as m from "framer-motion/m"
 import { useNavigate } from "react-router-dom"
 import { ArrowLeft, Database, Zap, Layout, ArrowRight } from "lucide-react"
+import { usePageTitle } from "@/shared/page/usePageTitle"
 import Footer from "@/components/layout/Footer"
 
 const Section = ({ title, icon: Icon, children, delay = 0 }) => (
@@ -9,28 +10,29 @@ const Section = ({ title, icon: Icon, children, delay = 0 }) => (
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
     transition={{ duration: 0.6, delay }}
-    className="relative p-8 border border-[#1a1a1a]/10 bg-white/40 backdrop-blur-sm group hover:border-[#39FF14]/30 transition-colors duration-500"
+    className="relative p-8 border border-foreground/10 bg-white/40 backdrop-blur-sm group hover:border-primary/30 transition-colors duration-500"
   >
     <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
       <Icon size={48} />
     </div>
     <div className="flex items-center gap-3 mb-6">
-      <div className="w-8 h-8 flex items-center justify-center border border-[#39FF14]/40 bg-[#39FF14]/5">
-        <Icon size={16} className="text-[#39FF14]" />
+      <div className="w-8 h-8 flex items-center justify-center border border-primary/40 bg-primary/5">
+        <Icon size={16} className="text-primary-ink" />
       </div>
-      <h3 className="text-sm font-medium tracking-[0.2em] uppercase text-[#1a1a1a]">{title}</h3>
+      <h2 className="text-sm font-medium tracking-[0.2em] uppercase text-foreground">{title}</h2>
     </div>
-    <div className="space-y-4 text-[14px] leading-relaxed text-[#1a1a1a]/70">
+    <div className="space-y-4 text-[14px] leading-relaxed text-foreground/70">
       {children}
     </div>
   </m.div>
 )
 
 export default function Docs() {
+  usePageTitle("How FlowGen works")
   const navigate = useNavigate()
 
   return (
-    <div className="min-h-screen bg-[#f5f5f3] font-['Space_Grotesk'] text-[#1a1a1a] selection:bg-[#39FF14]/30">
+    <div className="min-h-screen bg-[#f5f5f3] font-['Space_Grotesk'] text-foreground selection:bg-primary/30">
 
       {/* Background System Grid */}
       <div className="fixed inset-0 system-grid opacity-[0.03] pointer-events-none" />
@@ -42,10 +44,10 @@ export default function Docs() {
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
           onClick={() => navigate("/")}
-          className="flex items-center gap-2 text-[10px] font-mono tracking-widest uppercase opacity-40 hover:opacity-100 transition-opacity mb-12"
+          className="flex items-center gap-2 text-[10px] font-mono tracking-widest uppercase opacity-70 hover:opacity-100 transition-opacity mb-12"
         >
           <ArrowLeft size={12} />
-          Back to Terminal
+          Back to the home page
         </m.button>
 
         {/* Hero Section */}
@@ -55,31 +57,30 @@ export default function Docs() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <span className="inline-block text-[10px] font-mono tracking-[0.3em] uppercase text-[#39FF14] mb-4">
-              System Documentation // v1.0.4
+            <span className="inline-block text-[10px] font-mono tracking-[0.3em] uppercase text-foreground/70 mb-4">
+              Documentation
             </span>
             <h1 className="editorial-heading text-6xl md:text-8xl mb-8">
-              Flow<span className="text-[#39FF14]">Gen</span> <br />
-              <span className="text-[#1a1a1a]/30">Bulk Engine.</span>
+              Flow<span className="text-primary">Gen</span> <br />
+              <span className="text-foreground/65">Bulk Engine.</span>
             </h1>
-            <p className="max-w-2xl text-lg text-[#1a1a1a]/60 leading-relaxed">
-              FlowGen is the high-performance bulk document generation engine within the FlowMint ecosystem.
-              Engineered for precision and scale, it allows users to transform static templates into
-              hundreds of personalized documents using mapped data streams.
+            <p className="max-w-2xl text-lg text-foreground/65 leading-relaxed">
+              FlowGen makes many documents from one design. Add text fields to a template, choose a CSV file,
+              and download a finished certificate, badge, or letter for every row.
             </p>
           </m.div>
         </header>
 
         {/* Feature Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-32">
-          <Section title="Precision Mapping" icon={Database} delay={0.1}>
-            <p>Connect your CSV data sources to template placeholders with intelligent fuzzy-matching technology. FlowGen automatically identifies potential mappings between your spreadsheet headers and document fields.</p>
+          <Section title="Matching columns" icon={Database} delay={0.1}>
+            <p>Columns in your CSV are matched to fields by name, ignoring case, spaces, and punctuation. You see an example value for each one, and can change any of them.</p>
           </Section>
-          <Section title="Dynamic Rendering" icon={Layout} delay={0.2}>
-            <p>Support for multi-format templates including high-resolution images and PDFs. Adjust typography, positioning, and alignment with pixel-perfect accuracy before initiating batch processes.</p>
+          <Section title="Placing text" icon={Layout} delay={0.2}>
+            <p>Use an image, or the first page of a PDF. Drag fields into place and set their font, size, colour, and alignment. Preview any row before you export.</p>
           </Section>
-          <Section title="Async Generation" icon={Zap} delay={0.3}>
-            <p>Our proprietary client-side engine processes records asynchronously, ensuring high performance without server latency. Generate hundreds of personalized files in seconds, delivered as a structured ZIP archive.</p>
+          <Section title="Exporting" icon={Zap} delay={0.3}>
+            <p>Everything happens in your browser, so your files are not uploaded. Export up to 500 rows at a time, as PDF or PNG files in a ZIP, or as a single PDF.</p>
           </Section>
         </div>
 
@@ -87,28 +88,28 @@ export default function Docs() {
         <section className="mb-32">
           <div className="flex items-center gap-4 mb-12">
             <h2 className="text-2xl font-bold tracking-tight">How to use FlowGen</h2>
-            <div className="h-px flex-1 bg-[#1a1a1a]/10" />
+            <div className="h-px flex-1 bg-foreground/10" />
           </div>
 
           <div className="space-y-12">
             {[
               {
                 step: "01",
-                title: "Initialize Workspace",
-                desc: "Navigate to the Workspace and upload your base template. We support standard document formats and high-fidelity image assets.",
-                action: "Go to Workspace",
+                title: "Add your template",
+                desc: "Upload a PNG, JPG, WebP, or PDF file. Then add a text field wherever the text changes, and give it the name of a column in your CSV.",
+                action: "Start a project",
                 path: "/flowgen/new"
               },
               {
                 step: "02",
-                title: "Data Ingestion",
-                desc: "Upload your CSV containing the variable data. FlowGen will attempt to auto-map your columns to the placeholders on your canvas.",
+                title: "Add your data",
+                desc: "Choose a CSV file with column names in the first row. Check which column fills each field, and which one names the files.",
                 action: null
               },
               {
                 step: "03",
-                title: "Execute & Export",
-                desc: "Review your mappings, select your export format (PDF/PNG), and trigger the Bulk Engine. Your batch will be generated and packaged instantly.",
+                title: "Export",
+                desc: "Look through a few rows with Preview data, choose PDF, PNG, or a single PDF, and click Generate. The file downloads when it is ready.",
                 action: null
               }
             ].map((item, index) => (
@@ -120,14 +121,14 @@ export default function Docs() {
                 transition={{ duration: 0.6, delay: index * 0.1 }}
                 className="flex gap-8 group"
               >
-                <span className="text-4xl font-bold text-[#1a1a1a]/10 group-hover:text-[#39FF14]/20 transition-colors tabular-nums">{item.step}</span>
-                <div className="flex-1 pb-12 border-b border-[#1a1a1a]/5">
-                  <h4 className="text-lg font-medium mb-3">{item.title}</h4>
-                  <p className="text-[#1a1a1a]/60 max-w-xl mb-6">{item.desc}</p>
+                <span className="text-4xl font-bold text-foreground/20 group-hover:text-primary/20 transition-colors tabular-nums" aria-hidden="true">{item.step}</span>
+                <div className="flex-1 pb-12 border-b border-foreground/5">
+                  <h3 className="text-lg font-medium mb-3">{item.title}</h3>
+                  <p className="text-foreground/65 max-w-xl mb-6">{item.desc}</p>
                   {item.action && (
                     <button
                       onClick={() => navigate(item.path)}
-                      className="flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-[#39FF14] hover:gap-4 transition-all"
+                      className="flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:gap-4 transition-all"
                     >
                       {item.action} <ArrowRight size={14} />
                     </button>

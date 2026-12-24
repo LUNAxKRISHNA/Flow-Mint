@@ -44,9 +44,9 @@ There is no account and no backend. Your template and data are processed on your
 
 | 1. Load a template | 2. Place and style fields |
 | :---: | :---: |
-| ![Template upload screen scanning a certificate](docs/images/template-scan.png) | ![Editor with four fields and the field inspector](docs/images/editor.png) |
+| ![Upload page for a template](docs/images/upload.webp) | ![Editor with four fields and the field inspector](docs/images/editor.png) |
 | **3. Map CSV columns** | **4. Download the batch** |
-| ![CSV mapping dialog with all fields mapped](docs/images/csv-mapping.png) | ![Generation complete dialog showing 12 of 12 files](docs/images/generation-complete.png) |
+| ![Window for choosing the column of each field](docs/images/csv-mapping.png) | ![Generation complete dialog showing 12 of 12 files](docs/images/generation-complete.png) |
 
 **The result:** one document per row.
 
@@ -70,7 +70,7 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 1. Click **FlowGen** and upload [`certificate-template.png`](examples/certificate-template.png).
 2. Click the **T** button to add a field, and name it `Name`. Repeat for `Course`, `Date`, and `Certificate ID`, dragging each into place.
 3. Click the database button and upload [`certificate-data.csv`](examples/certificate-data.csv). The columns are mapped for you.
-4. Click **Commit Pipeline**, choose **PDF** or **PNG**, then click **Generate**.
+4. Click **Done**, choose **PDF** or **PNG**, then click **Generate**.
 
 ## Tech stack
 
@@ -88,6 +88,7 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 | [User guide](docs/USER_GUIDE.md) | Making a batch from start to finish, and troubleshooting |
 | [Architecture](docs/ARCHITECTURE.md) | Source layout, data flow, and the generation engine |
 | [Development](docs/DEVELOPMENT.md) | Setup, tests, common changes, and deployment |
+| [Product requirements](docs/PRD.md) | Goals, known problems, and what comes next |
 | [Design](docs/DESIGN.md) | Visual design reference |
 
 ## Contributing

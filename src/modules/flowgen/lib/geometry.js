@@ -21,6 +21,30 @@ export function clampToCanvas({ x, y }, { width, height }, canvas) {
   }
 }
 
+export const MIN_FIELD = { width: 60, height: 24 }
+
+/** Make a field no larger than the canvas, and keep it inside. */
+export function fitToCanvas(field, canvas) {
+  const width = Math.min(field.width, canvas.w)
+  const height = Math.min(field.height, canvas.h)
+  return { ...field, width, height, ...clampToCanvas(field, { width, height }, canvas) }
+}
+
+/**
+ * Drag one corner of a field by (dx, dy). The opposite corner stays where it is, and the
+ * dragged one stops at the edge of the canvas.
+ * @param {"tl" | "tr" | "bl" | "br"} corner
+ */
+export function resizeField(field, corner, dx, dy, canvas) {
+  const { x, y, width, height } = fitToCanvas(field, canvas)
+  let [left, right, top, bottom] = [x, x + width, y, y + height]
+  if (corner.endsWith("l")) left = Math.max(0, Math.min(right - MIN_FIELD.width, left + dx))
+  else right = Math.min(canvas.w, Math.max(left + MIN_FIELD.width, right + dx))
+  if (corner.startsWith("t")) top = Math.max(0, Math.min(bottom - MIN_FIELD.height, top + dy))
+  else bottom = Math.min(canvas.h, Math.max(top + MIN_FIELD.height, bottom + dy))
+  return { x: left, y: top, width: right - left, height: bottom - top }
+}
+
 /**
  * Pull a field onto the centre lines of the canvas when it is within `distance` of them.
  * @returns {{ x: number, y: number, snappedX: boolean, snappedY: boolean }}

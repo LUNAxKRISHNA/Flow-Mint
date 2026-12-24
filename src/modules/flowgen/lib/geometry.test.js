@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { clampToCanvas, fitZoom, snapToCentre, stepZoom } from "./geometry"
+import { clampToCanvas, fitToCanvas, fitZoom, resizeField, snapToCentre, stepZoom } from "./geometry"
 
 const canvas = { w: 900, h: 600 }
 const size = { width: 200, height: 50 }
@@ -49,5 +49,39 @@ describe("stepZoom", () => {
   it("can go back to a fitting zoom under 50%", () => {
     expect(stepZoom(0.34, -1, 0.34)).toBe(0.34)
     expect(stepZoom(0.4, -1, 0.34)).toBe(0.34)
+  })
+})
+
+describe("resizeField", () => {
+  const canvas = { w: 900, h: 600 }
+  const field = { x: 100, y: 100, width: 200, height: 50 }
+
+  it("moves the dragged corner and keeps the opposite one", () => {
+    expect(resizeField(field, "br", 30, 20, canvas)).toEqual({ x: 100, y: 100, width: 230, height: 70 })
+    expect(resizeField(field, "tl", 30, 20, canvas)).toEqual({ x: 130, y: 120, width: 170, height: 30 })
+  })
+
+  it("stops at every edge of the canvas", () => {
+    expect(resizeField(field, "br", 5000, 5000, canvas)).toEqual({ x: 100, y: 100, width: 800, height: 500 })
+    expect(resizeField(field, "tl", -5000, -5000, canvas)).toEqual({ x: 0, y: 0, width: 300, height: 150 })
+    expect(resizeField(field, "tr", 5000, -5000, canvas)).toEqual({ x: 100, y: 0, width: 800, height: 150 })
+    expect(resizeField(field, "bl", -5000, 5000, canvas)).toEqual({ x: 0, y: 100, width: 300, height: 500 })
+  })
+
+  it("keeps a smallest size without moving the opposite corner", () => {
+    expect(resizeField(field, "tl", 5000, 5000, canvas)).toEqual({ x: 240, y: 126, width: 60, height: 24 })
+    expect(resizeField(field, "br", -5000, -5000, canvas)).toEqual({ x: 100, y: 100, width: 60, height: 24 })
+  })
+
+  it("repairs a field that was stretched past the edge before", () => {
+    const old = { x: 0, y: 100, width: 1120, height: 50 }
+    expect(resizeField(old, "br", 0, 0, canvas)).toEqual({ x: 0, y: 100, width: 900, height: 50 })
+  })
+})
+
+describe("fitToCanvas", () => {
+  it("shrinks and moves a field into a small canvas, and keeps its other values", () => {
+    expect(fitToCanvas({ key: "Name", x: 150, y: 150, width: 220, height: 44 }, { w: 180, h: 160 }))
+      .toEqual({ key: "Name", x: 0, y: 116, width: 180, height: 44 })
   })
 })

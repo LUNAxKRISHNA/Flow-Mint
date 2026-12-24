@@ -26,9 +26,9 @@ Your work is saved as you go, so you can close the browser and [come back to it]
 
 ## 1. Load a template
 
-Click **FlowGen** in the navigation bar, and **New project** if you already have some. Then drop your template on the upload area or click to browse. After a short scanning animation the editor opens.
+Click **FlowGen** in the navigation bar, and **New project** if you already have some. Then drop your template on the upload area or click to browse. The editor opens as soon as the file is ready.
 
-![Upload screen with a certificate template loaded](images/template-scan.png)
+![Upload page for a template](images/upload.webp)
 
 Templates wider than 900 px are scaled down to 900 px in the editor. Exports are twice the editor size, so they are at most 1800 px wide. PDFs made from a PDF template keep its page size. For the sharpest result, use a template at least 1800 px wide.
 
@@ -44,8 +44,8 @@ A field marks where text from your data will appear. It is shown as `{{Field nam
 | Move it | Drag it, or use the arrow keys. Hold Shift for steps of 10 px |
 | Centre it | Drag it near the middle until a green line appears. Hold Alt to move freely |
 | Copy it | Select it, then click **Duplicate** |
-| Resize it | Select it, then drag a corner |
-| Rename it | Double-click it, or edit **Field Name** in the inspector. Enter confirms, Esc cancels |
+| Resize it | Select it, then drag a corner. It stops at the edge of the template |
+| Rename it | Double-click it, press Enter while it is selected, or edit **Field Name** in the inspector. Enter confirms, Esc cancels |
 | Style it | Select it, then use the inspector |
 | Delete it | Select it, then click **Remove** |
 | Undo or redo | Use the curved arrows in the toolbar |
@@ -55,6 +55,8 @@ Keyboard shortcuts (use Cmd instead of Ctrl on a Mac):
 
 | Keys | Action |
 | --- | --- |
+| Tab | Go to the next field, and select it |
+| Enter | Rename the selected field |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Ctrl+D | Duplicate the selected field |
 | Ctrl+S | Save now |
@@ -68,13 +70,13 @@ Some tips:
 - **Match field names to your column names.** They will then be mapped automatically.
 - **Long values shrink to fit.** Text stays on one line, and gets smaller if it is wider than the box. Turn off **Shrink text to fit** in the inspector to keep one size and cut it off instead. Fields made before this option existed have it turned off.
 - **Text is centred vertically** within its box.
-- **The green text is only for editing.** Exports use the colour set in the inspector.
+- **The green boxes and names are only for editing.** Exports use the colour set in the inspector.
 
 On a phone, the toolbar sits at the bottom, and the inspector slides up when you select a field.
 
 ## 3. Add your data
 
-Click the database button in the toolbar and choose your CSV file.
+Click the database button in the toolbar, then drop your CSV file on the box or click to browse.
 
 ```csv
 Name,Course,Date,Certificate ID
@@ -84,21 +86,21 @@ Sofia Rossi,Data Analysis Foundations,12 Jan 2026,FM-1002
 
 If a value contains a comma, it needs quotation marks around it: `"Rossi, Sofia"`. Excel and Google Sheets add them for you. Files separated by semicolons or tabs also work.
 
-The **Architecture** tab then shows which column fills each field:
+The **Columns** tab then shows which column fills each field:
 
-![CSV mapping dialog](images/csv-mapping.png)
+![Window for choosing the column of each field](images/csv-mapping.png)
 
-- **Column mapping.** Similar names are matched automatically, ignoring case, spaces, and punctuation. Check the sample value under each one and change it if it is wrong. You will also see how many rows are empty in that column.
+- **Columns for your fields.** Similar names are matched automatically, ignoring case, spaces, and punctuation. Check the sample value under each one and change it if it is wrong. You will also see how many rows are empty in that column.
 - **Warnings.** A yellow box lists anything unusual, such as columns with no name.
-- **Filename Source.** The column used to name the files. With **Auto-index**, the first column is used.
+- **Name files by.** The column used to name the files. It is the first column unless you change it.
 
-Click **Commit Pipeline** when you are done. Automatic mapping runs only when you upload a file, so if you add a field later, reopen this dialog and map it yourself.
+Click **Done** when you are done. Automatic mapping runs only when you upload a file, so if you add a field later, reopen this dialog and map it yourself.
 
 ### Preview your data
 
 Click **Preview data** below the template to see a real row in place of the field names, and use the arrows to go through the rows. The preview matches the exported files, so check your longest values here.
 
-![Editor showing a long name shrunk to fit its field](images/data-preview.webp)
+![Editor showing the third row of the CSV on the certificate](images/data-preview.webp)
 
 ## 4. Generate the documents
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://k-flowmint.vercel.app/"><img src="docs/images/banner.webp" alt="FlowMint. One design. Every name. Certificates, badges, and QR codes for everyone on your list, made in your browser." width="100%"></a>
+<a href="https://k-flowmint.vercel.app/"><img src="docs/images/banner.webp" alt="FlowMint. Paperwork, done in bulk. Make certificates and QR codes from a list. Merge, split, and compress PDFs." width="100%"></a>
 
 ### Documents and QR codes in bulk, entirely in your browser
 

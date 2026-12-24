@@ -1,33 +1,42 @@
 import { Link } from "react-router-dom"
 import { ArrowUp, Star } from "lucide-react"
+import { TOOLS, isLive } from "@/modules/registry"
 import { scrollBehavior } from "@/shared/page/scrollBehavior"
 import Wordmark from "./Wordmark"
 
+const REPO_URL = "https://github.com/LUNAxKRISHNA/Flow-Mint"
+
 const NAV_COLUMNS = [
   {
-    label: "Modules",
+    label: "Tools",
     links: [
-      { text: "New project", path: "/flowgen/new" },
-      { text: "Your projects", path: "/flowgen" },
+      { text: "All tools", path: "/tools" },
+      ...TOOLS.map((tool) => ({ text: tool.name, path: isLive(tool) ? `/${tool.id}` : null })),
     ],
   },
   {
-    label: "Documentation",
+    label: "Help",
     links: [
-      { text: "System Docs", path: "/docs" },
-      { text: "How it Works", path: "/docs" },
+      { text: "How it works", path: "/docs" },
+      { text: "Report a problem", href: `${REPO_URL}/issues` },
     ],
   },
   {
-    label: "Ecosystem",
+    label: "Project",
     links: [
-      { text: "Bulk Engine", path: "/docs" },
-      { text: "Precision Mapping", path: "/docs" },
+      { text: "Source code", href: REPO_URL },
+      { text: "Contribute", href: `${REPO_URL}/blob/main/CONTRIBUTING.md` },
     ],
   },
 ]
 
-const REPO_URL = "https://github.com/LUNAxKRISHNA/Flow-Mint"
+const LINK_STYLE = "inline-block py-1 font-mono text-[13px] text-white/60 decoration-primary decoration-2 underline-offset-4 hover:text-white hover:underline transition-colors"
+
+function FooterLink({ text, path, href }) {
+  if (path) return <Link to={path} className={LINK_STYLE}>{text}</Link>
+  if (href) return <a href={href} target="_blank" rel="noopener noreferrer" className={LINK_STYLE}>{text}</a>
+  return <span className="inline-block py-1 font-mono text-[13px] text-white/60">{text} (soon)</span>
+}
 
 // Lucide no longer ships brand icons
 function GitHubMark({ className }) {
@@ -38,33 +47,24 @@ function GitHubMark({ className }) {
   )
 }
 
-// Routes keep the scroll position, so footer links would open pages at the bottom
-const jumpToTop = () => window.scrollTo(0, 0)
-
 export default function Footer() {
   return (
-    <footer className="relative w-full font-['Space_Grotesk'] bg-[#0a0a0a] text-white overflow-hidden">
+    <footer className="relative w-full bg-[#0a0a0a] text-white overflow-hidden">
       <div className="absolute inset-x-0 top-0 h-px bg-white/10" />
       <div className="absolute inset-0 system-grid-dark opacity-50 pointer-events-none" />
 
       <div className="relative max-w-[1400px] mx-auto px-6 md:px-12 pt-16 md:pt-20 pb-8">
 
         {/* Links */}
-        <div className="flex items-start justify-between gap-8">
-          <nav aria-label="Footer" className="flex-1 grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-10">
+        <div className="relative">
+          <nav aria-label="Footer" className="grid grid-cols-2 md:grid-cols-3 gap-x-4 md:gap-x-8 gap-y-10">
             {NAV_COLUMNS.map((col) => (
               <div key={col.label}>
                 <h2 className="font-mono text-[13px] font-bold mb-3">{col.label}</h2>
                 <ul>
                   {col.links.map((link) => (
                     <li key={link.text}>
-                      <Link
-                        to={link.path}
-                        onClick={jumpToTop}
-                        className="inline-block py-1 font-mono text-[13px] text-white/60 decoration-primary decoration-2 underline-offset-4 hover:text-white hover:underline transition-colors"
-                      >
-                        {link.text}
-                      </Link>
+                      <FooterLink {...link} />
                     </li>
                   ))}
                 </ul>
@@ -76,7 +76,7 @@ export default function Footer() {
             type="button"
             aria-label="Back to top"
             onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
-            className="shrink-0 w-10 h-10 flex items-center justify-center rounded-sm border border-white/20 text-white/60 hover:border-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+            className="absolute right-0 top-0 w-10 h-10 flex items-center justify-center rounded-sm border border-white/20 text-white/60 hover:border-primary hover:bg-primary hover:text-primary-foreground transition-colors"
           >
             <ArrowUp size={16} />
           </button>
@@ -103,7 +103,7 @@ export default function Footer() {
         </div>
 
         {/* Outlined logo */}
-        <Link to="/" onClick={jumpToTop} aria-label="FlowMint home" className="block mt-14 md:mt-16">
+        <Link to="/" aria-label="FlowMint home" className="block mt-14 md:mt-16">
           <Wordmark className="block w-full h-auto" />
         </Link>
 
@@ -113,7 +113,7 @@ export default function Footer() {
             <span className="status-pulse" />
             Runs in your browser
           </span>
-          <span>© {new Date().getFullYear()} FlowMint. Modular tools for creative workflows.</span>
+          <span>© {new Date().getFullYear()} FlowMint. Small tools for repetitive document work.</span>
         </div>
       </div>
     </footer>

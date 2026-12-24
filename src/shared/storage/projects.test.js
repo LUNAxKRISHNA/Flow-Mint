@@ -29,6 +29,13 @@ describe("projects", () => {
     expect(await store.getProject("missing")).toBeNull()
   })
 
+  it("lists the projects of one tool, and gives older ones to FlowGen", async () => {
+    await create("Old")
+    await store.createProject(store.newProject({ tool: "flowcode", name: "Code" }), null)
+    expect((await store.listProjects()).map((p) => p.tool).sort()).toEqual(["flowcode", "flowgen"])
+    expect((await store.listProjects("flowgen")).map((p) => p.name)).toEqual(["Old"])
+  })
+
   it("saves changes and keeps the template", async () => {
     const id = await create()
     expect(await store.saveProject(id, { placeholders: fields }, 1)).toBe(2)

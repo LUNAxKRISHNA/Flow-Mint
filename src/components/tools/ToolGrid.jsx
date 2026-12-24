@@ -1,0 +1,64 @@
+import { Link } from "react-router-dom"
+import { ArrowRight, Plus } from "lucide-react"
+import { isLive } from "@/modules/registry"
+
+/** Cards for the given tools: the ones that are ready are large and come first. */
+export default function ToolGrid({ tools }) {
+  const live = tools.filter(isLive)
+  return (
+    <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {live.map((tool) => <LiveCard key={tool.id} tool={tool} isOnly={live.length === 1} />)}
+      {tools.filter((tool) => !isLive(tool)).map((tool) => <PlannedCard key={tool.id} tool={tool} />)}
+    </ul>
+  )
+}
+
+function CardLabel({ tool, children }) {
+  return (
+    <p className="mono-label flex justify-between gap-2 whitespace-nowrap text-foreground/70">
+      <span>{tool.number} · {tool.category}</span>
+      {children}
+    </p>
+  )
+}
+
+function LiveCard({ tool, isOnly }) {
+  const { Art, icon: Icon, start } = tool
+  return (
+    <li className={`group relative flex flex-col md:flex-row overflow-hidden rounded-sm border border-foreground/25 bg-white transition-colors hover:border-foreground sm:col-span-2 ${isOnly ? "lg:col-span-4" : ""}`}>
+      <div className="flex flex-1 flex-col p-6 md:p-8">
+        <CardLabel tool={tool} />
+        <h3 className="mt-6 text-3xl md:text-4xl font-bold tracking-tight">
+          {/* The link covers the whole card */}
+          <Link to={`/${tool.id}`} className="after:absolute after:inset-0">{tool.name}</Link>
+        </h3>
+        <p className="mt-3 max-w-md leading-relaxed text-foreground/75">{tool.description}</p>
+        <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-8 text-sm font-bold">
+          <span aria-hidden="true" className="inline-flex h-10 items-center gap-2 rounded-sm bg-primary px-4 text-primary-foreground">
+            Open <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </span>
+          {start && (
+            <Link to={start.path} className="relative z-10 inline-flex h-10 items-center gap-2 underline-offset-4 hover:underline">
+              <Plus className="h-4 w-4" /> {start.label}
+            </Link>
+          )}
+        </div>
+      </div>
+      <div className="flex min-h-[220px] items-center justify-center overflow-hidden system-grid bg-primary/10 p-10 md:w-[42%]">
+        {Art ? <Art /> : <Icon className="h-20 w-20" strokeWidth={1.25} aria-hidden="true" />}
+      </div>
+    </li>
+  )
+}
+
+function PlannedCard({ tool }) {
+  const { icon: Icon } = tool
+  return (
+    <li className="flex flex-col rounded-sm border border-dashed border-foreground/30 p-5 xl:p-6">
+      <CardLabel tool={tool}><span>Coming soon</span></CardLabel>
+      <Icon className="mt-6 h-7 w-7 text-foreground/60" strokeWidth={1.5} aria-hidden="true" />
+      <h3 className="mt-4 text-xl font-bold tracking-tight text-foreground/75">{tool.name}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-foreground/70">{tool.description}</p>
+    </li>
+  )
+}

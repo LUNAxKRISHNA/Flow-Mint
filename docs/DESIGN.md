@@ -9,7 +9,7 @@ FlowMint looks like a **technical drawing that is switched on**: a pale sheet of
 - **Editorial scale.** Very large, tight headings next to very small, widely spaced labels, with little in between.
 - **One accent.** Green means active, selected, or running. It is not decoration.
 - **Drawn, not boxed.** Structure comes from hairlines, grids, and corner marks rather than heavy cards and shadows.
-- **Light by default, dark for the machine.** Pages are light. Dark panels are for the engine at work, such as the export window and the editor preview on the landing page. The footer is dark too, closing every page.
+- **Light by default, dark for the machine.** Pages are light. Dark panels are for the engine at work, such as the export window and the three steps on the home page. The footer is dark too, closing every page.
 
 ## Colour
 
@@ -61,7 +61,7 @@ On light backgrounds, use green for marks and borders, and put any text people m
 
 `.mono-label` uses Space Grotesk with wide spacing. `font-mono` uses the system monospace font, for values such as coordinates and `{{field}}` tokens.
 
-Display headings usually break over two lines, with the second in green or faded ink:
+Display headings usually break over two lines, with the second in black on green (`.mark`), or in green on a dark section:
 
 ```text
 LOAD YOUR
@@ -79,29 +79,27 @@ BLUEPRINT.
 ### On small screens
 
 - The editor toolbar becomes a bottom bar, and the inspector becomes a bottom sheet.
-- Card rows become horizontal, snapping scrollers.
-- Edge markers and other decoration may be hidden. Actions may not.
+- Cards stack in one column.
+- Decoration may be hidden. Actions may not.
 
 ## Signature elements
 
 | Class | What it is | Use |
 | --- | --- | --- |
-| `.system-grid`, `.system-grid-fine`, `.system-grid-dark` | Faint green grid | Page and section backgrounds |
-| `.hairline`, `.hairline-v` | Line that fades at both ends | Dividers |
+| `.system-grid`, `.system-grid-dark` | Faint green grid | Page and section backgrounds |
+| `.mark` | Black words on a green block | The second line of a page heading, once per section |
 | `.corner-marks` | Green ticks on two corners | The active or most important panel |
-| `.sys-node` | Thin border, blur, green glow on hover | Module and workflow cards |
 | `.status-pulse` | Blinking green dot | Something that is live |
-| `.scan-line` | Line sweeping down | Loading or processing |
 
 Use one or two per view. If every panel has corner marks, none of them stands out.
 
 ## Motion
 
 - **Easing:** `[0.16, 1, 0.3, 1]`, a fast start with a long settle. Use it for anything that enters.
-- **Duration:** 0.3 s for interface responses, 0.6 to 0.8 s for sections appearing on scroll.
+- **Duration:** 0.3 s for interface responses, up to 0.8 s for a page appearing.
 - **Entrances:** fade and rise 16 to 32 px, once. Stagger lists by about 0.1 s.
 - **Loops:** only for live status and work in progress. The light running through the footer logo is the one exception.
-- **Landing page sections:** use the wrappers in `src/components/landing/ScrollReveal.jsx`.
+- Sections do not wait for scrolling to appear.
 - Never delay a control so that an animation can finish.
 
 Import motion components as `import * as m from "framer-motion/m"`.
@@ -136,17 +134,18 @@ Never show invented numbers, scores, or checks in a working screen. They look li
 
 | Page | Layout |
 | --- | --- |
-| Landing | Full-width sections, alternating light and dark |
+| Home | Heading and a certificate to try, short facts, three steps on a dark section, then the tools |
 | List, such as projects | `§` label, two-line heading, one main button, then cards in 1, 2, or 3 columns |
 | Workspace, such as the editor | Fills the window and does not scroll. Header, tools on the left, document in the middle, inspector on the right |
 | Simple tool (**Planned**) | One column: upload, options, preview, export |
 
-### Tools dashboard (Planned)
+### Tools dashboard
 
 - Follows the list layout: heading, recent projects, then all tools. Once 5 tools are live, search and category filters sit above the tools. The [product requirements](PRD.md#tools-dashboard) describe each part.
-- A **tool card** has the module number, name, one plain sentence, and its category. The whole card is the link.
-- A tool that is not ready is faded and labelled **Coming soon**. It is not a link.
-- Recent projects use the same card as the project list, plus the name of their tool.
+- A **tool card** has the module number, name, one plain sentence, and its category. A live tool gets a large card with a picture. The whole card is the link.
+- A tool that is not ready has a dashed border and is labelled **Coming soon**. It is not a link.
+- Recent projects use a small version of the card from the project list, with the name of their tool.
+- Page parts to reuse: `PageHeader`, `MessageScreen`, `ErrorNote`, `ProjectGrid`, and `FileDrop`, all in `src/shared`.
 
 ## Accessibility
 
@@ -170,9 +169,8 @@ Anything people act on is in plain language: instructions, errors, warnings, and
 
 ## Adding a module
 
-Each module gets a number and a `Flow` name (`01`, FlowGen), one card on the landing page and the dashboard, and the same page shell: navbar, grid background, `§` label, two-line heading. Keep the green accent; modules do not get their own colour.
+Each module gets a number and a `Flow` name (`01`, FlowGen), an entry in `registry.js`, which puts its card on the home page and the dashboard, and the same page shell: navbar, grid background, and `PageHeader`. Keep the green accent; modules do not get their own colour.
 
 ## Known gaps
 
-- Green display words, faded step numbers, and edge markers are below the contrast for text. They are decoration, or large words next to readable ones.
-- The picture of the editor on the landing page is a drawing, so it needs updating by hand when the editor changes.
+- The editor picture on the home page (`public/editor.webp`) is a screenshot, so take a new one when the editor changes.

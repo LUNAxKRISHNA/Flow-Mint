@@ -116,12 +116,18 @@ export async function createProject(project, templateImage) {
   })
 }
 
-/** Every project without its template image, most recently edited first. */
-export async function listProjects() {
+/**
+ * Projects without their template image, most recently edited first.
+ * @param {string} [tool] only the projects of this tool
+ */
+export async function listProjects(tool) {
   const all = await transact("readonly", ({ projects, guard, finish }) => {
     projects.getAll().onsuccess = guard(finish)
   })
-  return all.sort((a, b) => b.updatedAt - a.updatedAt)
+  return all
+    .map((project) => ({ tool: "flowgen", ...project })) // older projects do not name their tool
+    .filter((project) => !tool || project.tool === tool)
+    .sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
 /** One project including `templateImage`, or null if there is none with this id. */

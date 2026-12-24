@@ -27,14 +27,19 @@ src/
 ├── App.jsx                   Navbar, analytics, and routes from the registry
 ├── index.css                 Google Fonts, theme variables, shared effects
 ├── modules/
-│   ├── registry.js           List of tools
+│   ├── registry.js           List of tools, live and planned
+│   ├── search.js             Finds tools by everyday words
+│   ├── flowcode/, flowpdf/, flowsheet/, flowimage/
+│   │                         Planned; each has only an index.js that describes it
 │   └── flowgen/
-│       ├── index.js              Its pages, and redirects from old addresses
+│       ├── index.js              Its details, pages, and redirects from old addresses
 │       ├── pages/
 │       │   ├── Projects.jsx          Project list; rename, duplicate, delete
 │       │   ├── Onboarding.jsx        Template upload; creates the project
 │       │   └── Editor.jsx            Workspace; owns the editor state
 │       ├── components/
+│       │   ├── SampleCertificate.jsx, CertificateStack.jsx
+│       │   │                         Drawings for the home page and tool card
 │       │   ├── Canvas.jsx            Template and draggable, resizable fields
 │       │   ├── DataPreview.jsx       One CSV row drawn over the template
 │       │   ├── PreviewBar.jsx        Turns the preview on and picks the row
@@ -53,7 +58,8 @@ src/
 ├── shared/                   For every tool; must not import from modules/
 │   ├── csv/csv.js            CSV reading and column matching
 │   ├── files/                Upload box, downloads, and safe, unique filenames
-│   ├── page/                 Tab titles, and scrolling that respects reduced motion
+│   ├── page/                 Page heading, message screen, tab titles, scrolling
+│   ├── projects/             Project cards with rename, duplicate, and delete
 │   ├── export/
 │   │   ├── exportPages.js        Draws many pages, then downloads a ZIP or PDF
 │   │   ├── formats.js            Export formats and the row limit
@@ -66,9 +72,10 @@ src/
 │       ├── projects.js           Saved projects in IndexedDB
 │       ├── autosave.js           Decides when to save
 │       └── useAutosave.js        Connects autosave to a page
-├── pages/                    Landing page, in-app documentation, and "page not found"
+├── pages/                    Home, tools dashboard, in-app documentation, and "page not found"
 ├── components/
-│   ├── landing/              Landing page sections and scroll animations
+│   ├── home/                 Certificate that visitors can try
+│   ├── tools/                Tool cards for the dashboard and home page
 │   ├── layout/               Navbar and footer
 │   └── ui/                   shadcn-style wrappers, mostly around Radix UI
 └── lib/utils.js              cn() class name helper
@@ -79,6 +86,7 @@ src/
 | Path | Page | Loading |
 | --- | --- | --- |
 | `/` | Home | Main bundle |
+| `/tools` | Tools dashboard | On demand |
 | `/flowgen` | Projects; goes to `/flowgen/new` when there are none | On demand |
 | `/flowgen/new` | Onboarding | On demand |
 | `/flowgen/:id` | Editor | On demand |

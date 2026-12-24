@@ -15,6 +15,7 @@ import { runBulkGeneration } from "../lib/BulkEngine"
 import { matchHeader } from "@/shared/csv/csv"
 import { clampToCanvas, fitToCanvas, stepZoom } from "../lib/geometry"
 import { historyReducer, startHistory } from "../lib/history"
+import MessageScreen from "@/shared/page/MessageScreen"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 import { getProject, newId } from "@/shared/storage/projects"
 import { useAutosave } from "@/shared/storage/useAutosave"
@@ -47,17 +48,12 @@ export default function Editor() {
   if (loaded.project) return <Workspace key={id} project={loaded.project} />
 
   return (
-    <div className="min-h-screen system-grid flex items-center justify-center p-6 font-['Space_Grotesk']">
-      <div className="max-w-md text-center">
-        <h1 className="text-2xl font-bold tracking-tight">
-          {loaded.error ? "This project could not be opened" : "Project not found"}
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-foreground/65">
-          {loaded.error?.message ?? "It may have been deleted, or it was made in another browser. Projects stay in the browser where they were created."}
-        </p>
-        <Button className="mt-6" onClick={() => navigate("/flowgen")}>Go to your projects</Button>
-      </div>
-    </div>
+    <MessageScreen
+      title={loaded.error ? "This project could not be opened" : "Project not found"}
+      text={loaded.error?.message ?? "It may have been deleted, or it was made in another browser. Projects stay in the browser where they were created."}
+    >
+      <Button onClick={() => navigate("/flowgen")}>Go to your projects</Button>
+    </MessageScreen>
   )
 }
 
@@ -288,7 +284,7 @@ function Workspace({ project, storageError = null }) {
   })
 
   return (
-    <div className="h-dvh w-full flex flex-col bg-background font-['Space_Grotesk'] pt-16">
+    <div className="h-dvh w-full flex flex-col bg-background pt-16">
       {/* Top Header */}
       <header className="h-14 border-b border-border flex items-center justify-between px-4 bg-card/50 z-50 relative">
         <div className="flex items-center gap-2 min-w-0">

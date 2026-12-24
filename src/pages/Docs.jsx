@@ -32,7 +32,7 @@ export default function Docs() {
   const navigate = useNavigate()
 
   return (
-    <div className="min-h-screen bg-[#f5f5f3] font-['Space_Grotesk'] text-foreground selection:bg-primary/30">
+    <div className="min-h-screen bg-[#f5f5f3] text-foreground selection:bg-primary/30">
 
       {/* Background System Grid */}
       <div className="fixed inset-0 system-grid opacity-[0.03] pointer-events-none" />
@@ -60,8 +60,8 @@ export default function Docs() {
             <span className="inline-block text-[10px] font-mono tracking-[0.3em] uppercase text-foreground/70 mb-4">
               Documentation
             </span>
-            <h1 className="editorial-heading text-6xl md:text-8xl mb-8">
-              Flow<span className="text-primary">Gen</span> <br />
+            <h1 className="font-bold tracking-tight leading-none text-6xl md:text-8xl mb-8">
+              <span className="mark">FlowGen</span> <br />
               <span className="text-foreground/65">Bulk Engine.</span>
             </h1>
             <p className="max-w-2xl text-lg text-foreground/65 leading-relaxed">
@@ -121,7 +121,7 @@ export default function Docs() {
                 transition={{ duration: 0.6, delay: index * 0.1 }}
                 className="flex gap-8 group"
               >
-                <span className="text-4xl font-bold text-foreground/20 group-hover:text-primary/20 transition-colors tabular-nums" aria-hidden="true">{item.step}</span>
+                <span className="text-4xl font-bold text-foreground/65 tabular-nums" aria-hidden="true">{item.step}</span>
                 <div className="flex-1 pb-12 border-b border-foreground/5">
                   <h3 className="text-lg font-medium mb-3">{item.title}</h3>
                   <p className="text-foreground/65 max-w-xl mb-6">{item.desc}</p>

@@ -68,7 +68,7 @@ export default function GenerationProgress({
                 className="fixed inset-0 z-50 flex items-center justify-center p-6"
               >
                 <div
-                  className="relative w-full max-w-md font-['Space_Grotesk']"
+                  className="relative w-full max-w-md"
                   style={{
                     background: "rgba(10,10,10,0.95)",
                     border: "1px solid hsl(var(--primary) / 0.2)",

@@ -25,7 +25,7 @@ export default function Onboarding() {
 
   useEffect(() => {
     isHere.current = true
-    listProjects().then((projects) => setProjectCount(projects.length), () => {})
+    listProjects("flowgen").then((projects) => setProjectCount(projects.length), () => {})
     return () => { isHere.current = false }
   }, [])
 
@@ -60,7 +60,7 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="relative min-h-screen w-full bg-background system-grid overflow-hidden flex items-center justify-center font-['Space_Grotesk'] pt-24 pb-16">
+    <div className="relative min-h-screen w-full bg-background system-grid overflow-hidden flex items-center justify-center pt-24 pb-16">
       <main className="relative w-full max-w-5xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-10 lg:gap-14 lg:items-end">
         <m.div
           initial={{ opacity: 0, y: 16 }}
@@ -68,9 +68,9 @@ export default function Onboarding() {
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
           <span className="font-mono text-[10px] tracking-[0.2em] text-foreground/65 uppercase block mb-3">§ 01 — New project</span>
-          <h1 className="font-bold text-[28px] xs:text-[36px] md:text-[56px] leading-none tracking-tight text-foreground">
+          <h1 className="font-bold text-[28px] xs:text-[36px] md:text-[56px] leading-[1.05] tracking-tight text-foreground">
             LOAD YOUR<br />
-            <span className="text-primary">BLUEPRINT.</span>
+            <span className="mark">BLUEPRINT.</span>
           </h1>
           <p className="text-sm text-foreground/70 mt-4 max-w-md leading-relaxed">
             Start with the design that every document shares, such as a certificate. You add the text fields next.

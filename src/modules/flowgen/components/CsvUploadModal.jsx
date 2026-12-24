@@ -66,7 +66,7 @@ export default function CsvUploadModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="w-full sm:max-w-[640px] max-h-[90dvh] overflow-y-auto overflow-x-hidden p-0 gap-0 bg-card border-border/40 font-['Space_Grotesk']">
+      <DialogContent className="w-full sm:max-w-[640px] max-h-[90dvh] overflow-y-auto overflow-x-hidden p-0 gap-0 bg-card border-border/40">
         <DialogHeader className="px-6 pt-6 pb-4 text-left">
           <DialogTitle className="text-xl">Add your data</DialogTitle>
           <DialogDescription className="text-foreground/70">

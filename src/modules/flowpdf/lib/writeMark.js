@@ -1,6 +1,6 @@
 import { concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState } from "@cantoo/pdf-lib"
 import { toPdfPath } from "@/shared/qr/path"
-import { placeMark } from "./watermark"
+import { placeMark } from "@/shared/watermark/watermark"
 
 /**
  * Store a watermark in a PDF once, to draw it on any number of pages.

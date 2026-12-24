@@ -1,3 +1,5 @@
+import { formatSize } from "@/shared/files/formatSize"
+
 /** How much photos are reduced. `dpi` is for a photo that fills the page, and `quality` is that of the JPG. */
 export const COMPRESS_LEVELS = {
   sharp: { label: "Sharp", detail: "Good for printing.", dpi: 220, quality: 0.82 },
@@ -9,12 +11,6 @@ export const DEFAULT_COMPRESS = { compressLevel: "balanced" }
 
 /** Whether a smaller file is worth it, because a copy loses its bookmarks and fields that can be filled in. */
 export const isWorthIt = (before, after) => before - after >= Math.max(20_000, before * 0.05)
-
-export function formatSize(bytes) {
-  if (bytes < 1000) return `${bytes} bytes`
-  const [size, unit] = bytes < 999_500 ? [bytes / 1000, "KB"] : [bytes / 1e6, "MB"]
-  return `${size < 10 ? size.toFixed(1) : Math.round(size)} ${unit}`
-}
 
 /**
  * What compressing did, in words.

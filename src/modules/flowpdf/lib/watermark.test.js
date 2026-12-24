@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 import { rect } from "@/shared/qr/path"
 import { planSheets, DEFAULT_SETTINGS } from "./sheet"
 import { makePdf, openInNode, readTexts, toFile } from "./testPdfs"
-import { chooseTask, DEFAULT_MARK, placeMark, readMark } from "./watermark"
+import { chooseTask, DEFAULT_MARK, placeMark, readMark } from "@/shared/watermark/watermark"
 import { writeParts } from "./writePages"
 import { writeSheets } from "./writeSheets"
 

@@ -3,36 +3,11 @@ import { ExportError } from "@/shared/export/exportPages"
 import { createZip } from "@/shared/export/zip"
 import { download } from "@/shared/files/download"
 import { uniqueFilename } from "@/shared/files/filenames"
-import { toSvgPath } from "@/shared/qr/path"
+import { markDrawer } from "@/shared/watermark/drawMark"
 import { IMAGE_TYPES, imageSize } from "./images"
 import { seenSize } from "./sheet"
-import { placeMark } from "./watermark"
 
 const MOST_BYTES = 2 * 1024 ** 3 // well inside the 4 GB that a ZIP can hold
-
-/** Prepare a watermark, so that it can be drawn on any page. Same place as in the preview. */
-async function markDrawer(mark) {
-  if (!mark) return () => {}
-  const picture = mark.image ? await createImageBitmap(mark.image.blob) : new Path2D(toSvgPath(mark.commands))
-  return (ctx, page, scale) => {
-    const place = placeMark(mark, seenSize(page))
-    ctx.save()
-    ctx.setTransform(scale, 0, 0, scale, 0, 0)
-    ctx.translate(place.x, place.y)
-    ctx.rotate((-mark.angle * Math.PI) / 180)
-    ctx.scale(place.scale, place.scale)
-    ctx.translate(-mark.w / 2, -mark.h / 2)
-    ctx.globalAlpha = mark.opacity
-    if (mark.image) {
-      ctx.imageSmoothingQuality = "high"
-      ctx.drawImage(picture, 0, 0, mark.w, mark.h)
-    } else {
-      ctx.fillStyle = mark.color
-      ctx.fill(picture, "evenodd")
-    }
-    ctx.restore()
-  }
-}
 
 /**
  * Draw every page as an image, then download it, or a ZIP if there are several. For `run` of `useExport`.
@@ -68,7 +43,7 @@ export async function exportImages({ pages, look, zipName, onProgress, signal })
         task = source.render({ canvas, viewport: source.getViewport({ scale, rotation: page.rotation }), intent: "print" })
         running.add(task)
         await task.promise
-        drawMark(canvas.getContext("2d"), page, scale)
+        drawMark(canvas.getContext("2d"), seenSize(page), scale)
         blobs[i] = await encoder.encode(canvas)
       } catch (err) {
         signal.throwIfAborted()

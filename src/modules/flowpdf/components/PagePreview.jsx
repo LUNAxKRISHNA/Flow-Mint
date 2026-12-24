@@ -1,7 +1,7 @@
 import { FileStack } from "lucide-react"
 import { toSvgPath } from "@/shared/qr/path"
 import { usePicture } from "../lib/pictures"
-import { placeMark } from "../lib/watermark"
+import { placeMark } from "@/shared/watermark/watermark"
 
 /**
  * What will be in the PDF. Print sheets use the same plan as the export.

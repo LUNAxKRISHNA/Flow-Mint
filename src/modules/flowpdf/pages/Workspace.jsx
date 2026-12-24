@@ -17,7 +17,7 @@ import CompressPanel from "../components/CompressPanel"
 import ImagePanel from "../components/ImagePanel"
 import LockPanel from "../components/LockPanel"
 import MarkdownPanel from "../components/MarkdownPanel"
-import MarkPanel from "../components/MarkPanel"
+import MarkPanel from "@/shared/watermark/MarkPanel"
 import PagePreview from "../components/PagePreview"
 import PagesPanel from "../components/PagesPanel"
 import SheetPanel from "../components/SheetPanel"
@@ -36,8 +36,8 @@ import { startPdfWorker } from "../lib/pdfWorker"
 import { keepWork, keptWork } from "../lib/session"
 import { DEFAULT_SETTINGS, planOverview, planSheets } from "../lib/sheet"
 import { DEFAULT_SPLIT, pagesByFile, partName, splitPages } from "../lib/split"
-import { useMark } from "../lib/useMark"
-import { chooseTask, DEFAULT_MARK } from "../lib/watermark"
+import { useMark } from "@/shared/watermark/useMark"
+import { chooseTask, DEFAULT_MARK } from "@/shared/watermark/watermark"
 
 const SAME_STEP = 1000 // ms; changes to one setting closer together than this are one undo step
 const NEW_WORK = {
@@ -289,7 +289,7 @@ export default function Workspace() {
   if (!files.length) return <StartScreen make={make} busy={busy} notices={notices} onMake={handleTask} onFiles={addFiles} />
 
   // The one that the task is about goes first
-  const markPanel = <MarkPanel settings={settings} onChange={changeSettings} />
+  const markPanel = <MarkPanel settings={settings} note="It shows who a file belongs to, but someone with a PDF editor can still remove it." onChange={changeSettings} />
   const lockPanel = (
     <LockPanel
       lock={lock}

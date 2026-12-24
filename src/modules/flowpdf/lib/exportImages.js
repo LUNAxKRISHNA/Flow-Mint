@@ -3,24 +3,37 @@ import { ExportError } from "@/shared/export/exportPages"
 import { createZip } from "@/shared/export/zip"
 import { download } from "@/shared/files/download"
 import { uniqueFilename } from "@/shared/files/filenames"
-import { markDrawer } from "@/shared/watermark/drawMark"
+import { drawingPainter, markDrawer } from "@/shared/watermark/drawMark"
 import { IMAGE_TYPES, imageSize } from "./images"
 import { seenSize } from "./sheet"
 
 const MOST_BYTES = 2 * 1024 ** 3 // well inside the 4 GB that a ZIP can hold
 
+/** Prepare what goes over the pages: added items, and a watermark. Same places as in the preview. */
+async function overlayDrawer(pages, mark) {
+  const drawings = pages.flatMap(({ items = [] }) => items.map((item) => item.drawing))
+  const [draw, drawMark] = await Promise.all([drawingPainter(drawings), markDrawer(mark)])
+  return (ctx, page, scale) => {
+    ctx.save()
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    page.items?.forEach((item) => draw(ctx, item.drawing, item))
+    ctx.restore()
+    drawMark(ctx, seenSize(page), scale)
+  }
+}
+
 /**
  * Draw every page as an image, then download it, or a ZIP if there are several. For `run` of `useExport`.
  *
  * @param {Object} options
- * @param {{ doc: Object, index: number, box: number[], rotation: number, name: string }[]} options.pages -
- *   `doc` is from pdfjs, and `name` is the filename without its extension
+ * @param {{ doc: Object, index: number, box: number[], rotation: number, items?: Object[], name: string }[]} options.pages -
+ *   `doc` is from pdfjs, `items` are from `placeItem`, and `name` is the filename without its extension
  * @param {{ type: keyof IMAGE_TYPES, dpi: number, mark: Object | null }} options.look
  * @param {string} options.zipName
  */
 export async function exportImages({ pages, look, zipName, onProgress, signal }) {
   signal.throwIfAborted()
-  const drawMark = await markDrawer(look.mark)
+  const drawOverlay = await overlayDrawer(pages, look.mark)
   const blobs = new Array(pages.length)
   const running = new Set()
   let next = 0
@@ -43,7 +56,7 @@ export async function exportImages({ pages, look, zipName, onProgress, signal })
         task = source.render({ canvas, viewport: source.getViewport({ scale, rotation: page.rotation }), intent: "print" })
         running.add(task)
         await task.promise
-        drawMark(canvas.getContext("2d"), seenSize(page), scale)
+        drawOverlay(canvas.getContext("2d"), page, scale)
         blobs[i] = await encoder.encode(canvas)
       } catch (err) {
         signal.throwIfAborted()

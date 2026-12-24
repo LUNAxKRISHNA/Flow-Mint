@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react"
-import { ArrowLeft, ArrowRight, RotateCw, Trash2 } from "lucide-react"
+import { ArrowLeft, ArrowRight, PenLine, RotateCw, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Group } from "@/shared/editor/controls"
 import FileDrop from "@/shared/files/FileDrop"
@@ -185,7 +185,8 @@ const PageTile = memo(function PageTile({ page, file, position, isSelected, isDr
         </span>
         <span className="mt-1.5 flex gap-1.5 text-[11px]">
           <span className="font-bold tabular-nums">{position + 1}</span>
-          <span className="truncate text-foreground/70">{file.name}</span>
+          <span className="min-w-0 flex-1 truncate text-foreground/70">{file.name}</span>
+          {page.items.length > 0 && <PenLine className="h-3.5 w-3.5 shrink-0" role="img" aria-label="Edited" />}
         </span>
       </button>
     </li>

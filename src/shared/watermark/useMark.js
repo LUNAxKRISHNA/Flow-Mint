@@ -18,7 +18,10 @@ export function useMark(settings) {
   const { mark, markText, markColor, markImage, markSize, markAngle, markOpacity, markPlace } = settings
   // `fontVersion` draws the text again once the font is there
   return useMemo(
-    () => readMark({ mark, markText, markColor, markImage, markSize, markAngle, markOpacity, markPlace }, (text) => outlineText(text, FONT, fontVersion)),
+    () => {
+      void fontVersion
+      return readMark({ mark, markText, markColor, markImage, markSize, markAngle, markOpacity, markPlace }, (text) => outlineText(text, FONT))
+    },
     [mark, markText, markColor, markImage, markSize, markAngle, markOpacity, markPlace, fontVersion]
   )
 }

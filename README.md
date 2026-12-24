@@ -86,7 +86,7 @@ Choose what the code holds, make it look like yours, and export it for a screen 
 
 Everyday jobs for PDFs and photos, on one page and without uploading them.
 
-![Four pages of a handout on one sheet, with cut lines](docs/images/flowpdf.webp)
+![A signature and a line of text added to a page in Edit PDF](docs/images/flowpdf-edit.webp)
 
 | Feature | Details |
 | --- | --- |

@@ -276,6 +276,8 @@ In a smaller copy, bookmarks are lost, and form fields can no longer be filled i
 
 ### Edit PDF
 
+![A signature and a line of text added to a page in Edit PDF](images/flowpdf-edit.webp)
+
 Go to a page with the arrows below it, then click **Text**, **Image**, or **Signature**. It appears in the middle of the page.
 
 | To | Do this |

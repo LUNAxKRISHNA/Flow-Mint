@@ -116,6 +116,9 @@ export async function createProject(project, templateImage) {
   })
 }
 
+/** Older projects do not name their tool. */
+const withTool = (project) => ({ tool: "flowgen", ...project })
+
 /**
  * Projects without their template image, most recently edited first.
  * @param {string} [tool] only the projects of this tool
@@ -125,7 +128,7 @@ export async function listProjects(tool) {
     projects.getAll().onsuccess = guard(finish)
   })
   return all
-    .map((project) => ({ tool: "flowgen", ...project })) // older projects do not name their tool
+    .map(withTool)
     .filter((project) => !tool || project.tool === tool)
     .sort((a, b) => b.updatedAt - a.updatedAt)
 }
@@ -135,7 +138,7 @@ export function getProject(id) {
   return transact("readonly", ({ projects, templates, guard, finish }) => {
     projects.get(id).onsuccess = guard((project) => {
       if (!project) return finish(null)
-      templates.get(id).onsuccess = guard((templateImage) => finish({ ...project, templateImage }))
+      templates.get(id).onsuccess = guard((templateImage) => finish({ ...withTool(project), templateImage }))
     })
   })
 }

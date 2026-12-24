@@ -1,15 +1,15 @@
 import * as m from "framer-motion/m"
 import { AnimatePresence, useReducedMotion } from "framer-motion"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { EXPORT_FORMATS } from "./formats"
 import { Zap, FileArchive, CheckCircle2, AlertCircle, X } from "lucide-react"
 
 /**
  * @param {Object} props
+ * @param {{ short: string }} props.format - One of the formats of the tool
+ * @param {boolean} props.isPdf        - True for a single PDF, false for a ZIP
  * @param {boolean} props.isOpen
  * @param {number}  props.current       - How many files are done
  * @param {number}  props.total         - Total files to generate
- * @param {keyof EXPORT_FORMATS} props.format
  * @param {boolean} props.isZipping     - True when putting the final file together
  * @param {boolean} props.isDone        - True when the file has been downloaded
  * @param {string|null} props.error     - Why the export stopped, or null
@@ -21,6 +21,7 @@ export default function GenerationProgress({
   current,
   total,
   format,
+  isPdf,
   isZipping,
   isDone,
   error,
@@ -31,17 +32,17 @@ export default function GenerationProgress({
   const pct = total > 0 ? Math.round((current / total) * 100) : 0
 
   const hasFailed = Boolean(error)
-  const { short } = EXPORT_FORMATS[format]
+  const { short } = format
   const isRunning = !isDone && !hasFailed
   const showLoops = isRunning && !isStill
 
   const statusLabel = hasFailed
     ? error
     : isDone
-    ? `Done. Your ${format === "combined-pdf" ? "PDF" : "ZIP"} is in your downloads.`
+    ? `Done. Your ${isPdf ? "PDF" : "ZIP"} is in your downloads.`
     : isZipping
     ? "Putting the file together…"
-    : `Making ${format === "combined-pdf" ? "page" : "file"} ${Math.min(current + 1, total)} of ${total}`
+    : `Making ${isPdf ? "page" : "file"} ${Math.min(current + 1, total)} of ${total}`
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={() => { if (!isRunning) onClose() }}>
@@ -179,7 +180,7 @@ export default function GenerationProgress({
                     {/* Stats row */}
                     <div className="grid grid-cols-3 gap-3 mt-6">
                       {[
-                        [format === "combined-pdf" ? "PAGES" : "FILES", isDone ? total : current],
+                        [isPdf ? "PAGES" : "FILES", isDone ? total : current],
                         ["TOTAL", total],
                         ["FORMAT", short],
                       ].map(([k, v]) => (

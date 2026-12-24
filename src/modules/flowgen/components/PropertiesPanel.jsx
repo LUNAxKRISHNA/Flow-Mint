@@ -3,7 +3,7 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { FONT_LIST } from "../lib/fonts"
+import FontOptions from "@/shared/editor/FontOptions"
 
 export default function PropertiesPanel({ placeholder, onPropertyChange, onDuplicate, onDelete, isOpen = false, onClose }) {
   // Shared sheet class: fixed bottom sheet on mobile, static sidebar on desktop
@@ -108,15 +108,7 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
                       onChange={(e) => onPropertyChange(placeholder.id, "fontFamily", e.target.value)}
                       className="flex h-8 w-full border border-input bg-background px-3 py-1 text-sm shadow-sm font-mono"
                     >
-                      {Array.from(new Set(FONT_LIST.map(f => f.category))).map(cat => (
-                        <optgroup key={cat} label={cat.toUpperCase()} className="text-[10px] tracking-widest bg-muted/50">
-                          {FONT_LIST.filter(f => f.category === cat).map(font => (
-                            <option key={font.name} value={font.name} style={{ fontFamily: font.name }}>
-                              {font.name}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
+                      <FontOptions />
                     </select>
                   </div>
 

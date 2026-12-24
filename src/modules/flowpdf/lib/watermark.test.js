@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 import { rect } from "@/shared/qr/path"
 import { planSheets, DEFAULT_SETTINGS } from "./sheet"
 import { makePdf, openInNode, readTexts, toFile } from "./testPdfs"
-import { DEFAULT_MARK, placeMark, readMark } from "./watermark"
+import { chooseTask, DEFAULT_MARK, placeMark, readMark } from "./watermark"
 import { writeParts } from "./writePages"
 import { writeSheets } from "./writeSheets"
 
@@ -18,6 +18,23 @@ describe("readMark", () => {
     expect(bar({ markText: "  " })).toBeNull()
     expect(bar({ mark: "none" })).toBeNull()
     expect(bar({ mark: "image" })).toBeNull()
+  })
+})
+
+describe("chooseTask", () => {
+  const settings = { make: "merge", ...DEFAULT_MARK }
+
+  it("starts with a watermark, and takes it away again if it was not changed", () => {
+    const chosen = { ...settings, ...chooseTask(settings, "watermark") }
+    expect(chosen.mark).toBe("text")
+    expect(chooseTask(chosen, "merge")).toEqual({ make: "merge", mark: "none" })
+    expect(chooseTask({ ...chosen, markText: "Draft" }, "merge").mark).toBe("text")
+  })
+
+  it("keeps a watermark that was added elsewhere", () => {
+    const own = { ...settings, mark: "text" }
+    expect(chooseTask(own, "split").mark).toBe("text")
+    expect(chooseTask({ ...own, mark: "image" }, "watermark").mark).toBe("image")
   })
 })
 

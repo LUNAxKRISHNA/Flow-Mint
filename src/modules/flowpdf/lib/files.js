@@ -35,6 +35,7 @@ async function isLimited(doc) {
  *   `id`, `name`, `blob`, `doc` from pdfjs, and `pages`: the visible area as `box`
  *   [left, bottom, right, top], and `rotate`, how far the file itself turns the page clockwise.
  *   A photo becomes a PDF with `isPhoto`, whose pages are choices for the same photo.
+ *   `isLimited` means that it asks programs not to print, change, or copy it.
  */
 export async function readFiles(files, used, onStep = () => {}, { open = openPdf, readPhoto: read = readPhoto, writePhoto }) {
   const added = []
@@ -63,11 +64,12 @@ export async function readFiles(files, used, onStep = () => {}, { open = openPdf
         const { view, rotate } = await doc.getPage(i + 1)
         return { box: [...view], rotate }
       }))
-      added.push({ id: crypto.randomUUID(), name: file.name, blob, doc, pages, isPhoto: photo })
+      const limited = !photo && await isLimited(doc)
+      added.push({ id: crypto.randomUUID(), name: file.name, blob, doc, pages, isPhoto: photo, isLimited: limited })
       total.files++
       total.pages += count
       total.bytes += blob.size
-      if (!photo && await isLimited(doc)) problem("limits printing, changing, or copying. The PDF you export will not.")
+      if (limited) problem("limits printing, changing, or copying. The PDF you export will not.")
     } catch (err) {
       doc?.loadingTask.destroy()
       if (err.reason === "locked") locked.push(file)

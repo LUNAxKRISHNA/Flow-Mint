@@ -3,6 +3,7 @@ import {
   concatTransformationMatrix, degrees, drawObject, popGraphicsState, pushGraphicsState,
 } from "@cantoo/pdf-lib"
 import { placeMatrix, seenSize } from "./sheet"
+import { shrinkPhotos } from "./shrinkPhotos"
 import { copying, finishPdf, name, newPdf, openSources, printedAnnotations } from "./source"
 import { storeMark } from "./writeMark"
 
@@ -54,11 +55,12 @@ function flattenFields(page) {
  *   in `files`, and `rotation` is clockwise, in degrees. A watermark also needs the `box`.
  * @param {{ name: string, blob: Blob, pageCount: number }[]} files
  * @param {(written: Uint8Array, part: number) => void} onPart
- * @param {{ mark?: Object, password?: string, onPage?: (done: number) => void }} [options] - `mark` is
- *   from `readMark`. `onPage` is told how many pages are copied, over all parts.
+ * @param {{ mark?: Object, password?: string, compress?: Object, onPage?: (done: number) => void }} [options] -
+ *   `mark` is from `readMark`, and `compress` is one of `COMPRESS_LEVELS`. `onPage` is told how many
+ *   pages are done, over all parts.
  * @throws {import("./source").SourceError} when a file cannot be used
  */
-export async function writeParts(parts, pages, files, onPart, { mark = null, password, onPage = () => {} } = {}) {
+export async function writeParts(parts, pages, files, onPart, { mark = null, password, compress = null, onPage = () => {} } = {}) {
   const sourceOf = openSources(files)
   const prepared = new Map() // source → its pages as they were, by reference
   let done = 0
@@ -105,8 +107,11 @@ export async function writeParts(parts, pages, files, onPart, { mark = null, pas
         added.setRotation(degrees(page.rotation))
         if (mark) stamp(added, page, drawMark)
       })
-      onPage(++done)
+      done++
+      if (!compress) onPage(done)
     }
+    // Nearly all of the time goes into the photos, so these count as the progress
+    if (compress) await shrinkPhotos(output, compress, (share) => onPage(done - part.length + Math.floor(share * part.length)))
     onPart(await finishPdf(output, password), partIndex)
   }
 }

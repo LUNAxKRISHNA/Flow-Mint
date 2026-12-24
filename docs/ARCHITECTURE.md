@@ -130,7 +130,7 @@ src/
 | `/flowcode` | Designs; goes to `/flowcode/new` when there are none | On demand |
 | `/flowcode/new` | Choosing what to make | On demand |
 | `/flowcode/:id` | Designer | On demand |
-| `/flowpdf` | Merge, split, and print sheets | On demand |
+| `/flowpdf` | Merge, split, compress, and print sheets | On demand |
 | `/setup` | Old address, redirects to `/flowgen/new` | |
 | `/editor` | Old address, redirects to `/flowgen` | |
 | `/docs` | Docs | On demand |
@@ -241,7 +241,7 @@ To change the shape of a saved project, handle older ones too: raise `DB_VERSION
 
 ## FlowPDF
 
-`Workspace.jsx` owns the state. Undo covers the pages and all settings together, including what to make. Nothing is stored; `session.js` keeps the state in memory while another page is open.
+`Workspace.jsx` owns the state. Undo covers the pages and all settings together, including what to do. Nothing is stored; `session.js` keeps the state in memory while another page is open.
 
 `planSheets` in `sheet.js` works out the place of every page, in pt from the top left. The preview and the export both use that plan, so they cannot differ.
 
@@ -253,6 +253,8 @@ To change the shape of a saved project, handle older ones too: raise `DB_VERSION
 - **A photo becomes a PDF when it is added**, so everything else treats it like one. It has two pages with the same picture, on A4 and in the shape of the photo, and `photoPage` chooses which one counts. The photo is redrawn first, which turns it upright and drops hidden details such as the location.
 - **A locked PDF is replaced by an unlocked copy.** Only the copy is kept, in memory, and the password is not kept at all. `removeLock` clears old tables that `@cantoo/pdf-lib` leaves behind, because they still call the copy encrypted.
 - **`placeMark` in `watermark.js`** places the watermark for the preview and the export. Its text is made of shapes, like captions in FlowCode, so every script works. Each PDF stores it once.
+- **Compressing, watermarking, and locking** keep every file its own PDF, with `pagesByFile`. They use the same export as a split.
+- **`shrinkPhotos.js` compresses** by drawing the photos again as smaller JPGs, just before a PDF is saved. The size it allows is for a photo that fills the longest page, whatever its size on the page. It skips kinds whose look could change, such as CMYK, masks, and inverted pictures. A file that would save less than 5% or 20 KB is given back unchanged, unless something else was changed too.
 - **A new password** is component state and not part of the undo history or the kept work. Files are encrypted with AES-256.
 - **Page images are drawn by `pdfjs-dist` on the page itself**, a few at a time, while workers turn them into PNG or JPG. Images over 16 million pixels are made smaller, because Safari cannot draw them.
 - **Every PDF export runs in a worker**, which is stopped when the user cancels.

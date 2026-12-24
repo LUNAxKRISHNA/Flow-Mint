@@ -5,9 +5,9 @@ export default {
   id: "flowpdf",
   number: "03",
   name: "FlowPDF",
-  description: "Merges PDFs and photos, splits PDFs, makes print sheets and images, and adds watermarks and passwords.",
+  description: "Merges PDFs and photos, splits PDFs, makes print sheets and images, compresses files, and adds watermarks and passwords.",
   category: "Prepare",
   icon: BookCopy,
-  words: "print sheet pages per sheet n-up handout cut combine pdf reorder rotate merge split join photo image picture convert jpg jpeg png watermark stamp password lock unlock protect encrypt",
+  words: "print sheet pages per sheet n-up handout cut combine pdf reorder rotate merge split join photo image picture convert jpg jpeg png watermark stamp password lock unlock protect encrypt compress smaller size reduce shrink",
   pages: [{ path: "/flowpdf", Page: lazy(() => import("./pages/Workspace")) }],
 }

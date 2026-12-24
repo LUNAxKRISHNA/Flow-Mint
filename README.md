@@ -63,12 +63,13 @@ FlowMint is a set of small tools that share one dashboard. FlowGen, FlowCode, an
 
 ### FlowPDF
 
-- **Merge:** PDFs and photos in one file, in any order
-- **Split:** one PDF per page, per range, or for every few pages
-- **Print sheets:** 2, 4, 6, or 9 pages on A4 or Letter, with margins, gaps, and cut lines
-- **Images:** every page as a PNG or JPG
-- **Watermark:** text in any script, or an image, on every page
-- **Passwords:** unlock a PDF whose password you know, or lock the one you export
+- **Merge PDFs:** PDFs and photos in one file, in any order
+- **Split PDF:** one PDF per page, per range, or for every few pages
+- **Multiple pages per sheet:** 2, 4, 6, or 9 pages on A4 or Letter, with margins, gaps, and cut lines
+- **PDF to images:** every page as a PNG or JPG
+- **Compress PDF:** smaller photos and scans, with text that stays sharp
+- **Add watermark:** text in any script, or an image, on every page
+- **Lock or unlock PDF:** add a password, or remove one you know
 - **Your order:** add several files, then move, turn, or remove pages
 - **Sharp results:** pages are copied, so text can still be selected
 - **Limits:** 50 files, 500 pages, and 200 MB at a time

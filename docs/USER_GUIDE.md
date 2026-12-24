@@ -170,14 +170,19 @@ Rows without content, and rows too long for a code, are listed and left out. The
 
 ## PDFs with FlowPDF
 
-Click **Tools**, then **FlowPDF**. Choose what to make, and add PDFs or photos, such as the [sample handout](../examples/print-handout.pdf). You can change what to make at any time, under **Make**.
+Click **Tools**, then **FlowPDF**. Choose what to do, and add PDFs or photos, such as the [sample handout](../examples/print-handout.pdf). You can change it at any time, under **What to do**.
 
 | Choice | What you get |
 | --- | --- |
-| **Merge** | One PDF with all pages in your list. With a single file, use it to move, turn, or remove pages |
-| **Split** | Several PDFs, in a ZIP |
-| **Print sheets** | One PDF with several pages on each sheet of paper, for handouts, cards, or saving paper. Called **Sheets** under **Make** |
-| **Images** | Every page as a PNG or JPG, in a ZIP if there are several |
+| **Merge PDFs** | One PDF with all pages in your list. With a single file, use it to move, turn, or remove pages |
+| **Split PDF** | Several PDFs, in a ZIP |
+| **Multiple pages per sheet** | One PDF with several pages on each sheet of paper, for handouts, cards, or saving paper |
+| **PDF to images** | Every page as a PNG or JPG, in a ZIP if there are several |
+| **Compress PDF** | Your PDFs with smaller photos and scans |
+| **Add watermark** | Your PDFs with text or a logo on every page |
+| **Lock or unlock PDF** | Your PDFs with a new password, or without the old one |
+
+With the last three, every file you add stays its own PDF. Several come in a ZIP. You can also add a watermark or password while you merge, split, or put pages on a sheet.
 
 You can add up to 50 files, with 500 pages and 200 MB in total. A photo counts as one page. A file that cannot be used is named in a yellow box, and the others are still added.
 
@@ -209,7 +214,7 @@ If a PDF needs a password, FlowPDF asks for it once and then works with an unloc
 
 Some PDFs open for everyone, but limit printing, changing, or copying. A message names them, because the PDF you export has no such limits.
 
-### Split
+### Split PDF
 
 - **Each page.** One PDF for every page.
 - **Ranges.** Type the pages of each file, such as `1-3, 4-6`. Every comma starts a new file, and `7-` means from page 7 to the end. Pages you do not name are left out.
@@ -227,7 +232,7 @@ Pages are copied, so text, pictures, size, and links to websites stay the same. 
 - Links to another page work only if that page is in the same file.
 - Bookmarks and attached files are not copied, and digital signatures are no longer valid.
 
-### Images
+### PDF to images
 
 Every page in your list becomes one image, as you see it in the preview. Remove the pages you do not need first.
 
@@ -236,20 +241,34 @@ Every page in your list becomes one image, as you see it in the preview. Remove 
 
 Very large pages, such as posters, are limited to 16 million pixels. Text in an image cannot be selected, and an image cannot have a password.
 
+### Compress PDF
+
+Makes the photos and scans in a PDF smaller. Text and drawings stay sharp, and text can still be selected.
+
+| Photo quality | Good for |
+| --- | --- |
+| **Sharp** | Printing |
+| **Balanced** | Reading and sharing |
+| **Smallest** | Sending when size matters most. Photos lose some detail. |
+
+You see the size before and after once the export is done. If a PDF would hardly get smaller, you get it back unchanged. This is common when it has only text. Photos in print colours (CMYK) and black-and-white scans also stay as they are.
+
+In a smaller copy, bookmarks are lost, and form fields can no longer be filled in. The smaller photos cannot be made sharp again, so keep the original.
+
 ### Watermark
 
-Under **Watermark**, choose **Text** or **Image**, then set the position, size, angle, and strength. It goes on every page, and works with every choice under **Make**. Text can be in any script. A PNG image with a transparent background works best.
+Under **Watermark**, choose **Text** or **Image**, then set the position, size, angle, and strength. It goes on every page, and works with every choice under **What to do**. Text can be in any script. A PNG image with a transparent background works best.
 
 A watermark shows who a file belongs to, but someone with a PDF editor can still remove it.
 
 ### Password
 
-Tick **Lock with a password** and type a new password twice. The exported PDF then opens only with that password. This is not available for images. After splitting, every PDF gets the same one.
+Tick **Lock with a password** and type a new password twice. The exported PDF then opens only with that password. This is not available for images. If you export several PDFs, they all get the same one.
 
 > [!WARNING]
 > FlowMint does not save the password and cannot recover it. Keep a copy of the PDF without a password.
 
-### Print sheets
+### Multiple pages per sheet
 
 ![Four pages of a handout on one sheet, with cut lines](images/flowpdf.webp)
 

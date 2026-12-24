@@ -33,6 +33,13 @@ export function splitPages(count, { splitBy, ranges, every }) {
   return { parts, error: null, unused: count - new Set(parts.flat()).size }
 }
 
+/** The pages of each file together, so that every file stays its own PDF. */
+export function pagesByFile(pages) {
+  const parts = new Map()
+  pages.forEach(({ fileId }, i) => parts.set(fileId, [...(parts.get(fileId) ?? []), i]))
+  return [...parts.values()]
+}
+
 /** "notes-page-03" or "notes-pages-04-06". The zeros keep files in order in a folder. */
 export function partName(base, part, count) {
   const number = (index) => String(index + 1).padStart(String(count).length, "0")

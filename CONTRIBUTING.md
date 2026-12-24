@@ -64,8 +64,9 @@ After changing FlowPDF, use `print-handout.pdf`:
 3. Merge it with a second PDF, then split it by page, by ranges, and every few pages. Check the pages in each file.
 4. Add a photo from a phone, and try both page sizes. Add a watermark, and compare the export with the preview.
 5. Save the pages as PNG and JPG, with pages of different sizes and directions.
-6. Export with a password, then add that file again. A wrong password should show a message, and the right one should add the file.
-7. Visit another page and come back. The work should still be there. Closing the tab should ask first.
+6. Compress a PDF with photos at each level. Colours and direction should stay the same, and the size shown should match the file. A PDF with only text should come back unchanged.
+7. Export with a password, then add that file again. A wrong password should show a message, and the right one should add the file.
+8. Visit another page and come back. The work should still be there. Closing the tab should ask first.
 
 ## Common changes
 

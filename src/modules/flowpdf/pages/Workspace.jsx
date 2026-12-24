@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { ArrowLeft, Files, Images, LayoutGrid, Play, Redo2, Scissors, Undo2 } from "lucide-react"
+import { ArrowLeft, Files, Images, LayoutGrid, LockKeyhole, Minimize2, Play, Redo2, Scissors, Stamp, Undo2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Choice, Group } from "@/shared/editor/controls"
 import { historyReducer, startHistory } from "@/shared/editor/history"
@@ -13,6 +13,7 @@ import FileDrop from "@/shared/files/FileDrop"
 import PageHeader from "@/shared/page/PageHeader"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 import WarningNote from "@/shared/page/WarningNote"
+import CompressPanel from "../components/CompressPanel"
 import ImagePanel from "../components/ImagePanel"
 import LockPanel from "../components/LockPanel"
 import MarkPanel from "../components/MarkPanel"
@@ -21,6 +22,7 @@ import PagesPanel from "../components/PagesPanel"
 import SheetPanel from "../components/SheetPanel"
 import SplitPanel from "../components/SplitPanel"
 import UnlockForm from "../components/UnlockForm"
+import { COMPRESS_LEVELS, DEFAULT_COMPRESS } from "../lib/compress"
 import { exportImages } from "../lib/exportImages"
 import { exportPdfs } from "../lib/exportPdfs"
 import { ACCEPT, readFiles, usage } from "../lib/files"
@@ -30,25 +32,27 @@ import { movePage, pagesOf, turnPages } from "../lib/pages"
 import { startPdfWorker } from "../lib/pdfWorker"
 import { keepWork, keptWork } from "../lib/session"
 import { DEFAULT_SETTINGS, planOverview, planSheets } from "../lib/sheet"
-import { DEFAULT_SPLIT, partName, splitPages } from "../lib/split"
+import { DEFAULT_SPLIT, pagesByFile, partName, splitPages } from "../lib/split"
 import { useMark } from "../lib/useMark"
-import { DEFAULT_MARK } from "../lib/watermark"
+import { chooseTask, DEFAULT_MARK } from "../lib/watermark"
 
 const SAME_STEP = 1000 // ms; changes to one setting closer together than this are one undo step
 const NEW_WORK = {
   files: [],
-  history: startHistory({ pages: [], settings: { make: "merge", photoPage: "a4", ...DEFAULT_SETTINGS, ...DEFAULT_SPLIT, ...DEFAULT_IMAGES, ...DEFAULT_MARK } }),
+  history: startHistory({ pages: [], settings: { make: "merge", photoPage: "a4", ...DEFAULT_SETTINGS, ...DEFAULT_SPLIT, ...DEFAULT_IMAGES, ...DEFAULT_COMPRESS, ...DEFAULT_MARK } }),
   exported: null,
 }
 
-/** What the tool can make. `noun` is what the preview goes through. */
+/** What the tool can do. `noun` is what the preview goes through. */
 const TASKS = {
-  merge: { label: "Merge", title: "Merge PDFs", detail: "Join PDFs and photos into one PDF, in any order", icon: Files, noun: "page" },
-  split: { label: "Split", title: "Split a PDF", detail: "Make several PDFs from the pages", icon: Scissors, noun: "file" },
-  sheets: { label: "Print sheets", short: "Sheets", title: "Print sheets", detail: "Put several pages on each sheet of paper", icon: LayoutGrid, noun: "sheet" },
-  images: { label: "Images", title: "PDF to images", detail: "Save every page as a PNG or JPG", icon: Images, noun: "image" },
+  merge: { title: "Merge PDFs", detail: "Join PDFs and photos into one PDF, in any order", icon: Files, noun: "page" },
+  split: { title: "Split PDF", detail: "Turn pages or ranges into separate PDFs", icon: Scissors, noun: "file" },
+  sheets: { title: "Multiple pages per sheet", detail: "Fit 2, 4, 6, or 9 pages on one sheet to print", icon: LayoutGrid, noun: "sheet" },
+  images: { title: "PDF to images", detail: "Save every page as a JPG or PNG", icon: Images, noun: "image" },
+  compress: { title: "Compress PDF", detail: "Make files with photos or scans smaller", icon: Minimize2, noun: "file" },
+  watermark: { title: "Add watermark", detail: "Put text or a logo on every page", icon: Stamp, noun: "file" },
+  password: { title: "Lock or unlock PDF", detail: "Add a password, or remove one you know", icon: LockKeyhole, noun: "file" },
 }
-const TASK_NAMES = Object.fromEntries(Object.entries(TASKS).map(([key, { label, short }]) => [key, short ?? label]))
 /** `index` is the page in the PDF that `writePhoto` makes. */
 const PHOTO_PAGES = { a4: { label: "A4", index: 0 }, own: { label: "Shape of the photo", index: 1 } }
 const PHOTO_PAGE_NAMES = Object.fromEntries(Object.entries(PHOTO_PAGES).map(([key, { label }]) => [key, label]))
@@ -92,15 +96,17 @@ export default function Workspace() {
   const undo = () => dispatch({ type: "undo" })
   const redo = () => dispatch({ type: "redo" })
 
-  const addFiles = async (list) => {
+  const handleTask = (value) => changeSettings(chooseTask(settings, value))
+
+  const addFiles = async (list, isUnlocked = false) => {
     setBusy("Opening the files")
     setProblems([])
     let worker = null // started for the first photo, and used for all of them
-    const writePhoto = (photo) => (worker ??= startPdfWorker()).run({ photo })
+    const writePhoto = async (photo) => (await (worker ??= startPdfWorker()).run({ photo })).blob
     const result = await readFiles(list, usage(files, pages), setBusy, { writePhoto })
     worker?.close()
     if (result.added.length) {
-      setFiles((prev) => [...prev, ...result.added])
+      setFiles((prev) => [...prev, ...result.added.map((file) => ({ ...file, isUnlocked }))])
       changePages((prev) => [...prev, ...result.added.flatMap(pagesOf)])
     }
     setProblems(result.problems)
@@ -113,9 +119,9 @@ export default function Workspace() {
     setBusy(`Unlocking ${file.name}`)
     const worker = startPdfWorker()
     try {
-      const blob = await worker.run({ unlock: { blob: file, password } })
+      const { blob } = await worker.run({ unlock: { blob: file, password } })
       setLocked((prev) => prev.filter((other) => other !== file))
-      await addFiles([new File([blob], file.name, { type: "application/pdf" })])
+      await addFiles([new File([blob], file.name, { type: "application/pdf" })], true)
       return null
     } catch (err) {
       return err instanceof ExportError ? err.message : "This file could not be unlocked. Try again."
@@ -137,7 +143,7 @@ export default function Workspace() {
     changePages((prev) => prev.filter((page) => !matches(page)))
   }
 
-  // ── What to make ─────────────────────────────────────────────────────
+  // ── What to export ───────────────────────────────────────────────────
   const filesById = useMemo(() => new Map(files.map((file) => [file.id, file])), [files])
   const shownPages = useMemo(() => pages.map((page) => {
     const file = filesById.get(page.fileId)
@@ -150,11 +156,13 @@ export default function Workspace() {
   const plan = useMemo(() => (make === "sheets" && shownPages.length ? planSheets(shownPages, settings) : null), [make, shownPages, settings])
   const splitResult = useMemo(() => splitPages(shownPages.length, settings), [shownPages.length, settings])
 
+  const staysApart = ["compress", "watermark", "password"].includes(make) // every file becomes its own PDF
   // The pages behind every step of the preview: a sheet, a page, or a file
   const views = useMemo(() => {
     if (make === "sheets") return plan?.sheets.map((places) => places.map(({ page }) => page)) ?? []
-    return make === "split" ? splitResult.parts : shownPages.map((_, i) => [i])
-  }, [make, plan, splitResult, shownPages])
+    if (make === "split") return splitResult.parts
+    return staysApart ? pagesByFile(shownPages) : shownPages.map((_, i) => [i])
+  }, [make, staysApart, plan, splitResult, shownPages])
   const viewCount = views.length
   const viewIndex = Math.min(viewNumber, Math.max(0, viewCount - 1))
   const overviewPages = useMemo(() => (make === "sheets" ? [] : (views[viewIndex] ?? []).map((i) => shownPages[i])), [make, views, viewIndex, shownPages])
@@ -171,7 +179,7 @@ export default function Workspace() {
   }, [pages, views])
 
   const isImages = make === "images"
-  const isZip = (make === "split" || isImages) && viewCount > 1
+  const isZip = (make === "split" || staysApart || isImages) && viewCount > 1
   const nameOf = (page) => filesById.get(page.fileId).name.replace(/\.(pdf|jpe?g|png|webp|gif|bmp|avif|hei[cf])$/i, "")
   const handleExport = () => {
     if (!viewCount) return
@@ -207,14 +215,31 @@ export default function Workspace() {
       job.plan = plan
       filename = `${name}-sheets.pdf`
     } else {
-      job.parts = make === "split" ? views : [shownPages.map((_, i) => i)]
-      job.names = job.parts.map((part) => partName(nameOf(pages[part[0]]), part, pages.length))
-      if (make === "split") filename = isZip ? `${name}-split.zip` : `${job.names[0]}.pdf`
+      const ending = (page) => {
+        if (make === "compress") return "compressed"
+        if (make === "watermark") return mark ? "watermarked" : "edited"
+        return lock.isOn ? "locked" : filesById.get(page.fileId).isUnlocked ? "unlocked" : "edited"
+      }
+      job.parts = make === "merge" ? [shownPages.map((_, i) => i)] : views
+      job.names = job.parts.map(([first, ...others]) => (staysApart
+        ? `${nameOf(pages[first])}-${ending(pages[first])}`
+        : partName(nameOf(pages[first]), [first, ...others], pages.length)))
+      if (make === "compress") {
+        job.compress = COMPRESS_LEVELS[settings.compressLevel]
+        // Without other changes, the file itself is used if it is already small
+        job.originals = views.map((part) => {
+          const file = filesById.get(pages[part[0]].fileId)
+          const isWhole = part.length === file.pages.length && part.every((page, i) => pages[page].index === i && !pages[page].turn)
+          return isWhole && !file.isPhoto && !file.isLimited && !mark && !lock.isOn ? positions.get(file.id) : null
+        })
+      }
+      if (make !== "merge") filename = isZip ? `${name}-${staysApart ? ending(pages[0]) : "split"}.zip` : `${job.names[0]}.pdf`
     }
-    // A single file from a split counts its pages, like a merge
-    run(make === "split" && !isZip ? views[0].length : viewCount, async (control) => {
-      await exportPdfs({ job, filename, ...control })
+    // A single file counts its pages, like a merge
+    run((make === "split" || staysApart) && !isZip ? views[0].length : viewCount, async (control) => {
+      const note = await exportPdfs({ job, filename, ...control })
       setExported(present)
+      return note
     })
   }
 
@@ -245,8 +270,21 @@ export default function Workspace() {
       {problems.length > 0 && <WarningNote><ul className="space-y-1 break-words text-xs">{problems.map((text) => <li key={text}>{text}</li>)}</ul></WarningNote>}
     </div>
   )
-  if (!files.length) return <StartScreen make={make} busy={busy} notices={notices} onMake={(value) => changeSettings({ make: value })} onFiles={addFiles} />
+  if (!files.length) return <StartScreen make={make} busy={busy} notices={notices} onMake={handleTask} onFiles={addFiles} />
 
+  // The one that the task is about goes first
+  const markPanel = <MarkPanel settings={settings} onChange={changeSettings} />
+  const lockPanel = (
+    <LockPanel
+      lock={lock}
+      error={lockTried ? lockError(lock) : null}
+      isSplit={isZip}
+      onChange={(changes) => {
+        setLockTried(false)
+        setLock((prev) => ({ ...prev, ...changes }))
+      }}
+    />
+  )
   const undoButtons = (
     <>
       <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Undo" disabled={!history.past.length} onClick={undo}><Undo2 /></Button>
@@ -316,9 +354,19 @@ export default function Workspace() {
 
         <aside aria-label="Settings" className={`${panelClass("settings")} md:border-l lg:order-3 border-foreground/20`}>
           <div className="border-b border-foreground/15 p-4">
-            <Choice label="Make" options={TASK_NAMES} value={make} onChange={(value) => changeSettings({ make: value })} />
+            <TaskChoice make={make} onMake={handleTask} />
           </div>
           {make === "merge" && <p className="p-4 text-xs leading-relaxed text-foreground/70">All pages in your list become one PDF, in the same order and at their own size.</p>}
+          {make === "compress" && <CompressPanel level={settings.compressLevel} onChange={changeSettings} />}
+          {make === "watermark" && markPanel}
+          {make === "password" && (
+            <>
+              {lockPanel}
+              <p className="border-t border-foreground/15 p-4 text-xs leading-relaxed text-foreground/70">
+                To <strong>unlock</strong> a PDF, add it, type its password, and export it without a new one.
+              </p>
+            </>
+          )}
           {make === "split" && <SplitPanel split={settings} result={splitResult} onChange={changeSettings} />}
           {make === "sheets" && <SheetPanel settings={settings} onChange={changeSettings} />}
           {isImages && <ImagePanel settings={settings} page={shownPages[viewIndex]} onChange={changeSettings} />}
@@ -328,8 +376,8 @@ export default function Workspace() {
                 <Choice label="Page size" options={PHOTO_PAGE_NAMES} value={settings.photoPage} onChange={(photoPage) => changeSettings({ photoPage })} />
               </Group>
             )}
-            <MarkPanel settings={settings} onChange={changeSettings} />
-            {!isImages && <LockPanel lock={lock} error={lockTried ? lockError(lock) : null} isSplit={isZip} onChange={(changes) => { setLockTried(false); setLock((prev) => ({ ...prev, ...changes })) }} />}
+            {make !== "watermark" && markPanel}
+            {!isImages && make !== "password" && lockPanel}
           </div>
         </aside>
       </main>
@@ -339,15 +387,38 @@ export default function Workspace() {
   )
 }
 
+/** The same choice as on the start screen, small enough for the settings. */
+function TaskChoice({ make, onMake }) {
+  return (
+    <div className="space-y-1.5">
+      <span className="text-xs font-medium">What to do</span>
+      <div role="group" aria-label="What to do" className="grid grid-cols-2 gap-2">
+        {Object.entries(TASKS).map(([key, { title, icon: Icon }]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={make === key}
+            onClick={() => onMake(key)}
+            className="flex min-h-12 items-center gap-2 rounded-sm border border-foreground/30 bg-card px-2.5 py-2 text-left text-xs leading-tight hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-primary/25 aria-pressed:font-bold"
+          >
+            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            {title}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function StartScreen({ make, busy, notices, onMake, onFiles }) {
   return (
     <main className="min-h-screen system-grid pt-28 pb-16">
       <div className="mx-auto max-w-5xl px-6 md:px-12">
         <PageHeader label="03 — FlowPDF" title="Sort out" accent="your PDFs.">
-          Choose what to make, then add your files. You can change this later, and add a watermark or password.
+          Choose what to do, then add your files. You can change this later.
         </PageHeader>
-        <div role="group" aria-label="What to make" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {Object.entries(TASKS).map(([key, { label, detail, icon: Icon }]) => (
+        <div role="group" aria-label="What to do" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {Object.entries(TASKS).map(([key, { title, detail, icon: Icon }]) => (
             <button
               key={key}
               type="button"
@@ -357,7 +428,7 @@ function StartScreen({ make, busy, notices, onMake, onFiles }) {
             >
               <Icon className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>
-                <span className="block font-bold tracking-tight">{label}</span>
+                <span className="block font-bold tracking-tight">{title}</span>
                 <span className="mt-0.5 block text-sm leading-snug text-foreground/70">{detail}</span>
               </span>
             </button>

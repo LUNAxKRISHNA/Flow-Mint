@@ -14,6 +14,7 @@ import { Zap, FileArchive, CheckCircle2, AlertCircle, X } from "lucide-react"
  * @param {boolean} props.isZipping     - True when putting the final file together
  * @param {boolean} props.isDone        - True when the file has been downloaded
  * @param {string|null} props.error     - Why the export stopped, or null
+ * @param {string|null} [props.note]    - More about the result, shown when done
  * @param {() => void} props.onCancel   - Only active while running
  * @param {() => void} props.onClose    - Only active after done or failed
  */
@@ -27,6 +28,7 @@ export default function GenerationProgress({
   isZipping,
   isDone,
   error,
+  note,
   onCancel,
   onClose,
 }) {
@@ -178,6 +180,7 @@ export default function GenerationProgress({
                     >
                       {statusLabel}
                     </p>
+                    {isDone && note && <p role="status" className="mt-2 text-sm text-white/80">{note}</p>}
 
                     {/* Stats row */}
                     <div className="grid grid-cols-3 gap-3 mt-6">

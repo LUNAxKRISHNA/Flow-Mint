@@ -6,6 +6,16 @@ export const DEFAULT_MARK = {
   markSize: 70, markAngle: 45, markOpacity: 25, markPlace: "middle",
 }
 
+/**
+ * What changes when the user chooses another task. Adding a watermark starts with one, and leaving
+ * again without changing it takes it away.
+ */
+export function chooseTask(settings, make) {
+  if (make === "watermark") return { make, mark: settings.mark === "none" ? "text" : settings.mark }
+  const isUntouched = Object.entries(DEFAULT_MARK).every(([key, value]) => settings[key] === (key === "mark" ? "text" : value))
+  return { make, mark: settings.make === "watermark" && isUntouched ? "none" : settings.mark }
+}
+
 const UNITS = 100 // per text size, so that rounded coordinates are fine enough
 const EDGE = 0.04 // of the shorter side, kept free around the watermark
 

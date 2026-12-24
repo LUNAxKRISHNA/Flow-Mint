@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { DEFAULT_SPLIT, partName, splitPages } from "./split"
+import { DEFAULT_SPLIT, pagesByFile, partName, splitPages } from "./split"
 
 const split = (count, settings) => splitPages(count, { ...DEFAULT_SPLIT, ...settings })
 const ranges = (text, count = 8) => split(count, { splitBy: "ranges", ranges: text })
@@ -29,4 +29,10 @@ describe("splitPages", () => {
 it("names files so that they sort in order", () => {
   expect(partName("notes", [2], 120)).toBe("notes-page-003")
   expect(partName("notes", [3, 4, 5], 9)).toBe("notes-pages-4-6")
+})
+
+it("keeps the pages of each file together, in the order of the list", () => {
+  const pages = ["a", "b", "a", "c", "b"].map((fileId) => ({ fileId }))
+  expect(pagesByFile(pages)).toEqual([[0, 2], [1, 4], [3]])
+  expect(pagesByFile([])).toEqual([])
 })

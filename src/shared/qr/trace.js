@@ -43,23 +43,30 @@ export function traceOutline(alpha, width, height, tolerance = 0.08) {
   }
 
   for (let y = 0; y < height - 1; y++) {
+    let left = alpha(0, y)
+    let leftBelow = alpha(0, y + 1)
     for (let x = 0; x < width - 1; x++) {
-      const [tl, tr, bl, br] = [alpha(x, y), alpha(x + 1, y), alpha(x, y + 1), alpha(x + 1, y + 1)]
+      const tl = left
+      const bl = leftBelow
+      const tr = (left = alpha(x + 1, y))
+      const br = (leftBelow = alpha(x + 1, y + 1))
+      const isIn = tl > HALF
+      // Nearly every square ends here, so nothing is created before it
+      if (tr > HALF === isIn && br > HALF === isIn && bl > HALF === isIn) continue
       const inside = [tl, tr, br, bl].map((value) => value > HALF)
-      if (inside.every((value) => value === inside[0])) continue
 
       // Crossings on the top, right, bottom, and left of this square between four pixels
       const at = (key, px, py) => { position.set(key, [px, py]); return key }
-      const top = inside[0] !== inside[1] && at(`h${x},${y}`, x + between(tl, tr), y)
-      const right = inside[1] !== inside[2] && at(`v${x + 1},${y}`, x + 1, y + between(tr, br))
-      const bottom = inside[3] !== inside[2] && at(`h${x},${y + 1}`, x + between(bl, br), y + 1)
-      const left = inside[0] !== inside[3] && at(`v${x},${y}`, x, y + between(tl, bl))
+      const atTop = inside[0] !== inside[1] && at(`h${x},${y}`, x + between(tl, tr), y)
+      const atRight = inside[1] !== inside[2] && at(`v${x + 1},${y}`, x + 1, y + between(tr, br))
+      const atBottom = inside[3] !== inside[2] && at(`h${x},${y + 1}`, x + between(bl, br), y + 1)
+      const atLeft = inside[0] !== inside[3] && at(`v${x},${y}`, x, y + between(tl, bl))
 
-      if (top && right && bottom && left) {
+      if (atTop && atRight && atBottom && atLeft) {
         const isJoined = tl + tr + bl + br > 4 * HALF === inside[0]
-        if (isJoined) { join(top, right); join(bottom, left) } else { join(top, left); join(bottom, right) }
+        if (isJoined) { join(atTop, atRight); join(atBottom, atLeft) } else { join(atTop, atLeft); join(atBottom, atRight) }
       } else {
-        join(...[top, right, bottom, left].filter(Boolean))
+        join(...[atTop, atRight, atBottom, atLeft].filter(Boolean))
       }
     }
   }

@@ -84,7 +84,7 @@ They know spreadsheets but not design software, and often work on an ordinary la
 
 ## Known problems
 
-Not checked yet: FlowCode with real phones, on screen and on paper (**C-M2**), and any tool in Firefox and Safari.
+Not checked yet: FlowCode with real phones, on screen and on paper (**C-M2**), and any tool in Safari itself. Its engine, WebKit, was tested on Windows, where the page sometimes crashed after several 500-row exports in a row. The cause is not known.
 
 These problems were found and fixed on 23 December 2026. B1 to B5 are in [pull request 14](https://github.com/LUNAxKRISHNA/Flow-Mint/pull/14).
 
@@ -426,7 +426,7 @@ The proposed FlowGen features can go between any of these steps. After F11, the 
 | **Speed** | The page responds while exporting. Large libraries load only when needed. |
 | **Access** | All actions work with a keyboard, and essential text has a contrast of at least 4.5. |
 | **Devices** | The full flow works at 360 px wide and up. |
-| **Browsers** | Current Chrome, Edge, Firefox, and Safari. Firefox, Safari, and real phones have not been tested yet. |
+| **Browsers** | Current Chrome, Edge, Firefox, and Safari. Edge and Firefox are tested, and Safari only through its engine, WebKit. Real phones have not been tested yet. |
 
 These are targets. [Known problems](#known-problems) lists where they are not met.
 

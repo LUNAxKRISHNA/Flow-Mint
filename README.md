@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://k-flowmint.vercel.app/"><img src="docs/images/banner.webp" alt="FlowMint. One design. Every name. Certificates, badges, and QR codes for everyone on your list, made in your browser." width="100%"></a>
+<a href="https://k-flowmint.vercel.app/"><img src="docs/images/banner.webp" alt="FlowMint. Paperwork, done in bulk. Make certificates and QR codes from a list. Merge, split, and compress PDFs." width="100%"></a>
 
 ### Documents and QR codes in bulk, entirely in your browser
 
@@ -12,16 +12,17 @@
 [![Vite 8](https://img.shields.io/badge/Vite-8-39FF14?logo=vite&logoColor=white&labelColor=0a0a0a)](https://vite.dev/)
 [![Tailwind CSS 3](https://img.shields.io/badge/Tailwind_CSS-3-39FF14?logo=tailwindcss&logoColor=white&labelColor=0a0a0a)](https://tailwindcss.com/)
 
-[FlowGen](#flowgen) · [FlowCode](#flowcode) · [Getting started](#getting-started) · [Documentation](#documentation) · [Contributing](#contributing)
+[FlowGen](#flowgen) · [FlowCode](#flowcode) · [FlowPDF](#flowpdf) · [Getting started](#getting-started) · [Documentation](#documentation) · [Contributing](#contributing)
 
 </div>
 
-FlowMint is a set of small tools for repetitive document work. Two are ready today:
+FlowMint is a set of small tools for repetitive document work. Three are ready today:
 
 | | Tool | What it makes |
 | :---: | --- | --- |
 | **01** | [**FlowGen**](#flowgen) | Certificates, badges, letters, and invitations, one for every row of a CSV |
 | **02** | [**FlowCode**](#flowcode) | QR codes in your own style, one at a time or one for every row of a CSV |
+| **03** | [**FlowPDF**](#flowpdf) | Merged, split, compressed, and locked PDFs, print sheets, page images, and Markdown |
 
 > [!NOTE]
 > **Your files stay with you.** There is no account and no backend. Designs and data are processed on your own device and are never uploaded.
@@ -81,9 +82,29 @@ Choose what the code holds, make it look like yours, and export it for a screen 
 
 ![Six QR codes in one style, made from the sample list of ticket links](docs/images/flowcode-output.webp)
 
+## FlowPDF
+
+Everyday jobs for PDFs and photos, on one page and without uploading them.
+
+![A signature and a line of text added to a page in Edit PDF](docs/images/flowpdf-edit.webp)
+
+| Feature | Details |
+| --- | --- |
+| **Merge PDFs** | PDFs and photos in one file, in any order |
+| **Split PDF** | One PDF per page, per range, or for every few pages |
+| **PDF to images** | Every page as a PNG or JPG |
+| **Compress PDF** | Smaller photos and scans, with text that stays sharp |
+| **Multiple pages per sheet** | 2, 4, 6, or 9 pages on A4 or Letter, with margins, gaps, and cut lines |
+| **Lock or unlock PDF** | Add a password, or remove one you know |
+| **Edit PDF** | Add text, images, and a drawn or photographed signature to any page |
+| **PDF to Markdown** | The text with headings, lists, and simple tables, for notes and AI tools |
+| **Add watermark** | Text in any script, or an image, on every page |
+| **Your order** | Add several files, then move, turn, or remove pages |
+| **Limits** | 50 files, 500 pages, and 200 MB at a time |
+
 ## Coming soon
 
-![Three blurred cards labelled Coming soon](docs/images/coming-soon.webp)
+![Two blurred cards labelled Coming soon](docs/images/coming-soon.webp)
 
 More tools are on the way, and they will work the same way: no upload and no account.
 
@@ -104,7 +125,7 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 
 **FlowGen:** 12 certificates
 
-1. Click **Start with a design** and upload [`certificate-template.png`](examples/certificate-template.png).
+1. Click **Make certificates** and upload [`certificate-template.png`](examples/certificate-template.png).
 2. Click the **T** button to add a field, and name it `Name`. Repeat for `Course`, `Date`, and `Certificate ID`, dragging each into place.
 3. Click the database button and upload [`certificate-data.csv`](examples/certificate-data.csv). The columns are mapped for you.
 4. Click **Done**, choose **PDF** or **PNG**, then click **Generate**.
@@ -116,20 +137,26 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 3. Pick your colours and shapes, and use the arrows to look through the codes.
 4. Choose **PNG**, **SVG**, or **PDF**, then click **Export**.
 
+**FlowPDF:** 8 pages on 2 sheets
+
+1. Click **Tools**, then **FlowPDF**, and choose **Multiple pages per sheet**.
+2. Add [`print-handout.pdf`](examples/print-handout.pdf), and choose **4** pages per sheet.
+3. Turn on the cut lines if you like, then click **Export**.
+
 ## Tech stack
 
 | Area | Tools |
 | --- | --- |
 | Application | React 19, React Router 7, Vite 8 |
 | Interface | Tailwind CSS 3, Radix UI, Framer Motion, Lucide |
-| Documents | Canvas API, `pdfjs-dist`, `papaparse`, `uqr`; PDF and ZIP files are written by built-in code |
+| Documents | Canvas API, `pdfjs-dist`, `@cantoo/pdf-lib`, `papaparse`, `uqr`; other PDF files and ZIP files are written by built-in code |
 | Hosting | Vercel, with Vercel Web Analytics |
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
-| [User guide](docs/USER_GUIDE.md) | Making documents and QR codes, and troubleshooting |
+| [User guide](docs/USER_GUIDE.md) | Making documents and QR codes, working with PDFs, and troubleshooting |
 | [Architecture](docs/ARCHITECTURE.md) | Source layout, data flow, and the generation engine |
 | [Product requirements](docs/PRD.md) | Goals, known problems, and what comes next |
 | [Design](docs/DESIGN.md) | Visual design reference |

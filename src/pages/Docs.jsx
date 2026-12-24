@@ -1,6 +1,6 @@
 import * as m from "framer-motion/m"
 import { useNavigate } from "react-router-dom"
-import { ArrowLeft, Database, Zap, Layout, ArrowRight, Palette, QrCode } from "lucide-react"
+import { ArrowLeft, Database, Zap, Layout, ArrowRight, Files, Palette, PenLine, Printer, QrCode, Scissors, LockKeyhole, Stamp } from "lucide-react"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 import Footer from "@/components/layout/Footer"
 
@@ -66,7 +66,7 @@ export default function Docs() {
             </h1>
             <p className="max-w-2xl text-lg text-foreground/65 leading-relaxed">
               FlowGen makes a certificate, badge, or letter for every row of a CSV. FlowCode designs QR codes,
-              one at a time or for a whole list.
+              one at a time or for a whole list. FlowPDF merges PDFs and photos, splits PDFs, makes print sheets and page images, and adds text, signatures, watermarks, and passwords.
             </p>
           </m.div>
         </header>
@@ -160,6 +160,39 @@ export default function Docs() {
             className="mt-10 flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:gap-4 transition-all"
           >
             Make a QR code <ArrowRight size={14} />
+          </button>
+        </section>
+
+        <section className="mt-32">
+          <div className="flex items-center gap-4 mb-12">
+            <h2 className="text-2xl font-bold tracking-tight">How to use FlowPDF</h2>
+            <div className="h-px flex-1 bg-foreground/10" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Section title="Pages" icon={Files}>
+              <p>Add up to 50 PDFs and photos, with 500 pages in total. If a PDF is locked, type its password once. Drag pages into order, or select one to move, turn, or remove it. Your files are not saved, so export before you close the tab.</p>
+            </Section>
+            <Section title="Merge, split, convert, or compress" icon={Scissors} delay={0.1}>
+              <p>Merge makes one PDF from all pages in your list. Split makes several: one for each page, for ranges such as 1-3, 4-6, or for every few pages. Images saves every page as a PNG or JPG. Markdown saves the text for notes and AI tools, but cannot read scans. Compress makes photos and scans smaller, while text stays sharp.</p>
+            </Section>
+            <Section title="Multiple pages per sheet" icon={Printer} delay={0.2}>
+              <p>Put 2, 4, 6, or 9 pages on an A4 or Letter sheet. Set the margin and the gap between pages, and add cut lines if you want to cut them apart. When you print, choose Actual size or 100%, or the printer may shrink the sheet.</p>
+            </Section>
+            <Section title="Text, images, and signatures" icon={PenLine} delay={0.3}>
+              <p>Choose Edit PDF, go to a page, and add text, an image, or your signature. Drag it into place, or drag a corner to resize it. You can draw a signature or use a photo of one. Text that is already in the PDF cannot be changed.</p>
+            </Section>
+            <Section title="Watermark" icon={Stamp} delay={0.4}>
+              <p>Put text or an image on every page, and set its position, size, angle, and strength. It works with every choice except Markdown. A PNG image with a transparent background works best.</p>
+            </Section>
+            <Section title="Password" icon={LockKeyhole} delay={0.5}>
+              <p>Lock the exported PDF with a password. To unlock a PDF, add it, type its password, and export it. FlowMint does not save passwords, so nobody can open the file if you forget yours.</p>
+            </Section>
+          </div>
+          <button
+            onClick={() => navigate("/flowpdf")}
+            className="mt-10 flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:gap-4 transition-all"
+          >
+            Open FlowPDF <ArrowRight size={14} />
           </button>
         </section>
 

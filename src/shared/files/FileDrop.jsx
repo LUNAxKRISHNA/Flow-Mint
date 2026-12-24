@@ -7,15 +7,16 @@ const BUSY_DELAY = 300 // ms; quicker work needs no message
 const hasFiles = (e) => e.dataTransfer?.types.includes("Files")
 
 /**
- * A box that takes one file: dropped on it, or picked after a click or key press.
+ * A box that takes a file: dropped on it, or picked after a click or key press.
  * @param {Object} props
  * @param {string} props.accept        - For the file picker. Dropped files are not checked.
  * @param {string} props.title
  * @param {string} props.hint
  * @param {string | null} [props.busy] - What is being done with the last file, or null
- * @param {(file: File) => void} props.onFile
+ * @param {(file: File) => void} [props.onFile]
+ * @param {(files: File[]) => void} [props.onFiles] - Instead of `onFile`, to take several at once
  */
-export default function FileDrop({ accept, title, hint, busy = null, onFile, className }) {
+export default function FileDrop({ accept, title, hint, busy = null, onFile, onFiles, className }) {
   const inputRef = useRef(null)
   const [isOver, setIsOver] = useState(false)
   const [isSlow, setIsSlow] = useState(false)
@@ -42,7 +43,12 @@ export default function FileDrop({ accept, title, hint, busy = null, onFile, cla
     }
   }, [])
 
-  const take = (file) => { if (file && !isBusy) onFile(file) }
+  const take = (fileList) => {
+    const files = [...fileList] // the browser empties its own list later
+    if (!files.length || isBusy) return
+    if (onFiles) onFiles(files)
+    else onFile(files[0])
+  }
 
   return (
     <>
@@ -60,7 +66,7 @@ export default function FileDrop({ accept, title, hint, busy = null, onFile, cla
         onDrop={(e) => {
           e.preventDefault()
           setIsOver(false)
-          take(e.dataTransfer.files[0])
+          take(e.dataTransfer.files)
         }}
         className={cn(
           "group w-full p-6 sm:p-10 flex flex-col items-center justify-center text-center border border-dashed rounded-sm transition-colors",
@@ -76,9 +82,10 @@ export default function FileDrop({ accept, title, hint, busy = null, onFile, cla
         ref={inputRef}
         type="file"
         accept={accept}
+        multiple={Boolean(onFiles)}
         className="hidden"
         onChange={(e) => {
-          take(e.target.files[0])
+          take(e.target.files)
           e.target.value = "" // lets the same file be picked again after fixing it
         }}
       />

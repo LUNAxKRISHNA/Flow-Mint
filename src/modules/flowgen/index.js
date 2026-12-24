@@ -6,6 +6,7 @@ export default {
   id: "flowgen",
   number: "01",
   name: "FlowGen",
+  action: "Make certificates",
   description: "Turns one design and a CSV into a finished PDF or PNG for every row.",
   category: "Create",
   icon: FileText,

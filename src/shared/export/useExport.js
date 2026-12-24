@@ -5,21 +5,22 @@ import { ExportError } from "./exportPages"
  * Runs an export and keeps what `GenerationProgress` shows.
  *
  * `run(total, work)` starts `work({ signal, onProgress })`. Leaving the page cancels it.
+ * `work` can return a text to show once it is done.
  */
 export function useExport() {
-  const [progress, setProgress] = useState({ isOpen: false, current: 0, total: 0, isZipping: false, isDone: false, error: null })
+  const [progress, setProgress] = useState({ isOpen: false, current: 0, total: 0, isZipping: false, isDone: false, error: null, note: null })
   const abort = useRef(null) // AbortController of the export in progress
 
   const run = useCallback(async (total, work) => {
-    setProgress({ isOpen: true, current: 0, total, isZipping: false, isDone: false, error: null })
+    setProgress({ isOpen: true, current: 0, total, isZipping: false, isDone: false, error: null, note: null })
     const controller = new AbortController()
     abort.current = controller
     try {
-      await work({
+      const note = await work({
         signal: controller.signal,
         onProgress: (current) => setProgress((prev) => ({ ...prev, current, isZipping: current === total })),
       })
-      setProgress((prev) => ({ ...prev, isZipping: false, isDone: true }))
+      setProgress((prev) => ({ ...prev, isZipping: false, isDone: true, note: note ?? null }))
     } catch (err) {
       if (controller.signal.aborted) return
       if (!(err instanceof ExportError)) console.error("Export failed:", err)

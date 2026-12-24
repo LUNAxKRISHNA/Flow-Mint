@@ -7,10 +7,14 @@ const names = (...args) => findTools(TOOLS, ...args).map((tool) => tool.id)
 describe("findTools", () => {
   it.each([
     ["certificate", "flowgen"], ["badge", "flowgen"], ["qr", "flowcode"], ["wifi", "flowcode"],
-    ["merge pdf", "flowpdf"], ["split", "flowpdf"], ["duplicates", "flowsheet"], ["clean list", "flowsheet"],
-    ["resize", "flowimage"], ["Compress photo", "flowimage"],
+    ["merge pdf", "flowpdf"], ["compress pdf", "flowpdf"], ["split", "flowpdf"], ["duplicates", "flowsheet"], ["clean list", "flowsheet"],
+    ["resize", "flowimage"], ["Crop photo", "flowimage"],
   ])("finds the tool for %s", (query, id) => {
     expect(names(query)[0]).toBe(id)
+  })
+
+  it("finds every tool that fits", () => {
+    expect(names("compress photo")).toEqual(["flowpdf", "flowimage"])
   })
 
   it("filters by category and accepts an empty search", () => {

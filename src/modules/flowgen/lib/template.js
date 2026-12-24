@@ -1,30 +1,19 @@
+import { PdfError, openPdf } from "@/shared/pdf/pdfjs"
+
 /** A problem with the template that the user can fix. The message is shown to them. */
 export class TemplateError extends Error {}
 
-/** Load pdfjs on demand: it is large and only needed for PDF templates. */
-async function loadPdfjs() {
-  const pdfjsLib = await import("pdfjs-dist")
-  // Point pdfjs at its bundled worker
-  pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-    "pdfjs-dist/build/pdf.worker.min.mjs",
-    import.meta.url
-  ).toString()
-  return pdfjsLib
-}
-
-function pdfError(err) {
-  if (err?.name === "PasswordException") return new TemplateError("This PDF is password-protected. Remove the password and try again.")
-  if (err?.name === "InvalidPDFException") return new TemplateError("This PDF is damaged or is not a real PDF. Try another file.")
-  console.error("Could not open PDF:", err)
-  return new TemplateError("Could not open this PDF. Check your connection and try again.", { cause: err })
+const PDF_PROBLEMS = {
+  locked: "This PDF is password-protected. Remove the password and try again.",
+  damaged: "This PDF is damaged or is not a real PDF. Try another file.",
+  other: "Could not open this PDF. Check your connection and try again.",
 }
 
 /** Draw the first page of a PDF at twice its size. */
 async function readPdf(file, onStep) {
   try {
     onStep("Reading the PDF")
-    const [pdfjsLib, data] = await Promise.all([loadPdfjs(), file.arrayBuffer()])
-    const pdf = await pdfjsLib.getDocument({ data }).promise
+    const pdf = await openPdf(file)
     onStep("Drawing page 1")
     const page = await pdf.getPage(1)
     const viewport = page.getViewport({ scale: 2 }) // 2x for high resolution
@@ -36,7 +25,8 @@ async function readPdf(file, onStep) {
     await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise
     return { image: canvas.toDataURL("image/png"), pageSize: { w: width, h: height } }
   } catch (err) {
-    throw pdfError(err)
+    if (!(err instanceof PdfError)) console.error("Could not draw PDF:", err)
+    throw new TemplateError(PDF_PROBLEMS[err.reason ?? "other"], { cause: err })
   }
 }
 

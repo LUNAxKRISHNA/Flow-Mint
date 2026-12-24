@@ -51,11 +51,11 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 | `npm run lint` | Run ESLint |
 | `npm test` | Run the tests once |
 
-Tests use Vitest and sit next to the code they cover, such as `src/shared/csv/csv.test.js`. They cover CSV import, saved projects, tool search, autosave, undo, snapping, filenames, QR codes, and PDF and ZIP output. The interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
+Tests use Vitest and sit next to the code they cover, such as `src/shared/csv/csv.test.js`. They cover CSV import, saved projects, tool search, autosave, undo, snapping, filenames, QR codes, PDF and ZIP output, and every FlowPDF export except images. The interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
 
 ## Manual check
 
-Use the files in [`examples/`](examples). After a change to shared code, check both tools.
+Use the files in [`examples/`](examples). After a change to shared code, check all three tools.
 
 ### FlowGen
 
@@ -83,6 +83,21 @@ Use `ticket-links.csv` for the last three steps:
 6. Switch to **From a CSV**, add the file, and choose the columns for the content and the caption. Go through the rows.
 7. Export in every format. Each ZIP should contain 6 files, and the single PDF 6 pages. Scan a few codes.
 8. Repeat at a phone-sized width.
+
+### FlowPDF
+
+Use `print-handout.pdf`:
+
+1. Add it, then move a page by dragging, with the buttons, and with the arrow keys. Turn and remove a few, and undo.
+2. Try each number of pages per sheet, with cut lines, and compare the exported PDF with the preview.
+3. Merge it with a second PDF, then split it by page, by ranges, and every few pages. Check the pages in each file.
+4. Add a photo from a phone, and try both page sizes. Add a watermark, and compare the export with the preview.
+5. Save the pages as PNG and JPG, with pages of different sizes and directions.
+6. Compress a PDF with photos at each level. Colours and direction should stay the same, and the size shown should match the file. A PDF with only text should come back unchanged.
+7. Save a report with two columns, a list, and a table as Markdown, and read it next to the PDF. Copy it too. A scan should say that it has no text.
+8. Export with a password, then add that file again. A wrong password should show a message, and the right one should add the file.
+9. In **Edit PDF**, add a text, a photo, and a drawn signature, on an upright and a turned page. Move, resize, turn, duplicate, and remove them, with a mouse, a finger, and the keys, and undo. Compare the export with the page. Then try the same pages as images and on a sheet.
+10. Visit another page and come back. The work should still be there. Closing the tab should ask first.
 
 ## Common changes
 

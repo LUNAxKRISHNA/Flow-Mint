@@ -4,7 +4,7 @@ FlowMint is a single-page React app with no backend. Projects are stored in the 
 
 ## Overview
 
-This shows FlowGen. [FlowCode](#flowcode) uses the same shared parts.
+This shows FlowGen. [FlowCode](#flowcode) and [FlowPDF](#flowpdf) use the same shared parts.
 
 ```mermaid
 flowchart LR
@@ -31,7 +31,7 @@ src/
 ├── modules/
 │   ├── registry.js           List of tools, live and planned
 │   ├── search.js             Finds tools by everyday words
-│   ├── flowpdf/, flowsheet/, flowimage/
+│   ├── flowsheet/, flowimage/
 │   │                         Planned; each has only an index.js that describes it
 │   ├── flowcode/
 │   │   ├── pages/                Design list, start page, and the designer that owns the state
@@ -42,6 +42,32 @@ src/
 │   │       ├── logo.js               Reads and shrinks a logo
 │   │       ├── project.js            What a new design contains
 │   │       └── exportCodes.js        Single and bulk downloads
+│   ├── flowpdf/
+│   │   ├── pages/Workspace.jsx   Upload and work page; owns the state
+│   │   ├── components/           File and page list, settings, and the preview
+│   │   └── lib/
+│   │       ├── files.js              Opens PDFs and photos, and applies the limits
+│   │       ├── photo.js, writePhoto.js
+│   │       │                         Redraws a photo and turns it into a PDF
+│   │       ├── unlock.js, lock.js    Opens locked PDFs, and checks a new password
+│   │       ├── watermark.js, useMark.js, writeMark.js
+│   │       │                         Plans, prepares, and writes the watermark
+│   │       ├── items.js, drawText.js, useDrawings.js
+│   │       │                         Texts, images, and signatures that are added to a page
+│   │       ├── signature.js          Makes a signature from lines or a photo
+│   │       ├── pages.js              Moving and turning pages
+│   │       ├── sheet.js              Works out where each page goes
+│   │       ├── split.js              Works out which pages go in which file
+│   │       ├── source.js             Opens files for writing, and finds form fields and stamps
+│   │       ├── writeSheets.js        Writes print sheets
+│   │       ├── writePages.js         Writes merged and split PDFs
+│   │       ├── pdf.worker.js, pdfWorker.js, exportPdfs.js
+│   │       │                         Do that in the background, then download it
+│   │       ├── images.js, exportImages.js
+│   │       │                         Plans and draws page images, then downloads them
+│   │       ├── pictures.js           Draws the small pictures of pages
+│   │       ├── session.js            Keeps the work while another page is open
+│   │       └── testPdfs.js           Makes PDFs for the tests
 │   └── flowgen/
 │       ├── index.js              Its details, pages, and redirects from old addresses
 │       ├── pages/
@@ -65,8 +91,9 @@ src/
 │           └── geometry.js           Keeping fields on the canvas, centre snapping
 ├── shared/                   For every tool; must not import from modules/
 │   ├── csv/csv.js            CSV reading and column matching
-│   ├── editor/               Header, undo, shortcuts, saving, fonts, and row arrows of an editor
+│   ├── editor/               Header, undo, shortcuts, saving, fonts, settings controls, and row arrows of an editor
 │   ├── qr/                   QR codes: making, drawing, and checking them
+│   ├── pdf/pdfjs.js          Opens PDFs, for reading and drawing them
 │   ├── files/                Upload box, downloads, and safe, unique filenames
 │   ├── page/                 Page heading, messages, tab titles, scrolling
 │   ├── projects/             Project list, and opening a project by its address
@@ -106,12 +133,13 @@ src/
 | `/flowcode` | Designs; goes to `/flowcode/new` when there are none | On demand |
 | `/flowcode/new` | Choosing what to make | On demand |
 | `/flowcode/:id` | Designer | On demand |
+| `/flowpdf` | Merge, split, compress, and print sheets | On demand |
 | `/setup` | Old address, redirects to `/flowgen/new` | |
 | `/editor` | Old address, redirects to `/flowgen` | |
 | `/docs` | Docs | On demand |
 | Anything else | NotFound | On demand |
 
-`pdfjs-dist` is also imported only when someone uploads a PDF, because it is large.
+`pdfjs-dist` is also imported only when someone uploads a PDF, and `@cantoo/pdf-lib` only when someone exports, unlocks a PDF, or adds a photo in FlowPDF, because they are large. Scans and some fonts need extra files from `pdfjs-dist`, which `shared/pdf/pdfjs.js` downloads when a PDF uses them.
 
 ## Data flow
 
@@ -213,6 +241,29 @@ To change the shape of a saved project, handle older ones too: raise `DB_VERSION
 - **PDFs** hold shapes, at 300 px per inch. A logo is stored once and used by every page.
 - **Scan warnings** come from `checkDesign` in `design.js`. Each rule has a test.
 - **`qr.test.js`** draws 500 codes and reads them back with `jsqr`, a separate library that is not part of the app.
+
+## FlowPDF
+
+`Workspace.jsx` owns the state. Undo covers the pages and all settings together, including what to do. Nothing is stored; `session.js` keeps the state in memory while another page is open.
+
+`planSheets` in `sheet.js` works out the place of every page, in pt from the top left. The preview and the export both use that plan, so they cannot differ.
+
+- **`pdfjs-dist` reads and draws, `@cantoo/pdf-lib` writes.** Pictures are drawn only for pages on screen, two at a time.
+- **`writeSheets.js` does not use `embedPages`** of the library. That fails on blank pages, stores each page twice, and leaves out form fields. Each page is copied as one form object instead, and `placeMatrix` turns and scales it.
+- **Form fields and stamps** are separate from the page in a PDF. They are drawn on top if they are meant for printing. Values without a drawing get one first.
+- **`writePages.js` copies whole pages** for merging and splitting. A copied link brings the page it leads to along, even if nobody can see it. Someone could then share a hidden page without knowing, so pages that are not in the file are taken out of reach first. A test checks this.
+- **Form fields become part of the page** in merged and split files, because two files can use the same field names.
+- **A photo becomes a PDF when it is added**, so everything else treats it like one. It has two pages with the same picture, on A4 and in the shape of the photo, and `photoPage` chooses which one counts. The photo is redrawn first, which turns it upright and drops hidden details such as the location.
+- **A locked PDF is replaced by an unlocked copy.** Only the copy is kept, in memory, and the password is not kept at all. `removeLock` clears old tables that `@cantoo/pdf-lib` leaves behind, because they still call the copy encrypted.
+- **`placeMark` in `watermark.js`** places the watermark for the preview and the export. Its text is made of shapes, like captions in FlowCode, so every script works. Each PDF stores it once.
+- **What people add to a page** is in `page.items`, so undo and turning work without extra code. A place is measured from the middle of the page, before the page is turned. `placeItem` in `items.js` gives the place for the editor, the preview, and every export. `useDrawings` gives what to draw there. Items with the same image share one drawing, and each PDF stores that once. Added text becomes shapes too, so it cannot be selected.
+- **Editing, Markdown, compressing, watermarking, and locking** keep every file apart, with `pagesByFile`. All except Markdown use the same export as a split.
+- **`shrinkPhotos.js` compresses** by drawing the photos again as smaller JPGs, just before a PDF is saved. The size it allows is for a photo that fills the longest page, whatever its size on the page. It skips kinds whose look could change, such as CMYK, masks, and inverted pictures. A file that would save less than 5% or 20 KB is given back unchanged, unless something else was changed too.
+- **Markdown is worked out from the layout**, on the page itself. `readText.js` gets the text pieces and their places from `pdfjs-dist`. `textLines.js` joins them into lines, puts columns in order, and takes out repeated headers. `markdown.js` finds paragraphs, headings, lists, and tables. The file is opened once more for this, because `pdfjs-dist` gives the names of fonts, which tell what is bold, only if asked when opening.
+- **A new password** is component state and not part of the undo history or the kept work. Files are encrypted with AES-256.
+- **Page images are drawn by `pdfjs-dist` on the page itself**, a few at a time, while workers turn them into PNG or JPG. Images over 16 million pixels are made smaller, because Safari cannot draw them.
+- **Every PDF export runs in a worker**, which is stopped when the user cancels.
+- **`writeSheets.test.js`** reads the sheets back and compares the place of the text with the original, for every direction, with and without cropping.
 
 ## External requests
 

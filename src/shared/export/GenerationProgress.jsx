@@ -7,12 +7,14 @@ import { Zap, FileArchive, CheckCircle2, AlertCircle, X } from "lucide-react"
  * @param {Object} props
  * @param {{ short: string }} props.format - One of the formats of the tool
  * @param {boolean} props.isPdf        - True for a single PDF, false for a ZIP
+ * @param {string} [props.result]      - What is downloaded, if it is neither of these
  * @param {boolean} props.isOpen
  * @param {number}  props.current       - How many files are done
  * @param {number}  props.total         - Total files to generate
  * @param {boolean} props.isZipping     - True when putting the final file together
  * @param {boolean} props.isDone        - True when the file has been downloaded
  * @param {string|null} props.error     - Why the export stopped, or null
+ * @param {string|null} [props.note]    - More about the result, shown when done
  * @param {() => void} props.onCancel   - Only active while running
  * @param {() => void} props.onClose    - Only active after done or failed
  */
@@ -22,9 +24,11 @@ export default function GenerationProgress({
   total,
   format,
   isPdf,
+  result = isPdf ? "PDF" : "ZIP",
   isZipping,
   isDone,
   error,
+  note,
   onCancel,
   onClose,
 }) {
@@ -39,7 +43,7 @@ export default function GenerationProgress({
   const statusLabel = hasFailed
     ? error
     : isDone
-    ? `Done. Your ${isPdf ? "PDF" : "ZIP"} is in your downloads.`
+    ? `Done. Your ${result} is in your downloads.`
     : isZipping
     ? "Putting the file together…"
     : `Making ${isPdf ? "page" : "file"} ${Math.min(current + 1, total)} of ${total}`
@@ -176,6 +180,7 @@ export default function GenerationProgress({
                     >
                       {statusLabel}
                     </p>
+                    {isDone && note && <p role="status" className="mt-2 text-sm text-white/80">{note}</p>}
 
                     {/* Stats row */}
                     <div className="grid grid-cols-3 gap-3 mt-6">

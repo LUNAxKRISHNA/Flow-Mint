@@ -4,7 +4,7 @@ import CertificateDemo from "@/components/home/CertificateDemo"
 import Footer from "@/components/layout/Footer"
 import ToolGrid from "@/components/tools/ToolGrid"
 import { Button } from "@/components/ui/button"
-import { TOOLS } from "@/modules/registry"
+import { LIVE_TOOLS, TOOLS } from "@/modules/registry"
 import { MAX_ROWS } from "@/shared/export/formats"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 
@@ -95,7 +95,7 @@ export default function Home() {
           <div className={WIDTH}>
             <h2 className={HEADING}>More tools<br /><span className="mark">on the way.</span></h2>
             <p className="mt-5 mb-10 max-w-md leading-relaxed text-foreground/75">
-              FlowGen is ready today. The others follow in this order, and work the same way: no upload and no account.
+              {LIVE_TOOLS.map((tool) => tool.name).join(" and ")} {LIVE_TOOLS.length > 1 ? "are" : "is"} ready today. The others follow in this order, and work the same way: no upload and no account.
             </p>
             <ToolGrid tools={TOOLS} />
           </div>

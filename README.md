@@ -5,9 +5,9 @@
   <img src="public/logo.png" alt="FlowMint" width="400">
 </picture>
 
-### Bulk document generation, entirely in your browser
+### Documents and QR codes in bulk, entirely in your browser
 
-Turn one template and a CSV into a ZIP of personalised PDFs or PNGs.
+Turn one design and a CSV into a finished file for every row.
 
 [![Live demo](https://img.shields.io/badge/Live_demo-39FF14?style=for-the-badge)](https://k-flowmint.vercel.app/)
 [![User guide](https://img.shields.io/badge/User_guide-1a1a1a?style=for-the-badge)](docs/USER_GUIDE.md)
@@ -26,7 +26,7 @@ FlowMint produces certificates, badges, invitations, and any other design where 
 
 There is no account and no backend. Your template and data are processed on your own device and are never uploaded.
 
-## Features
+## FlowGen features
 
 | Feature | Details |
 | --- | --- |
@@ -42,21 +42,30 @@ There is no account and no backend. Your template and data are processed on your
 
 ## Tools
 
-FlowMint is becoming a set of small tools that share one dashboard. FlowGen is ready, and the others are planned.
+FlowMint is a set of small tools that share one dashboard. FlowGen and FlowCode are ready, and the others are planned.
 
 | Tool | What it is for | Status |
 | --- | --- | --- |
 | **FlowGen** | Documents from a design and a CSV | Ready |
-| **FlowCode** | QR codes, one at a time or in bulk | Planned |
+| **FlowCode** | QR codes, one at a time or in bulk | Ready |
 | **FlowPDF** | Print sheets, merging, and splitting | Planned |
 | **FlowSheet** | Cleaning up a list | Planned |
 | **FlowImage** | Changing many images at once | Planned |
+
+### FlowCode
+
+- **What a code can hold:** a link, text, Wi-Fi, or a business card that saves a contact
+- **Your own look:** colours, shapes, a logo, and a caption, with a warning when a code may be hard to scan
+- **One or many:** a single code, or up to 500 from a CSV
+- **Files:** PNG, SVG, and PDF; SVG and PDF stay sharp at any size
+
+![Designing a QR code with its own colours and a caption](docs/images/flowcode.webp)
 
 | Home page | Tools dashboard |
 | :---: | :---: |
 | ![Home page with a certificate to try](docs/images/home.webp) | ![Dashboard with recent projects and all tools](docs/images/tools.webp) |
 
-## How it works
+## How FlowGen works
 
 | 1. Load a template | 2. Place and style fields |
 | :---: | :---: |
@@ -88,20 +97,22 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 3. Click the database button and upload [`certificate-data.csv`](examples/certificate-data.csv). The columns are mapped for you.
 4. Click **Done**, choose **PDF** or **PNG**, then click **Generate**.
 
+For FlowCode, choose **Many from a CSV** and use [`ticket-links.csv`](examples/ticket-links.csv).
+
 ## Tech stack
 
 | Area | Tools |
 | --- | --- |
 | Application | React 19, React Router 7, Vite 8 |
 | Interface | Tailwind CSS 3, Radix UI, Framer Motion, Lucide |
-| Documents | Canvas API, `pdfjs-dist`, `papaparse`; PDF and ZIP files are written by built-in code |
+| Documents | Canvas API, `pdfjs-dist`, `papaparse`, `uqr`; PDF and ZIP files are written by built-in code |
 | Hosting | Vercel, with Vercel Web Analytics |
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
-| [User guide](docs/USER_GUIDE.md) | Making a batch from start to finish, and troubleshooting |
+| [User guide](docs/USER_GUIDE.md) | Making documents and QR codes, and troubleshooting |
 | [Architecture](docs/ARCHITECTURE.md) | Source layout, data flow, and the generation engine |
 | [Product requirements](docs/PRD.md) | Goals, known problems, and what comes next |
 | [Design](docs/DESIGN.md) | Visual design reference |

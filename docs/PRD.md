@@ -76,7 +76,7 @@ They know spreadsheets but not design software, and often work on an ordinary la
 
 ### Hub
 
-- A list of tools ([`registry.js`](../src/modules/registry.js)) provides the routes, dashboard, home page cards, and footer. Only FlowGen is live; the other four are marked **Coming soon**.
+- A list of tools ([`registry.js`](../src/modules/registry.js)) provides the routes, dashboard, home page cards, and footer. FlowGen and FlowCode are live; the other three are marked **Coming soon**.
 - The dashboard at `/tools` shows recent projects and every tool.
 - CSV reading, export, storage, and filenames are shared code.
 - The home page explains FlowGen with a certificate that visitors can try.
@@ -84,7 +84,9 @@ They know spreadsheets but not design software, and often work on an ordinary la
 
 ## Known problems
 
-None are open. These were found and fixed on 23 December 2026. B1 to B5 are in [pull request 14](https://github.com/LUNAxKRISHNA/Flow-Mint/pull/14).
+Not checked yet: FlowCode with real phones, on screen and on paper (**C-M2**), and any tool in Firefox and Safari.
+
+These problems were found and fixed on 23 December 2026. B1 to B5 are in [pull request 14](https://github.com/LUNAxKRISHNA/Flow-Mint/pull/14).
 
 | ID | Problem | Now |
 | --- | --- | --- |
@@ -105,7 +107,7 @@ Low contrast, very small labels, and a faint focus ring from the [design guide](
 | Order | Module | What it is for |
 | --- | --- | --- |
 | 1 | **FlowGen** | Documents from a template and a CSV. Live. |
-| 2 | **FlowCode** | QR codes, one at a time or in bulk |
+| 2 | **FlowCode** | QR codes, one at a time or in bulk. Live. |
 | 3 | **FlowPDF** | Rearranging PDFs and preparing them for printing |
 | 4 | **FlowSheet** | Cleaning up a list before using it |
 | 5 | **FlowImage** | Changing many images at once |
@@ -147,11 +149,14 @@ If the browser blocks storage, the tools still open, and a message explains why 
 
 ### FlowCode
 
+Built on 24 December 2026.
+
 Designs QR codes, one at a time or in bulk from a CSV. It uses the shared parts for data, storage, and export, which proves that the hub works.
 
 **One code**
 
-- Type a link or text, or fill in a short form for Wi-Fi, a contact, an email, or a phone number.
+- Type a link or text, or fill in a short form for Wi-Fi or a business card.
+- A business card holds a name, job title, company, phone, email, and website. Scanning it saves the contact, also without internet. Social profiles use the link option.
 - The preview updates with every change.
 - The design is saved as a project. Reopen it, change anything, and export again as often as needed.
 - Duplicate a design to try another version, with undo and redo while editing.
@@ -270,7 +275,7 @@ The limits and targets are proposals. None has been measured yet, except the siz
 | **C-A4** | Design list | `/flowcode`: open, rename, duplicate, and delete designs |
 | **C-A5** | Design page | `/flowcode/:id`: content, settings, live preview, and export, with a switch between **One code** and **From a CSV** |
 | **C-A6** | QR engine | `src/shared/qr`: text and settings in, drawing out. Shared, so that FlowGen can use it for F7. |
-| **C-A7** | Content builder | Turns the link, Wi-Fi, contact, email, and phone forms into the text that phones understand |
+| **C-A7** | Content builder | Turns the link, Wi-Fi, and business card forms into the text that phones understand |
 | **C-A8** | Scan check | Rules that return a list of warnings for a design |
 | **C-A9** | Scan test | An automatic test that draws codes and reads them back with a separate QR reader |
 
@@ -404,7 +409,7 @@ F2 (Excel files) was dropped, and its number is not reused.
 
 1. **Fixes B1 to B14.** Done.
 2. **Tools dashboard** and a new home page. Done.
-3. **FlowCode**. If F7 is agreed, build it here, so that the QR engine is built once.
+3. **FlowCode**. Done, except for the test with real phones. Its engine is shared, so F7 can use it.
 4. **FlowPDF**, starting with print sheets, then merging and splitting. If F11 is agreed, build it here, since both may need the same PDF library.
 5. **FlowSheet**
 6. **FlowImage**

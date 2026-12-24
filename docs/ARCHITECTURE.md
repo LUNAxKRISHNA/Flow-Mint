@@ -4,6 +4,8 @@ FlowMint is a single-page React app with no backend. Projects are stored in the 
 
 ## Overview
 
+This shows FlowGen. [FlowCode](#flowcode) uses the same shared parts.
+
 ```mermaid
 flowchart LR
     T[Template<br>image or PDF] --> O[Onboarding.jsx]
@@ -29,8 +31,17 @@ src/
 ├── modules/
 │   ├── registry.js           List of tools, live and planned
 │   ├── search.js             Finds tools by everyday words
-│   ├── flowcode/, flowpdf/, flowsheet/, flowimage/
+│   ├── flowpdf/, flowsheet/, flowimage/
 │   │                         Planned; each has only an index.js that describes it
+│   ├── flowcode/
+│   │   ├── pages/                Design list, start page, and the designer that owns the state
+│   │   ├── components/           Content, CSV, and style panels, and the preview
+│   │   └── lib/
+│   │       ├── content.js            Turns the forms into text that phones understand
+│   │       ├── rows.js               Which rows can become a code
+│   │       ├── logo.js               Reads and shrinks a logo
+│   │       ├── project.js            What a new design contains
+│   │       └── exportCodes.js        Single and bulk downloads
 │   └── flowgen/
 │       ├── index.js              Its details, pages, and redirects from old addresses
 │       ├── pages/
@@ -51,17 +62,19 @@ src/
 │           ├── BulkEngine.js         Draws the template and fields of each row
 │           ├── template.js           Reads images, and draws page 1 of a PDF
 │           ├── project.js            What a new FlowGen project contains
-│           ├── fonts.js              Fonts offered in the inspector
-│           ├── geometry.js           Keeping fields on the canvas, centre snapping
-│           ├── history.js            Undo and redo
-│           └── useEditorShortcuts.js Keyboard shortcuts
+│           └── geometry.js           Keeping fields on the canvas, centre snapping
 ├── shared/                   For every tool; must not import from modules/
 │   ├── csv/csv.js            CSV reading and column matching
+│   ├── editor/               Header, undo, shortcuts, saving, fonts, and row arrows of an editor
+│   ├── qr/                   QR codes: making, drawing, and checking them
 │   ├── files/                Upload box, downloads, and safe, unique filenames
-│   ├── page/                 Page heading, message screen, tab titles, scrolling
-│   ├── projects/             Project cards with rename, duplicate, and delete
+│   ├── page/                 Page heading, messages, tab titles, scrolling
+│   ├── projects/             Project list, and opening a project by its address
 │   ├── export/
 │   │   ├── exportPages.js        Draws many pages, then downloads a ZIP or PDF
+│   │   ├── exportFiles.js        The same for files that are not drawn as pixels
+│   │   ├── useExport.js          Progress and cancelling
+│   │   ├── ExportButton.jsx      Button with a format menu
 │   │   ├── formats.js            Export formats and the row limit
 │   │   ├── GenerationProgress.jsx  Progress window
 │   │   ├── encoder.js            Turns drawn pages into JPEG or PNG
@@ -90,6 +103,9 @@ src/
 | `/flowgen` | Projects; goes to `/flowgen/new` when there are none | On demand |
 | `/flowgen/new` | Onboarding | On demand |
 | `/flowgen/:id` | Editor | On demand |
+| `/flowcode` | Designs; goes to `/flowcode/new` when there are none | On demand |
+| `/flowcode/new` | Choosing what to make | On demand |
+| `/flowcode/:id` | Designer | On demand |
 | `/setup` | Old address, redirects to `/flowgen/new` | |
 | `/editor` | Old address, redirects to `/flowgen` | |
 | `/docs` | Docs | On demand |
@@ -185,6 +201,18 @@ The editor saves 0.6 seconds after the last change, and at once when the user le
 Each save states the `revision` it is based on. If another tab has saved since, it is refused, so that neither tab silently overwrites the other. Renaming does not change the revision.
 
 To change the shape of a saved project, handle older ones too: raise `DB_VERSION` and convert them in `onupgradeneeded`, or supply a default when reading.
+
+## FlowCode
+
+`Designer.jsx` owns the state. Undo covers the content and the design together.
+
+`drawCode` in `shared/qr/drawing.js` turns text and a design into a list of shapes, each a path with a colour. The preview, SVG, PNG, and PDF are all made from that list in `output.js`, so they cannot differ.
+
+- **Squares** that touch are joined into one outline, because separate squares leave thin lines between them when scaled. `outlineCells` traces them.
+- **Captions** are drawn once on a canvas and traced into a path, so files look the same without the font. Load the font first with `loadCaptionFont`.
+- **PDFs** hold shapes, at 300 px per inch. A logo is stored once and used by every page.
+- **Scan warnings** come from `checkDesign` in `design.js`. Each rule has a test.
+- **`qr.test.js`** draws 500 codes and reads them back with `jsqr`, a separate library that is not part of the app.
 
 ## External requests
 

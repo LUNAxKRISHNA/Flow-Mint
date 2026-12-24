@@ -1,12 +1,13 @@
 # User guide
 
-How to make a batch of documents with FlowGen, from template to ZIP.
+How to make a batch of documents with FlowGen, and QR codes with [FlowCode](#qr-codes-with-flowcode).
 
 - [Before you start](#before-you-start)
 - [1. Load a template](#1-load-a-template)
 - [2. Add and style fields](#2-add-and-style-fields)
 - [3. Add your data](#3-add-your-data)
 - [4. Generate the documents](#4-generate-the-documents)
+- [QR codes with FlowCode](#qr-codes-with-flowcode)
 - [Your projects](#your-projects)
 - [Privacy](#privacy)
 - [Troubleshooting](#troubleshooting)
@@ -122,9 +123,53 @@ PNG files are much larger than PDF when the template has photos or textures. An 
 
 In filenames, everything except letters, digits, `-`, and `_` becomes `_`, so `Zoë Laurent` is saved as `Zoë_Laurent.pdf`. Letters of every script are kept. Names are limited to 64 characters. Repeated names are numbered: `Alice.pdf`, `Alice_2.pdf`.
 
+## QR codes with FlowCode
+
+Click **Tools**, then **New QR code** on the FlowCode card, and choose what the code should hold. To make one code per row of a list, choose **Many from a CSV**.
+
+![Designing a QR code with its own colours and a caption](images/flowcode.webp)
+
+### Content
+
+| Kind | What happens when it is scanned |
+| --- | --- |
+| Link or text | Opens the website, or shows the text. Start links with `https://` |
+| Wi-Fi | Offers to join the network |
+| Business card | Offers to save the person, with job title, company, phone, email, and website. Works without internet |
+
+For a social profile, such as LinkedIn, use **Link or text**.
+
+> [!IMPORTANT]
+> The content is part of the picture. Once a code is printed, it cannot be changed to another link.
+
+### Style
+
+- **Colour.** Use a dark code on a light background. A transparent background needs a light surface behind it.
+- **Shape.** Choose the look of the squares and the three large corners.
+- **Logo.** It goes in the middle. Adding one sets the error correction to the highest level, because the logo hides part of the code.
+- **Caption.** Text below the code, in a single colour, so emoji become silhouettes.
+- **Width.** The size of a PNG in pixels. Below it you see how large it prints at full quality.
+- **Error correction.** Higher levels still work when part of the code is damaged, but need more squares.
+
+A yellow box below the preview says when a code may be hard to scan, and why. Always test a code with a phone before you print it.
+
+### Many codes from a CSV
+
+Switch to **From a CSV** and add your file, such as the [sample list](../examples/ticket-links.csv). Then choose the column with the content, and if you like, one for the captions and one for the filenames. Use the arrows below the preview to go through the rows.
+
+Rows without content, and rows too long for a code, are listed and left out. The number on the **Export** button is how many you get.
+
+### Export
+
+| Format | Good for |
+| --- | --- |
+| PNG | Screens and documents |
+| SVG | Design apps, at any size |
+| PDF | Printing, at any size. With a CSV, also as a single PDF with one code per page |
+
 ## Your projects
 
-Each template you upload becomes a project. The **Tools** page shows the six you edited last, and **FlowGen** there opens the full list. Use the menu on a project to rename, duplicate, or delete it.
+Each template you upload becomes a project, and so does each QR code design. The **Tools** page shows the six you edited last, and **FlowGen** there opens the full list. Use the menu on a project to rename, duplicate, or delete it.
 
 ![Project list with two projects](images/projects.webp)
 
@@ -133,6 +178,7 @@ The editor saves a moment after every change, and shows **Saving…** or **Saved
 | Saved | Not saved |
 | --- | --- |
 | Template, fields, column mapping, filename column, PDF or PNG choice | The CSV file, because it often holds personal details |
+| QR code design, logo, and the content of a single code, including a Wi-Fi password | |
 
 After reopening a project, add the CSV file again. Your column choices are kept if the file has the same columns.
 
@@ -151,6 +197,8 @@ Your template and CSV are read and processed in your browser, and FlowMint does 
 | "This is not a CSV file" | The filename must end in `.csv`. Save Excel files as CSV first. |
 | "The limit is 500" | The file has more than 500 rows. Split it into smaller files. |
 | "Over 2 GB together" | Usually PNGs of a photo template. Use PDF, or split the CSV into smaller files. |
+| "Too long for a QR code" | Shorten the content, or choose a lower error correction. |
+| A phone does not read the code | Follow the yellow messages below the preview, print it larger, and keep the margin around it empty. |
 | `{{Field name}}` appears in the output | That field has no column. Open the data dialog and map it. |
 | "More values than there are columns" | Those rows contain commas without quotation marks. Add the marks, or save the file again from your spreadsheet app. |
 | "Quotation marks … do not match" | A value starts with a quotation mark but has no closing one. Fix the row named in the message. |

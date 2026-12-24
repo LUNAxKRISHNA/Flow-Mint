@@ -1,32 +1,38 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png">
-  <img src="public/logo.png" alt="FlowMint" width="400">
-</picture>
+<a href="https://k-flowmint.vercel.app/"><img src="docs/images/banner.webp" alt="FlowMint. One design. Every name. Certificates, badges, and QR codes for everyone on your list, made in your browser." width="100%"></a>
 
 ### Documents and QR codes in bulk, entirely in your browser
 
-Turn one design and a CSV into a finished file for every row.
-
 [![Live demo](https://img.shields.io/badge/Live_demo-39FF14?style=for-the-badge)](https://k-flowmint.vercel.app/)
-[![User guide](https://img.shields.io/badge/User_guide-1a1a1a?style=for-the-badge)](docs/USER_GUIDE.md)
+[![User guide](https://img.shields.io/badge/User_guide-0a0a0a?style=for-the-badge)](docs/USER_GUIDE.md)
+[![Report a problem](https://img.shields.io/badge/Report_a_problem-0a0a0a?style=for-the-badge)](https://github.com/LUNAxKRISHNA/Flow-Mint/issues)
 
-[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
-[![Tailwind CSS 3](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![React 19](https://img.shields.io/badge/React-19-39FF14?logo=react&logoColor=white&labelColor=0a0a0a)](https://react.dev/)
+[![Vite 8](https://img.shields.io/badge/Vite-8-39FF14?logo=vite&logoColor=white&labelColor=0a0a0a)](https://vite.dev/)
+[![Tailwind CSS 3](https://img.shields.io/badge/Tailwind_CSS-3-39FF14?logo=tailwindcss&logoColor=white&labelColor=0a0a0a)](https://tailwindcss.com/)
+
+[FlowGen](#flowgen) · [FlowCode](#flowcode) · [Getting started](#getting-started) · [Documentation](#documentation) · [Contributing](#contributing)
 
 </div>
 
+FlowMint is a set of small tools for repetitive document work. Two are ready today:
+
+| | Tool | What it makes |
+| :---: | --- | --- |
+| **01** | [**FlowGen**](#flowgen) | Certificates, badges, letters, and invitations, one for every row of a CSV |
+| **02** | [**FlowCode**](#flowcode) | QR codes in your own style, one at a time or one for every row of a CSV |
+
+> [!NOTE]
+> **Your files stay with you.** There is no account and no backend. Designs and data are processed on your own device and are never uploaded.
+
+## FlowGen
+
+![FlowGen: one design and a CSV in, a finished file for every row out](docs/images/flowgen-title.webp)
+
+Place text fields on your template, connect them to the columns of a CSV, and download one finished file per row.
+
 ![Uploading a certificate template, placing fields, mapping a CSV and generating 12 PDFs](docs/images/demo.webp)
-
-## Overview
-
-FlowMint produces certificates, badges, invitations, and any other design where only a few lines of text change. Place text fields on your template, connect them to the columns of a CSV, and download one finished file per row.
-
-There is no account and no backend. Your template and data are processed on your own device and are never uploaded.
-
-## FlowGen features
 
 | Feature | Details |
 | --- | --- |
@@ -40,32 +46,7 @@ There is no account and no backend. Your template and data are processed on your
 | **Custom filenames** | Name files from any column; duplicates are numbered |
 | **Responsive layout** | The editor adapts to phones and small screens |
 
-## Tools
-
-FlowMint is a set of small tools that share one dashboard. FlowGen and FlowCode are ready, and the others are planned.
-
-| Tool | What it is for | Status |
-| --- | --- | --- |
-| **FlowGen** | Documents from a design and a CSV | Ready |
-| **FlowCode** | QR codes, one at a time or in bulk | Ready |
-| **FlowPDF** | Print sheets, merging, and splitting | Planned |
-| **FlowSheet** | Cleaning up a list | Planned |
-| **FlowImage** | Changing many images at once | Planned |
-
-### FlowCode
-
-- **What a code can hold:** a link, text, Wi-Fi, or a business card that saves a contact
-- **Your own look:** colours, shapes, a logo, and a caption, with a warning when a code may be hard to scan
-- **One or many:** a single code, or up to 500 from a CSV
-- **Files:** PNG, SVG, and PDF; SVG and PDF stay sharp at any size
-
-![Designing a QR code with its own colours and a caption](docs/images/flowcode.webp)
-
-| Home page | Tools dashboard |
-| :---: | :---: |
-| ![Home page with a certificate to try](docs/images/home.webp) | ![Dashboard with recent projects and all tools](docs/images/tools.webp) |
-
-## How FlowGen works
+### How it works
 
 | 1. Load a template | 2. Place and style fields |
 | :---: | :---: |
@@ -76,6 +57,35 @@ FlowMint is a set of small tools that share one dashboard. FlowGen and FlowCode 
 **The result:** one document per row.
 
 ![Six certificates generated from the sample template and CSV](docs/images/output.png)
+
+## FlowCode
+
+![FlowCode: QR codes in your own style, one at a time or hundreds from a CSV](docs/images/flowcode-title.webp)
+
+Choose what the code holds, make it look like yours, and export it for a screen or for print.
+
+![Designing a QR code with its own colours and a caption](docs/images/flowcode.webp)
+
+| Feature | Details |
+| --- | --- |
+| **Links and text** | Opens a website, or shows a message |
+| **Wi-Fi** | Offers to join the network, with no password to type |
+| **Business cards** | Saves a contact with job title, company, phone, email, and website, even offline |
+| **Your own look** | Colours, square, rounded, or dotted shapes, a logo in the middle, and a caption |
+| **Scan check** | A warning, with the reason, when a code may be hard to scan |
+| **One or many** | A single code, or up to 500 from a CSV, with captions and filenames from any column |
+| **Sharp files** | PNG for screens; SVG and PDF stay sharp at any size |
+| **Saved designs** | Designs save themselves in your browser, ready to reopen or copy |
+
+**The result:** one design, and a different code for every row.
+
+![Six QR codes in one style, made from the sample list of ticket links](docs/images/flowcode-output.webp)
+
+## Coming soon
+
+![Three blurred cards labelled Coming soon](docs/images/coming-soon.webp)
+
+More tools are on the way, and they will work the same way: no upload and no account.
 
 ## Getting started
 
@@ -92,12 +102,19 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 
 ### Try the sample files
 
+**FlowGen:** 12 certificates
+
 1. Click **Start with a design** and upload [`certificate-template.png`](examples/certificate-template.png).
 2. Click the **T** button to add a field, and name it `Name`. Repeat for `Course`, `Date`, and `Certificate ID`, dragging each into place.
 3. Click the database button and upload [`certificate-data.csv`](examples/certificate-data.csv). The columns are mapped for you.
 4. Click **Done**, choose **PDF** or **PNG**, then click **Generate**.
 
-For FlowCode, choose **Many from a CSV** and use [`ticket-links.csv`](examples/ticket-links.csv).
+**FlowCode:** 6 ticket codes
+
+1. Click **Tools**, then **New QR code**, and choose **Many from a CSV**.
+2. Add [`ticket-links.csv`](examples/ticket-links.csv), and choose `Link` as the content and `Ticket` as the caption.
+3. Pick your colours and shapes, and use the arrows to look through the codes.
+4. Choose **PNG**, **SVG**, or **PDF**, then click **Export**.
 
 ## Tech stack
 

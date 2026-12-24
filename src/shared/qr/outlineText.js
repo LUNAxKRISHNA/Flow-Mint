@@ -2,7 +2,7 @@ import { polygon } from "./path"
 import { traceOutline } from "./trace"
 
 const TEXT_SIZE = 160 // px, large enough for a sharp outline
-const PADDING = 8
+const PADDING = TEXT_SIZE // browsers can measure some scripts too small
 const MOST_CACHED = 100
 
 const cache = new Map()
@@ -35,11 +35,22 @@ export function outlineText(text, font) {
   ctx.fillText(text, left, ascent)
 
   const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height)
-  const commands = traceOutline((x, y) => data[(y * width + x) * 4 + 3], width, height).flatMap((loop) =>
-    polygon(loop.map(([x, y]) => [(x + 0.5 - left) / TEXT_SIZE, (y + 0.5 - ascent) / TEXT_SIZE]))
-  )
-  // The middle of capital letters, so that every caption sits at the same height
-  const outline = { commands, width: Math.max(metrics.width / TEXT_SIZE, 0.01), middle: -0.35 }
+  const isInside = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1
+  const loops = traceOutline((x, y) => (isInside(x, y) ? data[(y * width + x) * 4 + 3] : 0), width, height)
+
+  // Place it by what was drawn, because the measured width is not reliable either
+  let [start, end] = [Infinity, -Infinity]
+  for (const loop of loops) {
+    for (const [x] of loop) {
+      start = Math.min(start, x)
+      end = Math.max(end, x)
+    }
+  }
+  const outline = {
+    commands: loops.flatMap((loop) => polygon(loop.map(([x, y]) => [(x - start) / TEXT_SIZE, (y + 0.5 - ascent) / TEXT_SIZE]))),
+    width: Math.max((end - start) / TEXT_SIZE, 0.01), // the least is for text without anything to see
+    middle: -0.35, // of capital letters, so that every caption sits at the same height
+  }
   if (cache.size >= MOST_CACHED) cache.delete(cache.keys().next().value)
   cache.set(key, outline)
   return outline

@@ -229,10 +229,12 @@ function DraggablePlaceholder({
       setIsResizing(false)
       document.removeEventListener("pointermove", onPointerMove)
       document.removeEventListener("pointerup", onPointerUp)
+      document.removeEventListener("pointercancel", onPointerUp)
     }
 
     document.addEventListener("pointermove", onPointerMove)
     document.addEventListener("pointerup", onPointerUp)
+    document.addEventListener("pointercancel", onPointerUp)
   }, [ph, canvasSize, onResize, zoom])
 
   // ── Manual Dragging via pointer events ──────────────────────────────────
@@ -279,10 +281,12 @@ function DraggablePlaceholder({
       onGuidesChange({ x: false, y: false })
       document.removeEventListener("pointermove", onPointerMove)
       document.removeEventListener("pointerup", onPointerUp)
+      document.removeEventListener("pointercancel", onPointerUp)
     }
 
     document.addEventListener("pointermove", onPointerMove)
     document.addEventListener("pointerup", onPointerUp)
+    document.addEventListener("pointercancel", onPointerUp)
   }, [isEditing, isResizing, onSelect, ph, zoom, canvasSize, onPositionChange, onGuidesChange])
 
   const fontWeight = ph.fontWeight === "Bold" ? 700 : ph.fontWeight === "Medium" ? 500 : 400
@@ -303,6 +307,7 @@ function DraggablePlaceholder({
         transition: isDragging || isResizing ? "none" : "transform 0.2s ease-out, width 0.2s ease-out, height 0.2s ease-out",
       }}
       onPointerDown={handleDragPointerDown}
+      onDragStart={(e) => e.preventDefault()} // Safari would start its own drag and drop
       onDoubleClick={(e) => {
         e.stopPropagation()
         startEdit()

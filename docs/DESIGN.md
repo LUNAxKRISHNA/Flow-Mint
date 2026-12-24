@@ -1,6 +1,6 @@
 # Design
 
-How FlowMint looks and behaves, so new screens and modules match the existing ones. Everything here describes styles already in the code, mostly in [`src/index.css`](../src/index.css) and [`tailwind.config.js`](../tailwind.config.js).
+How FlowMint looks and behaves, so new screens and modules match the existing ones. It describes styles already in the code, mostly in [`src/index.css`](../src/index.css) and [`tailwind.config.js`](../tailwind.config.js). Parts that are not built yet are marked **Planned**. For what the product should do, see the [product requirements](PRD.md).
 
 ## Direction
 
@@ -16,6 +16,7 @@ FlowMint looks like a **technical drawing that is switched on**: a pale sheet of
 | Role | Value | Use |
 | --- | --- | --- |
 | Accent | `#39FF14`, `primary` | Primary buttons, selection, live status, key marks |
+| Green ink | `primary-ink`, a very dark green | Selection borders and icons on light backgrounds |
 | Text on accent | `#000000`, `primary-foreground` | Always black, never white |
 | Ink | `#1a1a1a`, `foreground` | Text and icons |
 | Page | `hsl(0 0% 97%)`, `background` | App background |
@@ -25,9 +26,9 @@ FlowMint looks like a **technical drawing that is switched on**: a pale sheet of
 | Machine | `rgba(10,10,10,0.95)` | Dark overlays; the footer uses it solid, `#0a0a0a` |
 | Error | Red, `destructive` | Failures only |
 
-Prefer the theme names (`bg-primary`, `text-foreground/60`) over hex values. Much of the existing code uses the hex values directly.
+Use the theme names (`bg-primary`, `text-foreground/65`), or `hsl(var(--primary) / 0.2)` in inline styles. Hex values belong only in `index.css`, in the drawing code, and in SVG logos.
 
-Quieter text is ink at lower opacity, not a new grey: about 60% for body copy and 40% for labels. Green tints work the same way: 3 to 10% for fills, 20 to 40% for borders.
+Quieter text is ink at lower opacity, not a new grey: 65% or more for text people need to read, and 40% only for decoration. Green tints work the same way: 3 to 10% for fills, 20 to 40% for borders.
 
 ### Contrast
 
@@ -37,7 +38,11 @@ Neon green suits fills and dark surfaces, not text on light ones:
 | --- | --- | --- |
 | Black on green | 15.5 | Pass |
 | Green on the dark panel | 14.6 | Pass |
+| White at 50% on the dark panel | 5.3 | Pass |
 | Ink on paper | 15.9 | Pass |
+| Ink at 65% on paper | 5.2 | Pass |
+| Ink at 60% on paper | 4.4 | **Just fails** |
+| Ink at 40% on paper | 2.5 | **Fail** |
 | Green on paper | 1.2 | **Fail** |
 | Green on white | 1.4 | **Fail** |
 
@@ -107,13 +112,54 @@ Start with [`src/components/ui`](../src/components/ui), which holds shadcn/ui co
 
 - **Primary button:** green fill, black uppercase label. One per view.
 - **Secondary button:** `outline` or `ghost`.
+- **Dangerous button:** `destructive`, and only inside the dialog that confirms the action.
 - **Fields:** 32 px tall in the inspector, with a small label above.
 - **Errors:** a red-tinted box with an `AlertCircle` icon, a plain sentence, and `role="alert"`. Say what happened and what to do next.
+- **Warnings:** an amber box with a `TriangleAlert` icon, for problems that do not stop the user.
 - **Progress:** show a real count, such as 5 / 12.
+- **Dialogs:** a question or short task, with **Cancel** beside the main action. Never use the browser's own `alert()` or `confirm()`, which freeze the page.
+
+### Screen states
+
+Design these along with the normal state:
+
+| State | What to show |
+| --- | --- |
+| Empty | What belongs here, and the button that adds it |
+| Loading | Nothing for the first moment, then a real count if there is one |
+| Problem | What went wrong, what is safe, and what to do next |
+| Done | What was made and where it went |
+
+Never show invented numbers, scores, or checks in a working screen. They look like facts.
+
+## Page layouts
+
+| Page | Layout |
+| --- | --- |
+| Landing | Full-width sections, alternating light and dark |
+| List, such as projects | `§` label, two-line heading, one main button, then cards in 1, 2, or 3 columns |
+| Workspace, such as the editor | Fills the window and does not scroll. Header, tools on the left, document in the middle, inspector on the right |
+| Simple tool (**Planned**) | One column: upload, options, preview, export |
+
+### Tools dashboard (Planned)
+
+- Follows the list layout: heading, recent projects, then all tools. Once 5 tools are live, search and category filters sit above the tools. The [product requirements](PRD.md#tools-dashboard) describe each part.
+- A **tool card** has the module number, name, one plain sentence, and its category. The whole card is the link.
+- A tool that is not ready is faded and labelled **Coming soon**. It is not a link.
+- Recent projects use the same card as the project list, plus the name of their tool.
+
+## Accessibility
+
+- Everything works with a keyboard, in reading order, with a visible focus ring.
+- `index.css` sets one focus style for everything: a dark line with a green one around it, so that one of them shows on any background. Do not add `outline-none`.
+- Icon-only buttons have an `aria-label`.
+- Colour is never the only sign. Add a word or an icon.
+- Touch targets are at least 40 px.
+- Loops and large movements stop when reduced motion is on. `index.css` stops CSS animations and `MotionConfig` in `App.jsx` stops movement. A `framer-motion` loop, or one that animates `top` or `left`, needs `useReducedMotion` as well.
 
 ## Wording
 
-The system voice is part of the style: `SYSTEM READY`, `MODULE 01`, `§ 01 — TEMPLATE INGESTION`. Keep it to **labels and decoration**.
+The system voice is part of the style: `SYSTEM READY`, `MODULE 01`, `§ 01 — NEW PROJECT`. Keep it to **labels and decoration**.
 
 Anything people act on is in plain language: instructions, errors, warnings, and settings.
 
@@ -124,14 +170,9 @@ Anything people act on is in plain language: instructions, errors, warnings, and
 
 ## Adding a module
 
-Each module gets a number and a `Flow` name (`01`, FlowGen), one landing page card, and the same page shell: navbar, grid background, `§` label, two-line heading. Keep the green accent; modules do not get their own colour.
+Each module gets a number and a `Flow` name (`01`, FlowGen), one card on the landing page and the dashboard, and the same page shell: navbar, grid background, `§` label, two-line heading. Keep the green accent; modules do not get their own colour.
 
 ## Known gaps
 
-Older code does not follow all of this yet:
-
-- Some small labels are green on a light background and hard to read.
-- Many labels are 7 to 9 px. Use at least 10 px for new ones, and 12 px for anything essential.
-- Animations do not respect the reduced-motion setting.
-- Some messages in the editor still use the system voice.
-- Theme colours are often written as hex values.
+- Green display words, faded step numbers, and edge markers are below the contrast for text. They are decoration, or large words next to readable ones.
+- The picture of the editor on the landing page is a drawing, so it needs updating by hand when the editor changes.

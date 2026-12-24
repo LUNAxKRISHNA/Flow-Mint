@@ -32,7 +32,7 @@ src/
 │       ├── index.js              Its pages, and redirects from old addresses
 │       ├── pages/
 │       │   ├── Projects.jsx          Project list; rename, duplicate, delete
-│       │   ├── Onboarding.jsx        Template upload; converts PDFs to images
+│       │   ├── Onboarding.jsx        Template upload; creates the project
 │       │   └── Editor.jsx            Workspace; owns the editor state
 │       ├── components/
 │       │   ├── Canvas.jsx            Template and draggable, resizable fields
@@ -44,6 +44,7 @@ src/
 │       │   └── ExportCheck.jsx       Asks before an unfinished export
 │       └── lib/
 │           ├── BulkEngine.js         Draws the template and fields of each row
+│           ├── template.js           Reads images, and draws page 1 of a PDF
 │           ├── project.js            What a new FlowGen project contains
 │           ├── fonts.js              Fonts offered in the inspector
 │           ├── geometry.js           Keeping fields on the canvas, centre snapping
@@ -51,7 +52,8 @@ src/
 │           └── useEditorShortcuts.js Keyboard shortcuts
 ├── shared/                   For every tool; must not import from modules/
 │   ├── csv/csv.js            CSV reading and column matching
-│   ├── files/                Safe, unique filenames and downloads
+│   ├── files/                Upload box, downloads, and safe, unique filenames
+│   ├── page/                 Tab titles, and scrolling that respects reduced motion
 │   ├── export/
 │   │   ├── exportPages.js        Draws many pages, then downloads a ZIP or PDF
 │   │   ├── formats.js            Export formats and the row limit
@@ -64,7 +66,7 @@ src/
 │       ├── projects.js           Saved projects in IndexedDB
 │       ├── autosave.js           Decides when to save
 │       └── useAutosave.js        Connects autosave to a page
-├── pages/                    Landing page and in-app documentation
+├── pages/                    Landing page, in-app documentation, and "page not found"
 ├── components/
 │   ├── landing/              Landing page sections and scroll animations
 │   ├── layout/               Navbar and footer
@@ -83,6 +85,7 @@ src/
 | `/setup` | Old address, redirects to `/flowgen/new` | |
 | `/editor` | Old address, redirects to `/flowgen` | |
 | `/docs` | Docs | On demand |
+| Anything else | NotFound | On demand |
 
 `pdfjs-dist` is also imported only when someone uploads a PDF, because it is large.
 
@@ -90,9 +93,9 @@ src/
 
 ### 1. Template
 
-`Onboarding.jsx` turns every template into a data URL. Images are read directly. For PDFs, `pdfjs-dist` renders page 1 to a canvas at 2× scale, and the project keeps the page size in pt as `pageSize`. The scan progress and log lines are decorative; no analysis takes place.
+`readTemplate` in `template.js` turns every template into a data URL. Images are read directly. For PDFs, `pdfjs-dist` renders page 1 to a canvas at 2× scale, and the project keeps the page size in pt as `pageSize`.
 
-The page then stores a new project, with a small thumbnail for the project list, and opens `/flowgen/<id>`. If the browser blocks storage, it opens `/flowgen/unsaved` instead and passes the project as router state, so the user can still work and export.
+`Onboarding.jsx` then stores a new project, with a small thumbnail for the project list, and opens `/flowgen/<id>`. If the browser blocks storage, it opens `/flowgen/unsaved` instead and passes the project as router state, so the user can still work and export.
 
 ### 2. Editor state
 

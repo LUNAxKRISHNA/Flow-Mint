@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom"
 import { ArrowUp, Star } from "lucide-react"
+import { scrollBehavior } from "@/shared/page/scrollBehavior"
 import Wordmark from "./Wordmark"
 
 const NAV_COLUMNS = [
   {
     label: "Modules",
     links: [
-      { text: "FlowGen Workspace", path: "/setup" },
-      { text: "Editor", path: "/editor" },
+      { text: "New project", path: "/flowgen/new" },
+      { text: "Your projects", path: "/flowgen" },
     ],
   },
   {
@@ -74,7 +75,7 @@ export default function Footer() {
           <button
             type="button"
             aria-label="Back to top"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
             className="shrink-0 w-10 h-10 flex items-center justify-center rounded-sm border border-white/20 text-white/60 hover:border-primary hover:bg-primary hover:text-primary-foreground transition-colors"
           >
             <ArrowUp size={16} />
@@ -110,7 +111,7 @@ export default function Footer() {
         <div className="mt-10 md:mt-14 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-[12px] text-white/60">
           <span className="flex items-center gap-3">
             <span className="status-pulse" />
-            System status: nominal
+            Runs in your browser
           </span>
           <span>© {new Date().getFullYear()} FlowMint. Modular tools for creative workflows.</span>
         </div>

@@ -12,12 +12,12 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
     "fixed bottom-0 left-0 right-0 z-50 flex flex-col",
     "bg-card border-t border-border rounded-t-2xl",
     "max-h-[80dvh]",
-    "transition-transform duration-300 ease-out",
-    isOpen ? "translate-y-0" : "translate-y-full",
+    "transition-[transform,visibility] duration-300 ease-out",
+    isOpen ? "translate-y-0" : "translate-y-full invisible",
     // Desktop: override to static sidebar
     "md:relative md:bottom-auto md:left-auto md:right-auto",
     "md:w-72 md:max-h-none md:rounded-none md:border-t-0 md:border-l",
-    "md:translate-y-0 md:z-10 md:shadow-sm",
+    "md:visible md:translate-y-0 md:z-10 md:shadow-sm",
   ].join(" ")
 
   return (
@@ -42,16 +42,11 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
             <div className="w-12 h-12 border border-dashed border-border/40 flex items-center justify-center mb-4">
               <Type className="h-5 w-5 text-muted-foreground" />
             </div>
-            <h3 className="font-medium text-sm text-foreground">No Field Selected</h3>
+            <h3 className="font-medium text-sm text-foreground">No field selected</h3>
             <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-              Click a placeholder on the canvas, or use the{" "}
-              <span className="font-semibold text-foreground/70">Add Text Field</span> button to create one.
+              Click a field on the template, or use the{" "}
+              <span className="font-semibold text-foreground/70">Add text field</span> button to create one.
             </p>
-            <div className="mt-6 px-3 py-2 border border-border/20 w-full text-left"
-              style={{ background: "rgba(57,255,20,0.03)" }}>
-              <p className="font-mono text-[9px] tracking-widest text-foreground/30 uppercase">INSPECTOR READY</p>
-              <p className="font-mono text-[9px] text-[#39FF14]/40 mt-1">AWAITING SELECTION...</p>
-            </div>
           </div>
         ) : (
           /* ── Populated state ──────────────────────────────── */
@@ -59,13 +54,13 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
             {/* Header */}
             <div className="h-12 border-b border-border flex items-center justify-between px-4 flex-shrink-0">
               <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#39FF14]" style={{ boxShadow: "0 0 4px rgba(57,255,20,0.8)" }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary" style={{ boxShadow: "0 0 4px hsl(var(--primary) / 0.8)" }} />
                 <h2 className="font-semibold text-sm">Field Inspector</h2>
               </div>
               <button
-                onClick={onClose || (() => {})}
-                className="text-muted-foreground hover:text-foreground transition-colors p-1"
-                title="Close inspector"
+                onClick={onClose}
+                className="md:hidden text-muted-foreground hover:text-foreground transition-colors h-10 w-10 -mr-3 flex items-center justify-center"
+                aria-label="Close inspector"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -73,12 +68,12 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
 
             {/* Live token preview */}
             <div className="px-4 py-3 border-b border-border/30 flex-shrink-0"
-              style={{ background: "rgba(57,255,20,0.04)" }}>
-              <p className="font-mono text-[9px] tracking-widest text-foreground/30 uppercase mb-1">Token Preview</p>
-              <p className="font-mono text-sm font-semibold" style={{ color: "#39FF14" }}>
+              style={{ background: "hsl(var(--primary) / 0.04)" }}>
+              <p className="font-mono text-[10px] tracking-widest text-foreground/65 uppercase mb-1">Shown on the template as</p>
+              <p className="font-mono text-sm font-semibold" >
                 {`{{${placeholder.key}}}`}
               </p>
-              <p className="font-mono text-[9px] text-foreground/30 mt-1">
+              <p className="font-mono text-[10px] text-foreground/65 mt-1">
                 x: {Math.round(placeholder.x)}px · y: {Math.round(placeholder.y)}px
               </p>
             </div>
@@ -88,28 +83,30 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
 
                 {/* Field Name */}
                 <div className="space-y-2">
-                  <Label className="text-xs font-mono tracking-widest text-foreground/50 uppercase">Field Name</Label>
+                  <Label className="text-xs font-mono tracking-widest text-foreground/65 uppercase" htmlFor="field-name">Field Name</Label>
                   <Input
+                    id="field-name"
                     value={placeholder.key}
                     onChange={(e) => onPropertyChange(placeholder.id, "key", e.target.value)}
                     className="h-8 text-sm font-mono"
                     placeholder="e.g. Name, Date, Score"
                   />
-                  <p className="text-[10px] text-muted-foreground">
-                    This becomes <code className="font-mono bg-muted px-1 rounded">{`{{${placeholder.key}}}`}</code> in output
+                  <p className="text-xs text-foreground/65">
+                    Use the name of a CSV column, and it is matched for you
                   </p>
                 </div>
 
                 {/* Typography */}
                 <div className="space-y-3 pt-4 border-t border-border/30">
-                  <h3 className="text-xs font-mono tracking-widest text-foreground/50 uppercase">Typography</h3>
+                  <h3 className="text-xs font-mono tracking-widest text-foreground/65 uppercase">Typography</h3>
 
                   <div className="space-y-1">
-                    <Label className="text-xs">Font Family</Label>
+                    <Label className="text-xs" htmlFor="font-family">Font Family</Label>
                     <select
+                      id="font-family"
                       value={placeholder.fontFamily}
                       onChange={(e) => onPropertyChange(placeholder.id, "fontFamily", e.target.value)}
-                      className="flex h-8 w-full border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-mono"
+                      className="flex h-8 w-full border border-input bg-background px-3 py-1 text-sm shadow-sm font-mono"
                     >
                       {Array.from(new Set(FONT_LIST.map(f => f.category))).map(cat => (
                         <optgroup key={cat} label={cat.toUpperCase()} className="text-[10px] tracking-widest bg-muted/50">
@@ -125,9 +122,10 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
 
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                      <Label className="text-xs">Font Size</Label>
+                      <Label className="text-xs" htmlFor="font-size">Font Size</Label>
                       <div className="relative">
                         <Input
+                          id="font-size"
                           type="number"
                           value={placeholder.fontSize}
                           onChange={(e) => onPropertyChange(placeholder.id, "fontSize", Number(e.target.value))}
@@ -140,11 +138,12 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
                     </div>
                     <div className="grid grid-cols-[1fr_auto] gap-2 items-end">
                       <div className="space-y-1">
-                        <Label className="text-xs">Weight</Label>
+                        <Label className="text-xs" htmlFor="font-weight">Weight</Label>
                         <select
+                          id="font-weight"
                           value={placeholder.fontWeight}
                           onChange={(e) => onPropertyChange(placeholder.id, "fontWeight", e.target.value)}
-                          className="flex h-8 w-full border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                          className="flex h-8 w-full border border-input bg-background px-3 py-1 text-sm shadow-sm"
                         >
                           <option>Normal</option>
                           <option>Medium</option>
@@ -155,10 +154,11 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
                         onClick={() => onPropertyChange(placeholder.id, "fontStyle", placeholder.fontStyle === "italic" ? "normal" : "italic")}
                         className={`h-8 w-8 flex items-center justify-center border border-input rounded-sm transition-colors
                           ${placeholder.fontStyle === "italic"
-                            ? "bg-[#39FF14]/10 text-[#39FF14] border-[#39FF14]/30"
+                            ? "bg-primary/20 text-foreground border-primary-ink/50"
                             : "text-muted-foreground hover:bg-muted/50"
                           }`}
-                        title="Italic"
+                        aria-label="Italic"
+                        aria-pressed={placeholder.fontStyle === "italic"}
                       >
                         <Italic className="h-3.5 w-3.5" />
                       </button>
@@ -167,8 +167,8 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
 
                   {/* Alignment */}
                   <div className="space-y-1 pt-1">
-                    <Label className="text-xs">Alignment</Label>
-                    <div className="flex border border-input overflow-hidden h-8">
+                    <span className="text-xs font-medium leading-none">Alignment</span>
+                    <div role="group" aria-label="Alignment" className="flex border border-input overflow-hidden h-8">
                       {[
                         { value: "left", icon: <AlignLeft className="h-3.5 w-3.5" /> },
                         { value: "center", icon: <AlignCenter className="h-3.5 w-3.5" /> },
@@ -177,9 +177,11 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
                         <button
                           key={value}
                           onClick={() => onPropertyChange(placeholder.id, "align", value)}
+                          aria-label={`Align ${value}`}
+                          aria-pressed={placeholder.align === value}
                           className={`flex-1 h-full flex items-center justify-center border-r last:border-r-0 border-input transition-colors
                             ${placeholder.align === value
-                              ? "bg-[#39FF14]/10 text-[#39FF14]"
+                              ? "bg-primary/20 text-foreground"
                               : "text-muted-foreground hover:bg-muted/50"
                             }`}
                         >
@@ -195,7 +197,7 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
                       type="checkbox"
                       checked={placeholder.shrinkToFit ?? false}
                       onChange={(e) => onPropertyChange(placeholder.id, "shrinkToFit", e.target.checked)}
-                      className="mt-0.5 h-4 w-4 accent-[#39FF14]"
+                      className="mt-0.5 h-4 w-4 accent-primary"
                     />
                     <span className="text-xs">
                       Shrink text to fit
@@ -205,15 +207,17 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
 
                   {/* Color */}
                   <div className="space-y-1 pt-1">
-                    <Label className="text-xs">Text Color</Label>
+                    <Label className="text-xs" htmlFor="text-color">Text Color</Label>
                     <div className="flex items-center gap-2">
                       <input
                         type="color"
+                        aria-label="Pick a text colour"
                         value={placeholder.color}
                         onChange={(e) => onPropertyChange(placeholder.id, "color", e.target.value)}
                         className="h-8 w-8 rounded-sm border border-input cursor-pointer bg-transparent p-0.5"
                       />
                       <Input
+                        id="text-color"
                         value={placeholder.color}
                         onChange={(e) => onPropertyChange(placeholder.id, "color", e.target.value)}
                         className="h-8 text-sm uppercase font-mono"
@@ -224,13 +228,13 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
 
                 {/* Position (read-only display) */}
                 <div className="space-y-2 pt-4 border-t border-border/30">
-                  <h3 className="text-xs font-mono tracking-widest text-foreground/50 uppercase">Position</h3>
+                  <h3 className="text-xs font-mono tracking-widest text-foreground/65 uppercase">Position</h3>
                   <div className="grid grid-cols-2 gap-2">
                     {[["X", "x"], ["Y", "y"], ["W", "width"], ["H", "height"]].map(([label, key]) => (
                       <div key={key} className="space-y-1">
-                        <Label className="text-xs">{label}</Label>
+                        <span className="text-xs font-medium leading-none">{label}</span>
                         <div className="h-8 border border-input bg-muted/30 px-3 flex items-center">
-                          <span className="text-sm font-mono text-foreground/60">{Math.round(placeholder[key])}</span>
+                          <span className="text-sm font-mono text-foreground/65">{Math.round(placeholder[key])}</span>
                           <span className="text-xs text-muted-foreground ml-auto">px</span>
                         </div>
                       </div>
@@ -249,7 +253,7 @@ export default function PropertiesPanel({ placeholder, onPropertyChange, onDupli
               <Button
                 variant="outline"
                 size="sm"
-                className="flex-1 text-red-500 border-red-200 hover:bg-red-50 hover:text-red-600 transition-colors"
+                className="flex-1 text-red-700 border-red-300 hover:bg-red-50 hover:text-red-800 transition-colors"
                 onClick={() => onDelete(placeholder.id)}
               >
                 <Trash2 /> Remove

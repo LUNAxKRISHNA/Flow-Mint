@@ -1,10 +1,13 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react"
 import DataPreview from "./DataPreview"
-import { CANVAS_MARGIN, clampToCanvas, fitZoom, snapToCentre } from "../lib/geometry"
+import { CANVAS_MARGIN, clampToCanvas, fitZoom, resizeField, snapToCentre } from "../lib/geometry"
 
 const MAX_CANVAS_W = 900
 const DRAG_START = 3 // screen px the pointer moves before a press becomes a drag
 const SNAP_DISTANCE = 6 // screen px
+
+// Templates can be light or dark, so labels on them are dark with a light edge
+const HALO = "0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff"
 
 export default function Canvas({
   templateImage,
@@ -68,7 +71,7 @@ export default function Canvas({
 
   return (
     // The stable gutter keeps the width, and so the fitting zoom, the same with and without a scrollbar
-    <div ref={scrollerRef} className="flex-1 overflow-auto bg-[#f0f0ee]" style={{ scrollbarGutter: "stable" }}>
+    <div ref={scrollerRef} id="canvas" tabIndex={-1} className="flex-1 overflow-auto bg-[#f0f0ee]" style={{ scrollbarGutter: "stable" }}>
       <div
         className="relative flex items-start justify-center w-max min-w-full min-h-full"
         style={{ padding: CANVAS_MARGIN }}
@@ -78,7 +81,7 @@ export default function Canvas({
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            backgroundImage: `radial-gradient(circle, rgba(57,255,20,0.12) 1px, transparent 1px)`,
+            backgroundImage: `radial-gradient(circle, hsl(var(--primary) / 0.12) 1px, transparent 1px)`,
             backgroundSize: "24px 24px",
           }}
         />
@@ -92,7 +95,7 @@ export default function Canvas({
               width: canvasSize.w,
               height: canvasSize.h,
               background: templateImage ? "transparent" : "#ffffff",
-              border: "1px solid rgba(26,26,26,0.12)",
+              border: "1px solid hsl(var(--foreground) / 0.12)",
               transform: `scale(${zoom})`,
               transformOrigin: "top left",
             }}
@@ -109,28 +112,28 @@ export default function Canvas({
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div className="text-center opacity-20">
                   <svg width="48" height="48" viewBox="0 0 48 48" fill="none" className="mx-auto mb-3">
-                    <rect x="8" y="8" width="32" height="32" rx="2" stroke="#1a1a1a" strokeWidth="1.5" />
-                    <path d="M24 18v12M18 24h12" stroke="#39FF14" strokeWidth="1.5" strokeLinecap="round" />
+                    <rect x="8" y="8" width="32" height="32" rx="2" stroke="hsl(var(--foreground))" strokeWidth="1.5" />
+                    <path d="M24 18v12M18 24h12" stroke="hsl(var(--primary))" strokeWidth="1.5" strokeLinecap="round" />
                   </svg>
-                  <p className="text-xs font-mono tracking-widest text-foreground/40 uppercase">No template loaded</p>
-                  <p className="text-[10px] font-mono text-foreground/25 mt-1">Go back to upload one</p>
+                  <p className="text-xs font-mono tracking-widest text-foreground/65 uppercase">No template loaded</p>
+                  <p className="text-[10px] font-mono text-foreground/65 mt-1">Go back to upload one</p>
                 </div>
               </div>
             )}
 
             {/* Corner coordinate markers */}
-            <span className="absolute top-1 left-1 font-mono text-[7px] text-[#39FF14]/30">[0,0]</span>
-            <span className="absolute top-1 right-1 font-mono text-[7px] text-[#39FF14]/30">[{canvasSize.w},0]</span>
-            <span className="absolute bottom-1 left-1 font-mono text-[7px] text-[#39FF14]/30">[0,{canvasSize.h}]</span>
-            <span className="absolute bottom-1 right-1 font-mono text-[7px] text-[#39FF14]/30">[{canvasSize.w},{canvasSize.h}]</span>
+            <span className="absolute top-1 left-1 font-mono text-[10px] text-primary/30" aria-hidden="true">[0,0]</span>
+            <span className="absolute top-1 right-1 font-mono text-[10px] text-primary/30" aria-hidden="true">[{canvasSize.w},0]</span>
+            <span className="absolute bottom-1 left-1 font-mono text-[10px] text-primary/30" aria-hidden="true">[0,{canvasSize.h}]</span>
+            <span className="absolute bottom-1 right-1 font-mono text-[10px] text-primary/30" aria-hidden="true">[{canvasSize.w},{canvasSize.h}]</span>
 
             {previewRow && (
               <DataPreview row={previewRow} placeholders={placeholders} mappings={mappings} canvasSize={canvasSize} />
             )}
 
             {/* Centre lines, while a field is snapped to them */}
-            {guides.x && <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[#39FF14] z-30 pointer-events-none" />}
-            {guides.y && <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[#39FF14] z-30 pointer-events-none" />}
+            {guides.x && <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-primary z-30 pointer-events-none" />}
+            {guides.y && <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-primary z-30 pointer-events-none" />}
 
             {placeholders.map((ph) => (
               <DraggablePlaceholder
@@ -173,8 +176,9 @@ function DraggablePlaceholder({
   const [isDragging, setIsDragging] = useState(false)
   const [editValue, setEditValue] = useState(ph.key)
   const inputRef = useRef(null)
-  const resizeState = useRef(null)
   const dragState = useRef(null)
+  const boxRef = useRef(null)
+  const isCancelled = useRef(false)
 
   // Auto-focus & select text when editing starts
   useEffect(() => {
@@ -187,12 +191,20 @@ function DraggablePlaceholder({
   }, [isEditing])
 
   const commitEdit = useCallback(() => {
+    if (isCancelled.current) return
     const trimmed = editValue.trim()
     if (trimmed && trimmed !== ph.key) {
       onPropertyChange(ph.id, "key", trimmed)
     }
     setIsEditing(false)
   }, [editValue, ph.key, ph.id, onPropertyChange])
+
+  const startEdit = () => {
+    isCancelled.current = false
+    onSelect()
+    setEditValue(ph.key)
+    setIsEditing(true)
+  }
 
   // ── Corner resize via raw pointer events ─────────────────────────────────
   const handleResizePointerDown = useCallback((corner, e) => {
@@ -205,60 +217,15 @@ function DraggablePlaceholder({
     setIsResizing(true)   // disable dragging while we resize
     const gesture = `resize-${e.timeStamp}` // the whole resize is one undo step
 
-    resizeState.current = {
-      corner,
-      startX: e.clientX,
-      startY: e.clientY,
-      startW: ph.width,
-      startH: ph.height,
-      startPx: ph.x,
-      startPy: ph.y,
-    }
+    const start = { x: e.clientX, y: e.clientY }
 
     const onPointerMove = (ev) => {
-      const r = resizeState.current
-      if (!r) return
-
-      const dx = (ev.clientX - r.startX) / zoom
-      const dy = (ev.clientY - r.startY) / zoom
-
-      let newX = r.startPx
-      let newY = r.startPy
-      let newW = r.startW
-      let newH = r.startH
-
-      switch (r.corner) {
-        case "br":
-          newW = Math.max(60, r.startW + dx)
-          newH = Math.max(24, r.startH + dy)
-          break
-        case "bl":
-          newW = Math.max(60, r.startW - dx)
-          newX = r.startPx + (r.startW - newW)
-          newH = Math.max(24, r.startH + dy)
-          break
-        case "tr":
-          newW = Math.max(60, r.startW + dx)
-          newH = Math.max(24, r.startH - dy)
-          newY = r.startPy + (r.startH - newH)
-          break
-        case "tl":
-          newW = Math.max(60, r.startW - dx)
-          newX = r.startPx + (r.startW - newW)
-          newH = Math.max(24, r.startH - dy)
-          newY = r.startPy + (r.startH - newH)
-          break
-      }
-
-      // Clamp to canvas bounds
-      newX = Math.max(0, Math.min(canvasSize.w - newW, newX))
-      newY = Math.max(0, Math.min(canvasSize.h - newH, newY))
-
-      onResize(ph.id, { x: newX, y: newY, width: newW, height: newH }, gesture)
+      const dx = (ev.clientX - start.x) / zoom
+      const dy = (ev.clientY - start.y) / zoom
+      onResize(ph.id, resizeField(ph, corner, dx, dy, canvasSize), gesture)
     }
 
     const onPointerUp = () => {
-      resizeState.current = null
       setIsResizing(false)
       document.removeEventListener("pointermove", onPointerMove)
       document.removeEventListener("pointerup", onPointerUp)
@@ -338,25 +305,35 @@ function DraggablePlaceholder({
       onPointerDown={handleDragPointerDown}
       onDoubleClick={(e) => {
         e.stopPropagation()
-        onSelect()
-        setEditValue(ph.key)
-        setIsEditing(true)
+        startEdit()
+      }}
+      ref={boxRef}
+      // The name box is inside, and a button cannot hold a text box
+      role={isEditing ? "group" : "button"}
+      tabIndex={isEditing ? -1 : 0}
+      aria-label={`${ph.key} field`}
+      aria-pressed={isEditing ? undefined : isSelected}
+      aria-keyshortcuts={isEditing ? undefined : "Enter"}
+      onFocus={(e) => { if (e.target === e.currentTarget && !isSelected) onSelect() }}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget || !["Enter", " ", "F2"].includes(e.key)) return
+        e.preventDefault()
+        startEdit()
       }}
     >
       {/* Main field box */}
       <div
         className="relative w-full h-full flex items-center px-2 overflow-hidden"
         style={{
-          border: isEditing
-            ? "1.5px solid #39FF14"
-            : isSelected
-            ? "1.5px solid #39FF14"
-            : "1.5px dashed rgba(57,255,20,0.45)",
+          border: `1.5px ${isEditing || isSelected ? "solid" : "dashed"} hsl(var(--primary-ink))`,
+          boxShadow: isEditing || isSelected
+            ? "0 0 0 1.5px hsl(var(--primary)), 0 0 0 2.5px rgba(255,255,255,0.7)"
+            : "0 0 0 1px rgba(255,255,255,0.5)",
           background: isEditing
-            ? "rgba(57,255,20,0.12)"
+            ? "hsl(var(--primary) / 0.12)"
             : isSelected
-            ? "rgba(57,255,20,0.08)"
-            : "rgba(57,255,20,0.04)",
+            ? "hsl(var(--primary) / 0.08)"
+            : "hsl(var(--primary) / 0.04)",
           backdropFilter: showLabel ? "blur(1px)" : "none", // would blur the preview
           transition: "all 0.2s ease-out",
         }}
@@ -369,19 +346,25 @@ function DraggablePlaceholder({
             onChange={(e) => setEditValue(e.target.value)}
             onBlur={commitEdit}
             onKeyDown={(e) => {
+              if (e.key !== "Enter" && e.key !== "Escape") return
               if (e.key === "Enter") commitEdit()
-              if (e.key === "Escape") { setEditValue(ph.key); setIsEditing(false) }
+              else {
+                isCancelled.current = true // losing the focus would save the name
+                setIsEditing(false)
+              }
+              boxRef.current.focus() // so that the keyboard stays on this field
             }}
             onClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
+            aria-label="Field name"
             className="w-full bg-transparent border-none outline-none font-mono"
             style={{
               fontSize: ph.fontSize,
               fontFamily: `${ph.fontFamily}, Inter, sans-serif`,
               fontWeight,
               textAlign: ph.align,
-              color: "#39FF14",
-              caretColor: "#39FF14",
+              color: "hsl(var(--primary-ink))",
+              textShadow: HALO,
               letterSpacing: "0.02em",
               fontStyle: ph.fontStyle,
             }}
@@ -395,8 +378,8 @@ function DraggablePlaceholder({
               fontFamily: ph.fontFamily,
               fontWeight,
               textAlign: ph.align,
-              color: isSelected ? "#39FF14" : "rgba(57,255,20,0.75)",
-              textShadow: isSelected ? "0 0 8px rgba(57,255,20,0.4)" : "none",
+              color: "hsl(var(--primary-ink))",
+              textShadow: HALO,
               fontStyle: ph.fontStyle,
             }}
           >
@@ -418,8 +401,8 @@ function DraggablePlaceholder({
       {/* ── Coordinate + size readout ──────────────────────────────────── */}
       {isSelected && (
         <span
-          className="absolute -top-5 left-0 font-mono text-[9px] whitespace-nowrap pointer-events-none"
-          style={{ color: "rgba(57,255,20,0.6)" }}
+          className="absolute -top-5 left-0 font-mono text-[10px] whitespace-nowrap pointer-events-none"
+          style={{ color: "hsl(var(--primary-ink))", textShadow: HALO }}
         >
           [{Math.round(ph.x)}, {Math.round(ph.y)}] {Math.round(ph.width)}×{Math.round(ph.height)}
         </span>
@@ -428,18 +411,18 @@ function DraggablePlaceholder({
       {/* ── Double-click hint (unselected hover) ───────────────────────── */}
       {!isSelected && (
         <span
-          className="absolute -bottom-5 left-0 font-mono text-[8px] whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"
-          style={{ color: "rgba(57,255,20,0.4)" }}
+          className="absolute -bottom-5 left-0 font-mono text-[10px] whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"
+          style={{ color: "hsl(var(--primary-ink))", textShadow: HALO }}
         >
-          dbl-click to rename
+          Double-click to rename
         </span>
       )}
 
       {/* ── Editing mode tooltip ───────────────────────────────────────── */}
       {isEditing && (
         <span
-          className="absolute -bottom-5 left-0 font-mono text-[8px] whitespace-nowrap pointer-events-none"
-          style={{ color: "rgba(57,255,20,0.6)" }}
+          className="absolute -bottom-5 left-0 font-mono text-[10px] whitespace-nowrap pointer-events-none"
+          style={{ color: "hsl(var(--primary-ink))", textShadow: HALO }}
         >
           Enter to confirm · Esc to cancel
         </span>
@@ -461,11 +444,11 @@ function Handle({ pos, onPointerDown }) {
 
   return (
     <div
-      className="absolute w-3 h-3 rounded-full bg-white border-2 border-[#39FF14] z-30"
+      className="absolute w-3 h-3 rounded-full bg-white border-2 border-primary z-30"
       style={{
         ...posStyle,
         cursor,
-        boxShadow: "0 0 6px rgba(57,255,20,0.6)",
+        boxShadow: "0 0 6px hsl(var(--primary) / 0.6)",
       }}
       onPointerDown={onPointerDown}
     />

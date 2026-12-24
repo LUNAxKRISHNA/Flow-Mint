@@ -6,11 +6,13 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { usePageTitle } from "@/shared/page/usePageTitle"
 import { deleteProject, duplicateProject, listProjects, renameProject } from "@/shared/storage/projects"
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" })
 
 export default function Projects() {
+  usePageTitle("Your projects")
   const navigate = useNavigate()
   const [projects, setProjects] = useState(null) // null while loading
   const [error, setError] = useState(null)
@@ -53,12 +55,12 @@ export default function Projects() {
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div>
-            <span className="font-mono text-[10px] tracking-[0.2em] text-foreground/60 uppercase block mb-3">§ 01 — FlowGen</span>
+            <span className="font-mono text-[10px] tracking-[0.2em] text-foreground/65 uppercase block mb-3">§ 01 — FlowGen</span>
             <h1 className="font-bold text-[36px] md:text-[56px] leading-none tracking-tight">
               YOUR<br />
               <span className="text-primary">PROJECTS.</span>
             </h1>
-            <p className="text-sm text-foreground/60 mt-4 max-w-md leading-relaxed">
+            <p className="text-sm text-foreground/65 mt-4 max-w-md leading-relaxed">
               Saved in this browser only, so clearing its site data removes them. CSV files are not saved.
             </p>
           </div>
@@ -75,7 +77,7 @@ export default function Projects() {
         )}
 
         {projects.length === 0 && !error && (
-          <p className="mt-12 text-sm text-foreground/60">No projects yet. Start one by uploading a template.</p>
+          <p className="mt-12 text-sm text-foreground/65">No projects yet. Start one by uploading a template.</p>
         )}
 
         <ul className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -117,15 +119,15 @@ function ProjectCard({ project, onRename, onDuplicate, onDelete }) {
       <div className="h-44 border-b border-border/10 bg-[#f0f0ee] flex items-center justify-center p-4">
         {project.thumbnail
           ? <img src={project.thumbnail} alt="" className="max-h-full max-w-full shadow-md" />
-          : <FileImage className="h-8 w-8 text-foreground/30" />}
+          : <FileImage className="h-8 w-8 text-foreground/65" />}
       </div>
       <div className="flex items-center gap-2 p-4">
         <div className="min-w-0 flex-1">
           <h2 className="font-bold tracking-tight truncate" title={project.name}>
             {/* The link covers the whole card */}
-            <Link to={`/flowgen/${project.id}`} className="focus:outline-none after:absolute after:inset-0">{project.name}</Link>
+            <Link to={`/flowgen/${project.id}`} className=" after:absolute after:inset-0">{project.name}</Link>
           </h2>
-          <p className="text-xs text-foreground/60 mt-1">
+          <p className="text-xs text-foreground/65 mt-1">
             {fieldCount} field{fieldCount !== 1 ? "s" : ""} · Edited {dateFormat.format(project.updatedAt)}
           </p>
         </div>

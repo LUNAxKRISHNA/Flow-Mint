@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { ArrowLeft, Files, Images, LayoutGrid, LockKeyhole, Minimize2, Play, Redo2, Scissors, Stamp, Undo2 } from "lucide-react"
+import { ArrowLeft, Files, FileText, Images, LayoutGrid, LockKeyhole, Minimize2, Play, Redo2, Scissors, Stamp, Undo2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Choice, Group } from "@/shared/editor/controls"
 import { historyReducer, startHistory } from "@/shared/editor/history"
@@ -16,6 +16,7 @@ import WarningNote from "@/shared/page/WarningNote"
 import CompressPanel from "../components/CompressPanel"
 import ImagePanel from "../components/ImagePanel"
 import LockPanel from "../components/LockPanel"
+import MarkdownPanel from "../components/MarkdownPanel"
 import MarkPanel from "../components/MarkPanel"
 import PagePreview from "../components/PagePreview"
 import PagesPanel from "../components/PagesPanel"
@@ -24,10 +25,12 @@ import SplitPanel from "../components/SplitPanel"
 import UnlockForm from "../components/UnlockForm"
 import { COMPRESS_LEVELS, DEFAULT_COMPRESS } from "../lib/compress"
 import { exportImages } from "../lib/exportImages"
+import { copyMarkdown, exportMarkdown } from "../lib/exportMarkdown"
 import { exportPdfs } from "../lib/exportPdfs"
 import { ACCEPT, readFiles, usage } from "../lib/files"
 import { DEFAULT_IMAGES, IMAGE_TYPES } from "../lib/images"
 import { lockError, NO_LOCK } from "../lib/lock"
+import { DEFAULT_MARKDOWN } from "../lib/markdown"
 import { movePage, pagesOf, turnPages } from "../lib/pages"
 import { startPdfWorker } from "../lib/pdfWorker"
 import { keepWork, keptWork } from "../lib/session"
@@ -39,7 +42,7 @@ import { chooseTask, DEFAULT_MARK } from "../lib/watermark"
 const SAME_STEP = 1000 // ms; changes to one setting closer together than this are one undo step
 const NEW_WORK = {
   files: [],
-  history: startHistory({ pages: [], settings: { make: "merge", photoPage: "a4", ...DEFAULT_SETTINGS, ...DEFAULT_SPLIT, ...DEFAULT_IMAGES, ...DEFAULT_COMPRESS, ...DEFAULT_MARK } }),
+  history: startHistory({ pages: [], settings: { make: "merge", photoPage: "a4", ...DEFAULT_SETTINGS, ...DEFAULT_SPLIT, ...DEFAULT_IMAGES, ...DEFAULT_COMPRESS, ...DEFAULT_MARKDOWN, ...DEFAULT_MARK } }),
   exported: null,
 }
 
@@ -49,6 +52,7 @@ const TASKS = {
   split: { title: "Split PDF", detail: "Turn pages or ranges into separate PDFs", icon: Scissors, noun: "file" },
   sheets: { title: "Multiple pages per sheet", detail: "Fit 2, 4, 6, or 9 pages on one sheet to print", icon: LayoutGrid, noun: "sheet" },
   images: { title: "PDF to images", detail: "Save every page as a JPG or PNG", icon: Images, noun: "image" },
+  markdown: { title: "PDF to Markdown", detail: "Save the text for notes and AI tools", icon: FileText, noun: "file" },
   compress: { title: "Compress PDF", detail: "Make files with photos or scans smaller", icon: Minimize2, noun: "file" },
   watermark: { title: "Add watermark", detail: "Put text or a logo on every page", icon: Stamp, noun: "file" },
   password: { title: "Lock or unlock PDF", detail: "Add a password, or remove one you know", icon: LockKeyhole, noun: "file" },
@@ -152,11 +156,13 @@ export default function Workspace() {
     return { ...page, index, box, rotation: (rotate + page.turn) % 360 }
   }), [pages, filesById, settings.photoPage])
   const hasPhotos = useMemo(() => pages.some((page) => filesById.get(page.fileId).isPhoto), [pages, filesById])
-  const mark = useMark(settings)
+  const isMarkdown = make === "markdown"
+  const readyMark = useMark(settings)
+  const mark = isMarkdown ? null : readyMark // Markdown is only text
   const plan = useMemo(() => (make === "sheets" && shownPages.length ? planSheets(shownPages, settings) : null), [make, shownPages, settings])
   const splitResult = useMemo(() => splitPages(shownPages.length, settings), [shownPages.length, settings])
 
-  const staysApart = ["compress", "watermark", "password"].includes(make) // every file becomes its own PDF
+  const staysApart = ["markdown", "compress", "watermark", "password"].includes(make) // every file becomes its own PDF
   // The pages behind every step of the preview: a sheet, a page, or a file
   const views = useMemo(() => {
     if (make === "sheets") return plan?.sheets.map((places) => places.map(({ page }) => page)) ?? []
@@ -181,8 +187,18 @@ export default function Workspace() {
   const isImages = make === "images"
   const isZip = (make === "split" || staysApart || isImages) && viewCount > 1
   const nameOf = (page) => filesById.get(page.fileId).name.replace(/\.(pdf|jpe?g|png|webp|gif|bmp|avif|hei[cf])$/i, "")
+  /** The pages of one file, for Markdown. */
+  const textOf = (part) => ({ name: nameOf(pages[part[0]]), blob: filesById.get(pages[part[0]].fileId).blob, pages: part.map((i) => shownPages[i]) })
   const handleExport = () => {
     if (!viewCount) return
+    if (isMarkdown) {
+      run(isZip ? viewCount : pages.length, async (control) => {
+        const note = await exportMarkdown({ files: views.map(textOf), settings, zipName: `${nameOf(pages[0])}-markdown.zip`, ...control })
+        setExported(present)
+        return note
+      })
+      return
+    }
     if (isImages) {
       const named = shownPages.map((page, i) => ({
         ...page,
@@ -357,6 +373,14 @@ export default function Workspace() {
             <TaskChoice make={make} onMake={handleTask} />
           </div>
           {make === "merge" && <p className="p-4 text-xs leading-relaxed text-foreground/70">All pages in your list become one PDF, in the same order and at their own size.</p>}
+          {isMarkdown && (
+            <MarkdownPanel
+              settings={settings}
+              fileName={viewCount ? filesById.get(pages[views[viewIndex][0]].fileId).name : null}
+              onChange={changeSettings}
+              onCopy={() => copyMarkdown(textOf(views[viewIndex]), settings)}
+            />
+          )}
           {make === "compress" && <CompressPanel level={settings.compressLevel} onChange={changeSettings} />}
           {make === "watermark" && markPanel}
           {make === "password" && (
@@ -370,7 +394,7 @@ export default function Workspace() {
           {make === "split" && <SplitPanel split={settings} result={splitResult} onChange={changeSettings} />}
           {make === "sheets" && <SheetPanel settings={settings} onChange={changeSettings} />}
           {isImages && <ImagePanel settings={settings} page={shownPages[viewIndex]} onChange={changeSettings} />}
-          <div className="border-t border-foreground/15">
+          {!isMarkdown && <div className="border-t border-foreground/15">
             {hasPhotos && (
               <Group title="Photos">
                 <Choice label="Page size" options={PHOTO_PAGE_NAMES} value={settings.photoPage} onChange={(photoPage) => changeSettings({ photoPage })} />
@@ -378,11 +402,11 @@ export default function Workspace() {
             )}
             {make !== "watermark" && markPanel}
             {!isImages && make !== "password" && lockPanel}
-          </div>
+          </div>}
         </aside>
       </main>
 
-      <GenerationProgress {...progress} format={{ short: isImages ? IMAGE_TYPES[settings.imageType].label : "PDF" }} isPdf={!isZip && !isImages} result={isImages && !isZip ? "image" : undefined} onCancel={cancel} onClose={close} />
+      <GenerationProgress {...progress} format={{ short: isImages ? IMAGE_TYPES[settings.imageType].label : isMarkdown ? "MD" : "PDF" }} isPdf={!isZip && !isImages} result={isZip ? undefined : isImages ? "image" : isMarkdown ? "Markdown file" : undefined} onCancel={cancel} onClose={close} />
     </div>
   )
 }

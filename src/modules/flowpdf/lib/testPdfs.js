@@ -20,9 +20,9 @@ export async function makePdf(tag, count, { size = [300, 500], turn = 0, crop, a
 export const toFile = (name, bytes) => new File([bytes], name, { type: "application/pdf" })
 
 /** What `openPdf` does in the browser. */
-export async function openInNode(file) {
+export async function openInNode(file, options) {
   try {
-    return await pdfjs.getDocument({ data: await file.arrayBuffer(), verbosity: 0 }).promise
+    return await pdfjs.getDocument({ data: await file.arrayBuffer(), verbosity: 0, ...options }).promise
   } catch (err) {
     throw toPdfError(err)
   }

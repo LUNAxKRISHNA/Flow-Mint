@@ -178,11 +178,12 @@ Click **Tools**, then **FlowPDF**. Choose what to do, and add PDFs or photos, su
 | **Split PDF** | Several PDFs, in a ZIP |
 | **Multiple pages per sheet** | One PDF with several pages on each sheet of paper, for handouts, cards, or saving paper |
 | **PDF to images** | Every page as a PNG or JPG, in a ZIP if there are several |
+| **PDF to Markdown** | The text of each PDF as an `.md` file |
 | **Compress PDF** | Your PDFs with smaller photos and scans |
 | **Add watermark** | Your PDFs with text or a logo on every page |
 | **Lock or unlock PDF** | Your PDFs with a new password, or without the old one |
 
-With the last three, every file you add stays its own PDF. Several come in a ZIP. You can also add a watermark or password while you merge, split, or put pages on a sheet.
+With the last four, every file you add stays its own file. Several come in a ZIP. You can also add a watermark or password while you merge, split, or put pages on a sheet.
 
 You can add up to 50 files, with 500 pages and 200 MB in total. A photo counts as one page. A file that cannot be used is named in a yellow box, and the others are still added.
 
@@ -241,6 +242,23 @@ Every page in your list becomes one image, as you see it in the preview. Remove 
 
 Very large pages, such as posters, are limited to 16 million pixels. Text in an image cannot be selected, and an image cannot have a password.
 
+### PDF to Markdown
+
+Markdown is plain text with simple marks for headings, lists, and tables. Notes apps and AI tools read it well.
+
+- **Copy the text of this file** copies the file in the preview, so you can paste it into a chat.
+- **Leave out page numbers and repeated headers** keeps them from interrupting the text. A repeated header is named once at the top.
+- **Mark where each page starts** adds a note such as `<!-- Page 3 -->`, so you can find the place in the PDF.
+
+A PDF does not say what is a heading, a list, or a table. FlowPDF works it out from the size and place of the text. It also reads columns one after the other, and includes what was filled in to a form.
+
+Some things are lost or can go wrong:
+
+- **Scans and photos have no text.** These pages are marked in the file.
+- **Tables** with merged or many-line cells can come out wrong. Check the numbers before you use them.
+- **Pictures, formulas, bold text, and the addresses behind links** are left out.
+- **Bullets that are drawn** instead of typed are missing, but their text is there.
+
 ### Compress PDF
 
 Makes the photos and scans in a PDF smaller. Text and drawings stay sharp, and text can still be selected.
@@ -257,7 +275,7 @@ In a smaller copy, bookmarks are lost, and form fields can no longer be filled i
 
 ### Watermark
 
-Under **Watermark**, choose **Text** or **Image**, then set the position, size, angle, and strength. It goes on every page, and works with every choice under **What to do**. Text can be in any script. A PNG image with a transparent background works best.
+Under **Watermark**, choose **Text** or **Image**, then set the position, size, angle, and strength. It goes on every page, and works with every choice under **What to do** except Markdown. Text can be in any script. A PNG image with a transparent background works best.
 
 A watermark shows who a file belongs to, but someone with a PDF editor can still remove it.
 

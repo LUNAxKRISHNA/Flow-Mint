@@ -191,7 +191,7 @@ The order is agreed. The [specifications](#module-specifications) say exactly wh
 
 | Module | First version | Size |
 | --- | --- | --- |
-| **FlowPDF** | Merge PDFs and photos, split and reorder pages, make print sheets and page images, make files smaller, and add watermarks and passwords | L |
+| **FlowPDF** | Merge PDFs and photos, split and reorder pages, make print sheets and page images, make files smaller, save text as Markdown, and add watermarks and passwords | L |
 | **FlowSheet** | Open a CSV, fix duplicates, name capitals, and empty cells, then save it as a CSV | M |
 | **FlowImage** | Resize, convert, and rename many images | M |
 
@@ -310,6 +310,7 @@ Puts several PDF pages on one sheet for printing, and merges, splits, and reorde
 | **P-A9** | Passwords | Unlocks a PDF with its password, which is used once and never saved. Locks any exported PDF with a new password (AES-256). |
 | **P-A10** | Page images | Every page as a PNG or JPG at 96, 150, or 300 pixels per inch, in a ZIP if there are several |
 | **P-A11** | Smaller files | Photos and scans at one of three levels, with the text unchanged. Shows the size before and after. |
+| **P-A12** | Markdown | The text of each file as Markdown, with headings, lists, simple tables, and the reading order of columns. To save or to copy. Pages without text are marked. |
 
 Files and page order are not saved. The page warns before the tab is closed with unfinished work, and keeps the work while someone visits another page of FlowMint.
 
@@ -329,6 +330,7 @@ Files and page order are not saved. The page warns before the tab is closed with
 | **P-M10** | Passwords | An unlocked copy contains nothing of the lock. A locked export opens only with the new password. 0 passwords in browser storage. | Tests, then a look at the storage |
 | **P-M11** | Page images | Exactly the size shown, and the same direction and watermark as the preview. 500 pages at 150 pixels per inch in 60 seconds or less. | Test of the size, then compare and time an export |
 | **P-M12** | Smaller files | Never larger than the original without other changes, the same text, and the same colours and direction of photos | Tests, then compare the drawn pages |
+| **P-M13** | Markdown | All words of the page in reading order, for one and two columns. 500 pages in 60 seconds or less. | Tests with known layouts, then a timed run |
 
 **Why `@cantoo/pdf-lib`:** it keeps selectable text on print sheets, and one library covers every export. In a test with 500 small generated pages, its merged file was 3% larger than the sources. With `extractPages` from `pdfjs-dist` it was twice as large, and that function cannot make print sheets. The original `pdf-lib` is no longer updated, and could not open files that restrict editing. Only generated PDFs have been tested so far.
 
@@ -341,7 +343,7 @@ Files and page order are not saved. The page warns before the tab is closed with
 3. **Photos, watermarks, and passwords.** Built on 24 December 2026.
 4. **Page images.** Built on 24 December 2026.
 5. **Smaller files.** Built on 24 December 2026.
-6. **PDF to Markdown.** Kept for later.
+6. **PDF to Markdown.** Built on 24 December 2026. Reading scans is not part of it.
 
 **Changed by merging and splitting:** form fields become part of the page, and bookmarks, attachments, and valid signatures are lost. Pages that are not in a file are never hidden in it.
 

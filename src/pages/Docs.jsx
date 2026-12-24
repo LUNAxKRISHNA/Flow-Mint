@@ -172,8 +172,8 @@ export default function Docs() {
             <Section title="Pages" icon={Files}>
               <p>Add up to 50 PDFs and photos, with 500 pages in total. If a PDF is locked, type its password once. Drag pages into order, or select one to move, turn, or remove it. Your files are not saved, so export before you close the tab.</p>
             </Section>
-            <Section title="Merge, split, images, or compress" icon={Scissors} delay={0.1}>
-              <p>Merge makes one PDF from all pages in your list. Split makes several: one for each page, for ranges such as 1-3, 4-6, or for every few pages. Images saves every page as a PNG or JPG. Compress makes photos and scans smaller, while text stays sharp.</p>
+            <Section title="Merge, split, convert, or compress" icon={Scissors} delay={0.1}>
+              <p>Merge makes one PDF from all pages in your list. Split makes several: one for each page, for ranges such as 1-3, 4-6, or for every few pages. Images saves every page as a PNG or JPG. Markdown saves the text for notes and AI tools, but cannot read scans. Compress makes photos and scans smaller, while text stays sharp.</p>
             </Section>
             <Section title="Multiple pages per sheet" icon={Printer} delay={0.2}>
               <p>Put 2, 4, 6, or 9 pages on an A4 or Letter sheet. Set the margin and the gap between pages, and add cut lines if you want to cut them apart. When you print, choose Actual size or 100%, or the printer may shrink the sheet.</p>

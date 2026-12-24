@@ -30,15 +30,16 @@ class BundledData {
 /**
  * Open a PDF to read or draw its pages. pdfjs is loaded on demand, because it is large.
  * @param {Blob} file
+ * @param {Object} [options] - More options for pdfjs
  * @returns {Promise<import("pdfjs-dist").PDFDocumentProxy>}
  * @throws {PdfError}
  */
-export async function openPdf(file) {
+export async function openPdf(file, options) {
   try {
     const [pdfjsLib, data] = await Promise.all([import("pdfjs-dist"), file.arrayBuffer()])
     // Point pdfjs at its bundled worker
     pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString()
-    return await pdfjsLib.getDocument({ data, BinaryDataFactory: BundledData }).promise
+    return await pdfjsLib.getDocument({ data, BinaryDataFactory: BundledData, ...options }).promise
   } catch (err) {
     throw toPdfError(err)
   }

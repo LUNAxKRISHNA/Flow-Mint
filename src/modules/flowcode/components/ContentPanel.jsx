@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { CONTENT_TYPES, looksLikeBareLink } from "../lib/content"
-import { Checkbox, FIELD_CLASS, Group } from "./controls"
+import { Checkbox, FIELD_CLASS, Group } from "@/shared/editor/controls"
 
 /** Form for the content of a single code. `onChange(update, group)` gets a function that changes it. */
 export default function ContentPanel({ content, error, onChange }) {

@@ -7,6 +7,7 @@ import { Zap, FileArchive, CheckCircle2, AlertCircle, X } from "lucide-react"
  * @param {Object} props
  * @param {{ short: string }} props.format - One of the formats of the tool
  * @param {boolean} props.isPdf        - True for a single PDF, false for a ZIP
+ * @param {string} [props.result]      - What is downloaded, if it is neither of these
  * @param {boolean} props.isOpen
  * @param {number}  props.current       - How many files are done
  * @param {number}  props.total         - Total files to generate
@@ -22,6 +23,7 @@ export default function GenerationProgress({
   total,
   format,
   isPdf,
+  result = isPdf ? "PDF" : "ZIP",
   isZipping,
   isDone,
   error,
@@ -39,7 +41,7 @@ export default function GenerationProgress({
   const statusLabel = hasFailed
     ? error
     : isDone
-    ? `Done. Your ${isPdf ? "PDF" : "ZIP"} is in your downloads.`
+    ? `Done. Your ${result} is in your downloads.`
     : isZipping
     ? "Putting the file together…"
     : `Making ${isPdf ? "page" : "file"} ${Math.min(current + 1, total)} of ${total}`

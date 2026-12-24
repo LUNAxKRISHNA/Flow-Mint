@@ -9,7 +9,7 @@ import ErrorNote from "@/shared/page/ErrorNote"
 import { LEVELS } from "@/shared/qr/code"
 import { CORNER_SHAPES, DOT_SHAPES } from "@/shared/qr/design"
 import { LogoError, readLogo } from "../lib/logo"
-import { Checkbox, Choice, ColorField, FIELD_CLASS, Group, Slider } from "./controls"
+import { Checkbox, Choice, ColorField, FIELD_CLASS, Group, Slider } from "@/shared/editor/controls"
 
 const LEVEL_NAMES = Object.fromEntries(Object.entries(LEVELS).map(([key, { label }]) => [key, label]))
 const PRINT_DPI = 300

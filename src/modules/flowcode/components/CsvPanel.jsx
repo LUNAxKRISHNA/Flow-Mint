@@ -7,7 +7,7 @@ import FileDrop from "@/shared/files/FileDrop"
 import ErrorNote from "@/shared/page/ErrorNote"
 import WarningNote from "@/shared/page/WarningNote"
 import { nameRows } from "../lib/rows"
-import { FIELD_CLASS, Group } from "./controls"
+import { FIELD_CLASS, Group } from "@/shared/editor/controls"
 
 /** Chooses a CSV file and what its columns are for. */
 export default function CsvPanel({ csv, missingFileName, columns, checked, onCsv, onColumn }) {

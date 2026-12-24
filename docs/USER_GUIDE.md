@@ -1,6 +1,6 @@
 # User guide
 
-How to make a batch of documents with FlowGen, QR codes with [FlowCode](#qr-codes-with-flowcode), and merged, split, and printed PDFs with [FlowPDF](#pdfs-with-flowpdf).
+How to make a batch of documents with FlowGen, QR codes with [FlowCode](#qr-codes-with-flowcode), merged, split, and printed PDFs with [FlowPDF](#pdfs-with-flowpdf), and many images at once with [FlowImage](#images-with-flowimage).
 
 - [Before you start](#before-you-start)
 - [1. Load a template](#1-load-a-template)
@@ -9,6 +9,7 @@ How to make a batch of documents with FlowGen, QR codes with [FlowCode](#qr-code
 - [4. Generate the documents](#4-generate-the-documents)
 - [QR codes with FlowCode](#qr-codes-with-flowcode)
 - [PDFs with FlowPDF](#pdfs-with-flowpdf)
+- [Images with FlowImage](#images-with-flowimage)
 - [Your projects](#your-projects)
 - [Privacy](#privacy)
 - [Troubleshooting](#troubleshooting)
@@ -304,6 +305,80 @@ When you print it, choose **Actual size** or **100%**. Otherwise the printer may
 > [!IMPORTANT]
 > Your files and changes are not saved. They stay while you visit other pages of FlowMint, but are gone when you close or reload the tab.
 
+## Images with FlowImage
+
+Click **Tools**, then **FlowImage**. Choose where to start and add your images. On the next page you can combine all settings, except for the [icon set](#icon-set).
+
+![Cropping four pictures to the same shape, with a frame around what stays](images/flowimage.webp)
+
+You can add up to 200 images, with 25 MB each: JPG, PNG, WebP, AVIF, GIF, or BMP. Only the first picture of an animation is used. HEIC photos from an iPhone open only in some browsers, so save them as JPG if you see a message.
+
+**After** shows the finished image with its size, made in the same way as the export. **Before** shows the original.
+
+| To do this | Do this |
+| --- | --- |
+| Look at an image | Select it in the list, or use the arrows below the preview |
+| Turn or remove an image | Select it, then use the buttons at the bottom of the list. Delete also removes it |
+| Undo or redo | Use the curved arrows at the top, or Ctrl+Z and Ctrl+Y |
+
+### Resize
+
+- **Fit.** The whole image fits inside the size. Leave the width or height empty to use only the other.
+- **Fill.** Every image gets exactly this size, and what does not fit is cut off.
+- **Percent.** Every image changes by the same amount.
+
+**Common sizes** has sizes for websites, screens, social media, and A4 prints. Images smaller than the size stay as they are, unless you tick **Enlarge images that are smaller**.
+
+### Crop and turn
+
+Choose one shape for all images. To choose what stays, click **Before** and drag the frame, or use the arrow keys, with Shift for larger steps. Every image has its own frame.
+
+### Watermark
+
+Works as in [FlowPDF](#watermark), and goes on every image.
+
+### Convert
+
+| Format | Good for |
+| --- | --- |
+| **Keep** | Leaves JPG, PNG, and WebP as they are. Other kinds become JPG or PNG |
+| **JPG** | Photos. Opens everywhere |
+| **PNG** | Logos, screenshots, and see-through images. Photos get large |
+| **WebP** | Websites. Smaller than JPG. Safari can open WebP files but not make them, so it is not offered there |
+
+A JPG cannot be see-through, so you choose a background colour for images that are.
+
+### Compress
+
+- **By quality.** 80% looks the same to most people.
+- **By file size.** Each image gets the best quality below the size you type, such as 200 KB for an online form. If that is not enough, tick **Also make width and height smaller if needed**. The list shows which images are still too large.
+
+PNG has no quality to lower, so photos get much smaller as JPG or WebP.
+
+### Rename
+
+Type a name, and add the original name, a number, or today's date with the buttons. `trip-{number}` gives `trip-001.jpg`, `trip-002.jpg`, and so on. Names that would repeat get a number at the end.
+
+### Icon set
+
+Turns one logo into the icons of a website or app. Best is an SVG, or a square image of 512 px or more.
+
+| File | Used for |
+| --- | --- |
+| `favicon.ico` | Browser tabs, at 16, 32, and 48 px |
+| `apple-touch-icon.png` | iPhone home screen |
+| `icon-192.png`, `icon-512.png` | Android and installed web apps |
+| `icon-maskable-512.png` | Android icons that are cut to a circle or another shape |
+| `site.webmanifest` | The name of the app and the list of icons |
+| `icons.html` | The lines to add to your website |
+
+Put the files in the main folder of your website, and the lines from `icons.html` inside `<head>`. Home screen icons always have the background colour, because phones do not show see-through icons well.
+
+> [!IMPORTANT]
+> Your images are not saved, and are gone when you close or reload the tab. The settings are remembered in this browser, including the text of a watermark.
+
+Hidden details, such as the place a photo was taken and the camera, are removed from every image.
+
 ## Your projects
 
 Each template you upload becomes a project, and so does each QR code design. The **Tools** page shows the six you edited last, and **FlowGen** there opens the full list. Use the menu on a project to rename, duplicate, or delete it.
@@ -315,7 +390,7 @@ The editor saves a moment after every change, and shows **Saving…** or **Saved
 | Saved | Not saved |
 | --- | --- |
 | Template, fields, column mapping, filename column, PDF or PNG choice | The CSV file, because it often holds personal details |
-| QR code design, logo, and the content of a single code, including a Wi-Fi password | Everything in FlowPDF |
+| QR code design, logo, and the content of a single code, including a Wi-Fi password | Everything in FlowPDF, and the images in FlowImage |
 
 After reopening a project, add the CSV file again. Your column choices are kept if the file has the same columns.
 
@@ -324,7 +399,7 @@ After reopening a project, add the CSV file again. Your column choices are kept 
 
 ## Privacy
 
-Your templates, CSV files, and PDFs are read and processed in your browser, and FlowMint does not upload them. Projects are stored in your browser too, so anyone using the same browser profile can open them. The site does load fonts from Google Fonts, and the hosted version uses Vercel Web Analytics to count page visits.
+Your templates, CSV files, PDFs, and images are read and processed in your browser, and FlowMint does not upload them. Projects are stored in your browser too, so anyone using the same browser profile can open them. The site does load fonts from Google Fonts, and the hosted version uses Vercel Web Analytics to count page visits.
 
 ## Troubleshooting
 
@@ -334,6 +409,8 @@ Your templates, CSV files, and PDFs are read and processed in your browser, and 
 | "This PDF is password-protected" or "damaged" in FlowGen | Save an unlocked copy, or export the page as a PNG, and try again. |
 | "Form fields that cannot be copied" or "Page … could not be copied" | Open the PDF, print it to a new PDF, and add that one instead. |
 | Printed sheets are smaller than expected | Choose **Actual size** or **100%** in the print window. |
+| "Still too large" next to an image | Tick **Also make width and height smaller if needed**, or convert a PNG to JPG or WebP. |
+| "Could not be made" next to an image | It is too large for this browser. Choose a smaller size, or use a computer instead of a phone. |
 | "This is not a CSV file" | The filename must end in `.csv`. Save Excel files as CSV first. |
 | "The limit is 500" | The file has more than 500 rows. Split it into smaller files. |
 | "Over 2 GB together" | Usually PNGs of a photo template. Use PDF, or split the CSV into smaller files. |

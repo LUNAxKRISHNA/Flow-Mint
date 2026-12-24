@@ -4,7 +4,7 @@ FlowMint is a single-page React app with no backend. Projects are stored in the 
 
 ## Overview
 
-This shows FlowGen. [FlowCode](#flowcode) and [FlowPDF](#flowpdf) use the same shared parts.
+This shows FlowGen. [FlowCode](#flowcode), [FlowPDF](#flowpdf), and [FlowImage](#flowimage) use the same shared parts.
 
 ```mermaid
 flowchart LR
@@ -31,8 +31,25 @@ src/
 ├── modules/
 │   ├── registry.js           List of tools, live and planned
 │   ├── search.js             Finds tools by everyday words
-│   ├── flowsheet/, flowimage/
-│   │                         Planned; each has only an index.js that describes it
+│   ├── flowsheet/            Planned; has only an index.js that describes it
+│   ├── flowimage/
+│   │   ├── pages/Workspace.jsx   Owns the state, and shows the start page or one of two work pages
+│   │   ├── components/           Work pages for images and icons, lists, settings, and previews
+│   │   └── lib/
+│   │       ├── plan.js               Works out the crop and size of every image
+│   │       ├── process.js, canvas.js Draw and save an image
+│   │       ├── compress.js           Finds the best quality below a file size
+│   │       ├── stripPng.js           Takes hidden details out of a PNG
+│   │       ├── names.js, types.js    Filenames and file formats
+│   │       ├── image.worker.js, jobs.js, imagePool.js
+│   │       │                         Do the work in the background, a few images at a time
+│   │       ├── addImages.js, exportBatch.js
+│   │       │                         Read and check new images, and download the results
+│   │       ├── usePreview.js         Draws the selected image before and after
+│   │       ├── icons.js, drawIcons.js
+│   │       │                         Plan, draw, and download an icon set
+│   │       └── settings.js, tasks.js, session.js
+│   │                                 Starting and remembered settings, tasks, and kept work
 │   ├── flowcode/
 │   │   ├── pages/                Design list, start page, and the designer that owns the state
 │   │   ├── components/           Content, CSV, and style panels, and the preview
@@ -47,11 +64,9 @@ src/
 │   │   ├── components/           File and page list, settings, and the preview
 │   │   └── lib/
 │   │       ├── files.js              Opens PDFs and photos, and applies the limits
-│   │       ├── photo.js, writePhoto.js
-│   │       │                         Redraws a photo and turns it into a PDF
+│   │       ├── writePhoto.js         Turns a photo into a PDF
 │   │       ├── unlock.js, lock.js    Opens locked PDFs, and checks a new password
-│   │       ├── watermark.js, useMark.js, writeMark.js
-│   │       │                         Plans, prepares, and writes the watermark
+│   │       ├── writeMark.js          Writes the watermark
 │   │       ├── pages.js              Moving and turning pages
 │   │       ├── sheet.js              Works out where each page goes
 │   │       ├── split.js              Works out which pages go in which file
@@ -88,10 +103,12 @@ src/
 │           └── geometry.js           Keeping fields on the canvas, centre snapping
 ├── shared/                   For every tool; must not import from modules/
 │   ├── csv/csv.js            CSV reading and column matching
-│   ├── editor/               Header, undo, shortcuts, saving, fonts, settings controls, and row arrows of an editor
+│   ├── editor/               Header, undo, shortcuts, saving, kept work, fonts, settings controls, and row arrows of an editor
+│   ├── images/photo.js       Redraws a photo upright and without hidden details
+│   ├── watermark/            Settings, place, and drawing of a watermark
 │   ├── qr/                   QR codes: making, drawing, and checking them
 │   ├── pdf/pdfjs.js          Opens PDFs, for reading and drawing them
-│   ├── files/                Upload box, downloads, and safe, unique filenames
+│   ├── files/                Upload box, downloads, file sizes, and safe, unique filenames
 │   ├── page/                 Page heading, messages, tab titles, scrolling
 │   ├── projects/             Project list, and opening a project by its address
 │   ├── export/
@@ -131,6 +148,7 @@ src/
 | `/flowcode/new` | Choosing what to make | On demand |
 | `/flowcode/:id` | Designer | On demand |
 | `/flowpdf` | Merge, split, compress, and print sheets | On demand |
+| `/flowimage` | Changing images, and icon sets | On demand |
 | `/setup` | Old address, redirects to `/flowgen/new` | |
 | `/editor` | Old address, redirects to `/flowgen` | |
 | `/docs` | Docs | On demand |
@@ -260,6 +278,21 @@ To change the shape of a saved project, handle older ones too: raise `DB_VERSION
 - **Page images are drawn by `pdfjs-dist` on the page itself**, a few at a time, while workers turn them into PNG or JPG. Images over 16 million pixels are made smaller, because Safari cannot draw them.
 - **Every PDF export runs in a worker**, which is stopped when the user cancels.
 - **`writeSheets.test.js`** reads the sheets back and compares the place of the text with the original, for every direction, with and without cropping.
+
+## FlowImage
+
+`Workspace.jsx` owns the state. Undo covers the list of images, the edits of each one, and all settings together. Images are not stored; the settings are, in `localStorage`, without the watermark image.
+
+`planImage` in `plan.js` turns the size of an image, its edits, and the settings into a crop and a final size. The frame in the preview uses the same plan.
+
+- **`processImage` makes every finished image**, for the preview and the export, so they cannot differ. The order is fixed: turn and crop, resize, watermark, convert and compress.
+- **It runs in workers**, up to four at a time. Each reads the file itself, so the page only holds small pictures. In browsers without `OffscreenCanvas`, the same code runs on the page.
+- **Cancelling and new settings stop the worker**, because a running job cannot be interrupted.
+- **Hidden details are gone because every image is drawn again.** PNG is the exception: if nothing else changes, `stripPng` keeps the original picture data when that is smaller, and copies only the parts that decide how it looks.
+- **A result larger than the original** is saved again at a lower quality, if the format stays the same.
+- **`drawSmooth` halves an image step by step**, because browsers skip pixels when they shrink by more than that at once.
+- **An SVG logo is loaded as an image**, where browsers run no scripts and load nothing from the internet. It gets a size first, because some browsers cannot draw it without one.
+- **The ICO holds three PNG files** with a short header, so no library is needed.
 
 ## External requests
 

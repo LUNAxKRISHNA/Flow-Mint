@@ -76,7 +76,7 @@ They know spreadsheets but not design software, and often work on an ordinary la
 
 ### Hub
 
-- A list of tools ([`registry.js`](../src/modules/registry.js)) provides the routes, dashboard, home page cards, and footer. FlowGen, FlowCode, and FlowPDF are live; the other two are marked **Coming soon**.
+- A list of tools ([`registry.js`](../src/modules/registry.js)) provides the routes, dashboard, home page cards, and footer. FlowGen, FlowCode, FlowPDF, and FlowImage are live; FlowSheet is marked **Coming soon**.
 - The dashboard at `/tools` shows recent projects and every tool.
 - CSV reading, export, storage, and filenames are shared code.
 - The home page has a button for each live tool, and a certificate that visitors can try.
@@ -84,7 +84,7 @@ They know spreadsheets but not design software, and often work on an ordinary la
 
 ## Known problems
 
-Not checked yet: FlowCode with real phones, on screen and on paper (**C-M2**), and any tool in Safari itself. Its engine, WebKit, was tested on Windows, where the page sometimes crashed after several 500-row exports in a row. The cause is not known.
+Not checked yet: FlowCode with real phones, on screen and on paper (**C-M2**), FlowImage in Firefox and on a phone, its icon sets on a real website (**I-M12**), and any tool in Safari itself. Its engine, WebKit, was tested on Windows, where the page sometimes crashed after several 500-row exports in a row. The cause is not known.
 
 These problems were found and fixed on 23 December 2026. B1 to B5 are in [pull request 14](https://github.com/LUNAxKRISHNA/Flow-Mint/pull/14).
 
@@ -109,8 +109,8 @@ Low contrast, very small labels, and a faint focus ring from the [design guide](
 | 1 | **FlowGen** | Documents from a template and a CSV. Live. |
 | 2 | **FlowCode** | QR codes, one at a time or in bulk. Live. |
 | 3 | **FlowPDF** | Rearranging PDFs and preparing them for printing. Live. |
-| 4 | **FlowSheet** | Cleaning up a list before using it |
-| 5 | **FlowImage** | Changing many images at once |
+| 4 | **FlowImage** | Changing many images at once, and making icon sets. Live. |
+| 5 | **FlowSheet** | Cleaning up a list before using it |
 
 The tools dashboard came first, because every new module uses it.
 
@@ -129,7 +129,7 @@ Built on 24 December 2026.
 | **All tools** | One card per tool: number, icon, name, one sentence, and category. Live tools come first. Planned ones are blurred, say **Coming soon**, and cannot be opened. |
 | **Search and categories** | Shown only once 5 tools are live, because a shorter list can be read at a glance |
 
-There are two categories: **Create** (FlowGen, FlowCode) and **Prepare** (FlowPDF, FlowSheet, FlowImage).
+There are two categories: **Create** (FlowGen, FlowCode) and **Prepare** (FlowPDF, FlowImage, FlowSheet).
 
 **What people can do**
 
@@ -185,15 +185,15 @@ Designs QR codes, one at a time or in bulk from a CSV. It uses the shared parts 
 
 **Done when** a single code can be reopened, changed, and exported again; every code from a 500-row file can be scanned; designs without a warning scan on a phone; and no code was copied from FlowGen.
 
-### FlowPDF, FlowSheet, and FlowImage
+### FlowPDF, FlowImage, and FlowSheet
 
 The order is agreed. The [specifications](#module-specifications) say exactly what each one delivers, as a draft to confirm before it starts.
 
 | Module | First version | Size |
 | --- | --- | --- |
 | **FlowPDF** | Merge PDFs and photos, split and reorder pages, make print sheets and page images, make files smaller, save text as Markdown, and add watermarks and passwords | L |
+| **FlowImage** | Resize, compress, convert, crop, rename, and watermark many images, and turn a logo into an icon set | L |
 | **FlowSheet** | Open a CSV, fix duplicates, name capitals, and empty cells, then save it as a CSV | M |
-| **FlowImage** | Resize, convert, and rename many images | M |
 
 ## Module specifications
 
@@ -349,6 +349,77 @@ Files and page order are not saved. The page warns before the tab is closed with
 
 **Measured**, on 24 December 2026 with a generated file of 500 pages in a Chromium browser: first page picture after 1.3 seconds, 250 sheets written in 0.4 seconds, 500 pages merged in 0.2 seconds with a file 0.4% larger, 500 split files in 0.4 seconds, and 500 JPG images at 150 pixels per inch in 6.7 seconds. Still to do for P-M4 and M8: a printed sheet and a ruler, Firefox, Safari, and a real phone.
 
+### FlowImage specification
+
+Resizes, compresses, converts, crops, renames, and watermarks many images at once, and turns a logo into an icon set. Built on 24 December 2026. The first version does not retouch single photos, remove backgrounds, or read HEIC files.
+
+**Two ways of working**
+
+- **Many images:** every setting can be combined in one export. The order is always the same: turn and crop, resize, watermark, convert and compress, then rename.
+- **Icon set:** a separate task, because it turns one logo into many files.
+
+**Artifacts**
+
+| ID | Artifact | What it is exactly |
+| --- | --- | --- |
+| **I-A1** | Finished images | JPG, PNG, or WebP files in a ZIP, or one plain file when there is only one image |
+| **I-A2** | Result list | Each image with its old and new size in pixels and in kB, and any image that failed, with the reason |
+| **I-A3** | Work page | `/flowimage`: choose a task, add images, change the settings, compare one image before and after, and export |
+| **I-A4** | Resizer | Fits within a width and height, fills an exact size by cropping, or scales by a percentage. Has presets for common sizes. Never enlarges unless asked. |
+| **I-A5** | Converter | Changes the format in the background. Asks for a background colour when a transparent image becomes a JPG. |
+| **I-A6** | Renamer | A pattern with the original name, a number, and the date, such as `event-001`. Names stay unique. |
+| **I-A7** | Compressor | A quality, or a largest file size such as 200 kB, for JPG and WebP. Lowers the quality first, and the width and height only if allowed. |
+| **I-A8** | Cropper | One shape for all images, such as 1:1, 4:5, or 16:9. The position and direction can be changed for single images. |
+| **I-A9** | Watermark | Text or an image on every image, with position, size, angle, and strength. Uses the FlowPDF watermark code, moved to `src/shared`. |
+| **I-A10** | Icon set | One ZIP made from a PNG, JPG, WebP, or SVG logo, with the files below |
+| **I-A11** | Icon preview | The icons at real size in a browser tab and on a phone screen. Warns when the logo is smaller than 512 px or not square. |
+
+**Files in an icon set**
+
+| File | Used for |
+| --- | --- |
+| `favicon.ico` | Browser tabs, at 16, 32, and 48 px |
+| `apple-touch-icon.png` | iPhone home screen, at 180 px |
+| `icon-192.png`, `icon-512.png` | Android and installed web apps |
+| `icon-maskable-512.png` | Android icons that are cut to a circle or another shape |
+| `site.webmanifest` | The app name and the list of icons |
+| `icons.html` | The tags to paste into a website |
+
+The padding, the background colour or transparency, and square or rounded corners can be chosen. The Apple and maskable icons always have a solid background and square corners, because phones cut the shape themselves. A logo that is not square gets padding. SVG files are accepted only here.
+
+Images are not saved. The chosen settings are remembered for next time.
+
+**Measures**
+
+| ID | Component | Target | How to check |
+| --- | --- | --- | --- |
+| **I-M1** | Exact size | 100% of images have exactly the planned width and height | Test that reads the results again |
+| **I-M2** | Shape | Images are never stretched: the rounding error is 1 px or less | Same test |
+| **I-M3** | Direction | Phone photos stay upright in all 8 stored orientations | 8 test photos |
+| **I-M4** | Hidden details | 0 images still contain the location or camera details | Read the details of the results |
+| **I-M5** | Names | 0 repeated or lost files | Test with 200 images that have the same name |
+| **I-M6** | Limits | 200 images, 25 MB each, and 2 GB of results. More is refused with a message. | Test at and above each limit |
+| **I-M7** | Speed | 100 photos of 12 megapixels resized to 1,600 px in 60 seconds or less, while the page still responds | Timed run |
+| **I-M8** | Format support | WebP is offered only when the browser can create it | Test in Safari |
+| **I-M9** | Largest file size | 0 files above the chosen size without a message in the result list | Test with photos, and with a size that cannot be reached |
+| **I-M10** | Crop and watermark | Within 1 px of the preview, for every direction | Test that reads the results again |
+| **I-M11** | Icon files | Every file has the exact size in its name or in the table above, and the ICO holds all 3 sizes | Test that reads the ZIP again |
+| **I-M12** | Icon use | The tab icon shows in Chrome, Edge, Firefox, and Safari, and the home screen icon on one iPhone and one Android phone. The logo stays whole when a maskable icon is cut to a circle. | Test page with the set, by hand |
+
+**Order**
+
+1. **Base:** the work page, adding images, resizing, converting, and the ZIP. The photo and watermark code moved from FlowPDF to `src/shared`.
+2. **Compressing and renaming**, with the result list.
+3. **Cropping, turning, and watermarks.**
+4. **Icon set.**
+5. **Finish:** guides, a screenshot, and tests with 200 images and in other browsers.
+
+All five steps were built on 24 December 2026, except for the tests below.
+
+**Measured**, on 24 December 2026 in a Chromium browser with 100 generated photos of 12 megapixels and 6 MB each: resized to 1,600 px in 12 seconds, with the page never blocked for more than 0.1 seconds. All 8 stored orientations came out upright, and no result held the hidden details of the original. Still to do: Firefox, Safari, a real phone, real photos, and the icon set on a real website and home screen (**I-M8**, **I-M12**, and **M8**).
+
+**Possible later**, not agreed: photo sheets for printing, collages, borders and rounded corners, brightness and contrast, blurring an area, names from a CSV, and SVG to PNG.
+
 ### FlowSheet specification
 
 Cleans a CSV before it is used in FlowGen or FlowCode. It is not a spreadsheet: no formulas, charts, or Excel files.
@@ -377,36 +448,6 @@ Rows are not saved, because they often hold personal details. The page warns bef
 | **S-M5** | Summary | The counts in S-A2 match the file exactly | Automatic test |
 | **S-M6** | Limits | 10,000 rows and 50 columns. A larger file is refused with a message. | Test at and above the limit |
 | **S-M7** | Speed | The largest file opens within 2 seconds, each fix takes 1 second or less, and scrolling stays smooth | Timed run |
-
-### FlowImage specification
-
-Resizes, converts, and renames many images at once. It does not edit single photos, remove backgrounds, or read HEIC files.
-
-**Artifacts**
-
-| ID | Artifact | What it is exactly |
-| --- | --- | --- |
-| **I-A1** | Finished images | JPG, PNG, or WebP files in a ZIP, or one plain file when there is only one image |
-| **I-A2** | Result list | Each image with its old and new size in pixels and in kB, and any image that failed, with the reason |
-| **I-A3** | Work page | `/flowimage`: add images, choose size, format, and names, compare one image before and after, and export |
-| **I-A4** | Resizer | Fits within a width and height, fills an exact size by cropping, or scales by a percentage. Never enlarges unless asked. |
-| **I-A5** | Converter | Changes the format and quality in the background. Asks for a background colour when a transparent image becomes a JPG. |
-| **I-A6** | Renamer | A pattern with the original name, a number, and the date, such as `event-001`. Names stay unique. |
-
-Images are not saved. The chosen settings are remembered for next time.
-
-**Measures**
-
-| ID | Component | Target | How to check |
-| --- | --- | --- | --- |
-| **I-M1** | Exact size | 100% of images have exactly the planned width and height | Test that reads the results again |
-| **I-M2** | Shape | Images are never stretched: the rounding error is 1 px or less | Same test |
-| **I-M3** | Direction | Phone photos stay upright in all 8 stored orientations | 8 test photos |
-| **I-M4** | Hidden details | 0 images still contain the location or camera details | Read the details of the results |
-| **I-M5** | Names | 0 repeated or lost files | Test with 200 images that have the same name |
-| **I-M6** | Limits | 200 images, 25 MB each, and 2 GB of results. More is refused with a message. | Test at and above each limit |
-| **I-M7** | Speed | 100 photos of 12 megapixels resized to 1,600 px in 60 seconds or less, while the page still responds | Timed run |
-| **I-M8** | Format support | WebP is offered only when the browser can create it | Test in Safari |
 
 ### When a module is finished
 
@@ -437,8 +478,8 @@ F2 (Excel files) was dropped, and its number is not reused.
 2. **Tools dashboard** and a new home page. Done.
 3. **FlowCode**. Done, except for the test with real phones. Its engine is shared, so F7 can use it.
 4. **FlowPDF**. Done, except for the tests with real files, a printed sheet, other browsers, and a phone. If F11 is agreed, build it after this, since it can use the same PDF library.
-5. **FlowSheet**
-6. **FlowImage**
+5. **FlowImage**. Done, except for the tests with real photos, other browsers, a phone, and icons on a real website.
+6. **FlowSheet**. Next.
 
 The proposed FlowGen features can go between any of these steps. After F11, the best ones to start with are F1, F3, and F6: a faster start, a backup, and a test export.
 
@@ -480,6 +521,7 @@ Answered on 23 December 2026.
 | Keep the upload animation? | No. It delays people and shows checks that never happen. See B12. |
 | Support non-Latin scripts? | Only in filenames, which already works |
 | Should print sheets keep selectable text? | Yes, with `@cantoo/pdf-lib`. Decided on 24 December 2026. |
+| What comes after FlowPDF? | FlowImage, before FlowSheet, with icon sets in its first version. Decided on 24 December 2026. |
 
 ## Open questions
 

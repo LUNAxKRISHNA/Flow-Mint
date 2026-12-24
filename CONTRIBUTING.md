@@ -51,11 +51,11 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 | `npm run lint` | Run ESLint |
 | `npm test` | Run the tests once |
 
-Tests use Vitest and sit next to the code they cover, such as `src/shared/csv/csv.test.js`. They cover CSV import, saved projects, tool search, autosave, undo, snapping, filenames, QR codes, PDF and ZIP output, and every FlowPDF export except images. The interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
+Tests use Vitest and sit next to the code they cover, such as `src/shared/csv/csv.test.js`. They cover CSV import, saved projects, tool search, autosave, undo, snapping, filenames, QR codes, PDF and ZIP output, every FlowPDF export except images, and the sizes, names, and icon files of FlowImage. Drawing images needs a browser. The interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
 
 ## Manual check
 
-Use the files in [`examples/`](examples). After a change to shared code, check all three tools.
+Use the files in [`examples/`](examples). After a change to shared code, check all four tools.
 
 ### FlowGen
 
@@ -97,6 +97,20 @@ Use `print-handout.pdf`:
 7. Save a report with two columns, a list, and a table as Markdown, and read it next to the PDF. Copy it too. A scan should say that it has no text.
 8. Export with a password, then add that file again. A wrong password should show a message, and the right one should add the file.
 9. Visit another page and come back. The work should still be there. Closing the tab should ask first.
+
+### FlowImage
+
+Use a few photos from a phone, a PNG with see-through areas, and a logo:
+
+1. Add them together with a damaged file and a PDF. A message should name both, and the others should still be added.
+2. Try **Fit**, **Fill**, and **Percent**, and compare the size of the exported files with the settings.
+3. Crop to 1:1, drag the frame of one image, and turn another. The export should match the preview. Undo and redo a few steps.
+4. Convert to each format. A see-through image should get the chosen background as JPG.
+5. Ask for 50 KB, with and without a smaller width and height. Check the sizes in the list.
+6. Rename with a number and add a watermark. Phone photos should be upright and without location.
+7. Export 100 photos, and cancel once. Nothing should be downloaded after a cancel.
+8. Make an icon set from an SVG and from a small, wide PNG. The PNG should show two messages. Add the set to a test page and open it in a browser and on a phone.
+9. Visit another page and come back. The work should still be there. Repeat at a phone-sized width.
 
 ## Common changes
 

@@ -12,17 +12,18 @@
 [![Vite 8](https://img.shields.io/badge/Vite-8-39FF14?logo=vite&logoColor=white&labelColor=0a0a0a)](https://vite.dev/)
 [![Tailwind CSS 3](https://img.shields.io/badge/Tailwind_CSS-3-39FF14?logo=tailwindcss&logoColor=white&labelColor=0a0a0a)](https://tailwindcss.com/)
 
-[FlowGen](#flowgen) · [FlowCode](#flowcode) · [FlowPDF](#flowpdf) · [Getting started](#getting-started) · [Documentation](#documentation) · [Contributing](#contributing)
+[FlowGen](#flowgen) · [FlowCode](#flowcode) · [FlowPDF](#flowpdf) · [FlowImage](#flowimage) · [Getting started](#getting-started) · [Documentation](#documentation) · [Contributing](#contributing)
 
 </div>
 
-FlowMint is a set of small tools for repetitive document work. Three are ready today:
+FlowMint is a set of small tools for repetitive document work. Four are ready today:
 
 | | Tool | What it makes |
 | :---: | --- | --- |
 | **01** | [**FlowGen**](#flowgen) | Certificates, badges, letters, and invitations, one for every row of a CSV |
 | **02** | [**FlowCode**](#flowcode) | QR codes in your own style, one at a time or one for every row of a CSV |
 | **03** | [**FlowPDF**](#flowpdf) | Merged, split, compressed, and locked PDFs, print sheets, page images, and Markdown |
+| **04** | [**FlowImage**](#flowimage) | Many images resized, compressed, converted, cropped, renamed, or watermarked at once, and icon sets |
 
 > [!NOTE]
 > **Your files stay with you.** There is no account and no backend. Designs and data are processed on your own device and are never uploaded.
@@ -101,11 +102,27 @@ Everyday jobs for PDFs and photos, on one page and without uploading them.
 | **Your order** | Add several files, then move, turn, or remove pages |
 | **Limits** | 50 files, 500 pages, and 200 MB at a time |
 
+## FlowImage
+
+Changes up to 200 images at once. Every setting can be combined in one export.
+
+![Cropping four pictures to the same shape, with a frame around what stays](docs/images/flowimage.webp)
+
+| Feature | Details |
+| --- | --- |
+| **Resize** | Fit a size, fill it exactly, or use a percentage, with common sizes to pick from |
+| **Compress** | By quality, or below a file size such as 200 KB |
+| **Convert** | JPG, PNG, or WebP |
+| **Crop and turn** | One shape for all images, with its own frame for each |
+| **Rename** | Original name, numbers, and the date |
+| **Add watermark** | Text in any script, or an image |
+| **Icon set** | Favicon, iPhone, and Android icons from one logo, ready for a website |
+| **Before and after** | The finished image and its size, before you export |
+| **Private** | The place a photo was taken and other hidden details are removed |
+
 ## Coming soon
 
-![Two blurred cards labelled Coming soon](docs/images/coming-soon.webp)
-
-More tools are on the way, and they will work the same way: no upload and no account.
+Another tool is on the way, and it will work the same way: no upload and no account.
 
 ## Getting started
 

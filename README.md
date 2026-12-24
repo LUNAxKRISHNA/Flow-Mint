@@ -124,7 +124,7 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 
 **FlowGen:** 12 certificates
 
-1. Click **Start with a design** and upload [`certificate-template.png`](examples/certificate-template.png).
+1. Click **Make certificates** and upload [`certificate-template.png`](examples/certificate-template.png).
 2. Click the **T** button to add a field, and name it `Name`. Repeat for `Course`, `Date`, and `Certificate ID`, dragging each into place.
 3. Click the database button and upload [`certificate-data.csv`](examples/certificate-data.csv). The columns are mapped for you.
 4. Click **Done**, choose **PDF** or **PNG**, then click **Generate**.

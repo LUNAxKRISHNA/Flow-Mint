@@ -5,6 +5,7 @@ export default {
   id: "flowpdf",
   number: "03",
   name: "FlowPDF",
+  action: "Edit PDFs",
   description: "Merges PDFs and photos, splits PDFs, makes print sheets and images, compresses files, saves text as Markdown, and adds watermarks and passwords.",
   category: "Prepare",
   icon: BookCopy,

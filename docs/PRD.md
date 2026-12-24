@@ -79,7 +79,7 @@ They know spreadsheets but not design software, and often work on an ordinary la
 - A list of tools ([`registry.js`](../src/modules/registry.js)) provides the routes, dashboard, home page cards, and footer. FlowGen, FlowCode, and FlowPDF are live; the other two are marked **Coming soon**.
 - The dashboard at `/tools` shows recent projects and every tool.
 - CSV reading, export, storage, and filenames are shared code.
-- The home page explains FlowGen with a certificate that visitors can try.
+- The home page has a button for each live tool, and a certificate that visitors can try.
 - The upload box is shared, and every page has its own title.
 
 ## Known problems
@@ -142,7 +142,7 @@ If the browser blocks storage, the tools still open, and a message explains why 
 **What changes elsewhere**
 
 - The navbar, footer, and home page cards come from the tool list. The navbar gets one **Tools** link instead of a link per tool.
-- The main button on the home page still goes straight to FlowGen, so the first result does not take longer.
+- The main button on the home page still goes straight to FlowGen, so the first result does not take longer. Each other live tool has a button next to it.
 - The "page not found" screen links to the dashboard.
 
 **Done when** a tool added to the list appears everywhere without editing another page, and existing links and projects still work. The [specification](#tools-dashboard-specification) has the details.

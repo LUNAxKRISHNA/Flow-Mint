@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom"
-import { ArrowRight } from "lucide-react"
 import CertificateDemo from "@/components/home/CertificateDemo"
 import Footer from "@/components/layout/Footer"
 import ToolGrid from "@/components/tools/ToolGrid"
@@ -9,10 +8,10 @@ import { MAX_ROWS } from "@/shared/export/formats"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 
 const FACTS = [
-  ["Nothing is uploaded", "Your design and your list stay on this device."],
+  ["Nothing is uploaded", "Your designs, lists, and PDFs stay on this device."],
   ["No account", "Open a tool and start. It is free."],
-  [`Up to ${MAX_ROWS} at a time`, "Every row of the CSV becomes its own file."],
-  ["PDF or PNG", "Separate files in a ZIP, or one PDF to print."],
+  [`Up to ${MAX_ROWS} at a time`, "Files from a list, or pages of your PDFs."],
+  ["Ready to print or share", "Save as PDF, PNG, JPG, or SVG. Several files come in a ZIP."],
 ]
 
 const STEPS = [
@@ -33,23 +32,25 @@ export default function Home() {
         <section className="system-grid pt-28 pb-20 md:pt-32 lg:pb-24">
           <div className={`${WIDTH} grid items-center gap-14 lg:grid-cols-2 lg:gap-16`}>
             <div>
-              <h1 className="text-[44px] xs:text-[52px] md:text-[80px] lg:text-[68px] xl:text-[88px] font-bold leading-none tracking-tighter uppercase">
-                One design.<br />
-                <span className="mark mt-1">Every name.</span>
+              <h1 className="text-[40px] xs:text-[46px] md:text-[80px] lg:text-[60px] xl:text-[84px] font-bold leading-none tracking-tighter uppercase">
+                Paperwork.<br />
+                <span className="mark mt-1">Done in bulk.</span>
               </h1>
               <p className="mt-7 max-w-md text-lg leading-relaxed text-foreground/75">
-                Make a certificate, badge, or letter for everyone on your list. FlowMint fills your design from a CSV, right in your browser.
+                Make certificates and QR codes from a list, and merge, split, or compress PDFs. It is free, with no account, and your files stay on your device.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button asChild size="lg" className="h-12 px-6 text-base font-bold">
-                  <Link to="/flowgen/new">Start with a design <ArrowRight /></Link>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="h-12 px-6 text-base">
-                  <Link to="/tools">See all tools</Link>
-                </Button>
+                {LIVE_TOOLS.map(({ id, action, icon: Icon, start }, index) => (
+                  <Button key={id} asChild size="lg" variant={index ? "outline" : "default"} className="h-12 px-4 text-base font-bold">
+                    <Link to={start?.path ?? `/${id}`}><Icon aria-hidden="true" /> {action}</Link>
+                  </Button>
+                ))}
               </div>
             </div>
-            <CertificateDemo />
+            <div>
+              <p className="mono-label mb-4 text-foreground/70">One design, every name</p>
+              <CertificateDemo />
+            </div>
           </div>
         </section>
 
@@ -66,7 +67,7 @@ export default function Home() {
 
         <section className="bg-foreground py-20 text-background md:py-28">
           <div className={WIDTH}>
-            <h2 className={HEADING}>Three steps<br /><span className="text-primary">to a full batch.</span></h2>
+            <h2 className={HEADING}>Certificates<br /><span className="text-primary">in three steps.</span></h2>
             <div className="mt-12 grid items-center gap-12 lg:grid-cols-[1fr_1.8fr] lg:gap-16">
               <ol className="space-y-8">
                 {STEPS.map(([title, text], index) => (
@@ -93,9 +94,9 @@ export default function Home() {
 
         <section className="system-grid py-20 md:py-28">
           <div className={WIDTH}>
-            <h2 className={HEADING}>More tools<br /><span className="mark">on the way.</span></h2>
+            <h2 className={HEADING}>Every tool.<br /><span className="mark">In one place.</span></h2>
             <p className="mt-5 mb-10 max-w-md leading-relaxed text-foreground/75">
-              {new Intl.ListFormat("en-US").format(LIVE_TOOLS.map((tool) => tool.name))} {LIVE_TOOLS.length > 1 ? "are" : "is"} ready today. The others follow in this order, and work the same way: no upload and no account.
+              {new Intl.ListFormat("en-US").format(LIVE_TOOLS.map((tool) => tool.name))} {LIVE_TOOLS.length > 1 ? "are" : "is"} ready today. The others are on the way, and work the same way: no upload and no account.
             </p>
             <ToolGrid tools={TOOLS} />
           </div>

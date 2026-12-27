@@ -4,6 +4,7 @@ import Footer from "@/components/layout/Footer"
 import ToolGrid from "@/components/tools/ToolGrid"
 import { isLive, LIVE_TOOLS, TOOLS } from "@/modules/registry"
 import { MAX_ROWS } from "@/shared/export/formats"
+import { CAN_EMAIL } from "@/shared/mail/handoff"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 
 const FACTS = [
@@ -60,6 +61,19 @@ export default function Home() {
             </ul>
           </div>
         </section>
+
+        {/* Google asks for this on the home page, before it lets everyone use FlowMail */}
+        {CAN_EMAIL && (
+          <section aria-labelledby="google" className="border-b border-foreground/15 bg-white py-14">
+            <div className={`${WIDTH} grid gap-4 lg:grid-cols-2 lg:gap-14`}>
+              <h2 id="google" className="text-2xl font-bold tracking-tight md:text-3xl">Why FlowMail asks for your Google account</h2>
+              <div className="space-y-4 leading-relaxed text-foreground/75">
+                <p>FlowMail sends emails from your own Gmail, so it asks Google for permission to send email for you. It sends only what you write, to the people on your list, when you click to send. It cannot read your mail.</p>
+                <p>The other tools never ask you to sign in. <Link to="/privacy" className="font-medium text-foreground underline decoration-primary decoration-2 underline-offset-4">Privacy policy</Link></p>
+              </div>
+            </div>
+          </section>
+        )}
 
         {PLANNED_TOOLS.length > 0 && (
           <section className="system-grid py-20 md:py-28">

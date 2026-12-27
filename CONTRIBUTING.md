@@ -170,4 +170,6 @@ These files are in `src/modules/flowgen`.
 
 The build is a static site: run `npm run build` and serve `dist/`. The live version runs on Vercel.
 
-Because routing happens in the browser, the host must serve `index.html` for paths such as `/docs` and `/flowgen`. On Vercel, the rewrite in [`vercel.json`](vercel.json) does this. Static files still take priority over the rewrite. On another host, add the equivalent rule.
+`scripts/prerender.js` puts the content of the home page and privacy policy into their HTML, because Google checks them without running JavaScript.
+
+Because routing happens in the browser, the host must serve `app.html`, the page without content, for other paths such as `/docs` and `/flowgen`. On Vercel, the rewrite in [`vercel.json`](vercel.json) does this. Static files still take priority over the rewrite. On another host, add the equivalent rule.

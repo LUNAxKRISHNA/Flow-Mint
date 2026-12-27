@@ -137,7 +137,7 @@ These files are in `src/modules/flowgen`.
 ## Conventions
 
 - `@/` is an alias for `src/`.
-- `src/modules/registry.js` lists every tool. To add one, make a folder in `src/modules` with an `index.js`, then add it to the list. The dashboard, home page, footer, and routes follow.
+- `src/modules/registry.js` lists every tool. To add one, make a folder in `src/modules` with an `index.js`, then add it to the list. The dashboard, home page, and routes follow. A tool that is ready also needs a drawing, three steps, and a screenshot in `public/shots`.
 - Code that only one tool uses belongs in `src/modules/<tool>`. Move it to `src/shared` when a second tool needs it. ESLint stops shared code from importing a module.
 - Import motion components as `import * as m from "framer-motion/m"`. `App.jsx` uses `LazyMotion` in strict mode, which rejects the full `motion` component.
 - Theme colours are CSS variables in `src/index.css`, exposed to Tailwind in `tailwind.config.js`.

@@ -131,8 +131,7 @@ src/
 │       └── useAutosave.js        Connects autosave to a page
 ├── pages/                    Home, tools dashboard, in-app documentation, and "page not found"
 ├── components/
-│   ├── home/                 Certificate that visitors can try
-│   ├── tools/                Tool cards for the dashboard and home page
+│   ├── tools/                Tool cards for the dashboard, and planned tools on the home page
 │   ├── layout/               Navbar and footer
 │   └── ui/                   shadcn-style wrappers, mostly around Radix UI
 └── lib/utils.js              cn() class name helper

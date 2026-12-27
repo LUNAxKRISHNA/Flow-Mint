@@ -97,22 +97,6 @@
   border-width: 0 1px 1px 0;
 }
 
-/* ── Status Pulse ────────────────────────────────────────────────── */
-.status-pulse {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: hsl(var(--primary));
-  animation: statusBlink 2s ease-in-out infinite;
-}
-
-/* ── Keyframe Animations ─────────────────────────────────────────── */
-
-@keyframes statusBlink {
-  0%, 100% { opacity: 1; box-shadow: 0 0 6px hsl(var(--primary) / 0.8); }
-  50%       { opacity: 0.4; box-shadow: 0 0 2px hsl(var(--primary) / 0.3); }
-}
-
 /* ── Editorial Typography ────────────────────────────────────────── */
 
 /* Heading words on green. Green text would be too faint on a light page. */

@@ -131,3 +131,22 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The message of FlowMail. Tailwind takes the look of lists and links away, and emails keep it. */
+.mail-text ul,
+.mail-text ol {
+  padding-left: 24px;
+}
+
+.mail-text ul {
+  list-style: disc;
+}
+
+.mail-text ol {
+  list-style: decimal;
+}
+
+.mail-text a {
+  color: #0000ee;
+  text-decoration: underline;
+}

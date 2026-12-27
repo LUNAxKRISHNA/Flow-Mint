@@ -70,6 +70,23 @@ async function renderPages({ count, size, scale, type, drawPage, onProgress, sig
   return { images, pixels: { w: canvas.width, h: canvas.height } }
 }
 
+const pxToPt = (px) => (px * 72) / 96
+const pageOf = (size, pageSize) => pageSize ?? { w: pxToPt(size.w), h: pxToPt(size.h) }
+
+/**
+ * Draw pages and return one file for each, in order. Takes the options of `exportPages`.
+ * @param {"pdf" | "png"} options.format
+ * @returns {Promise<{ name: string, blob: Blob }[]>}
+ */
+export async function makePageFiles({ size, pageSize, format, nameOf, ...options }) {
+  const { images, pixels } = await renderPages({ size, type: EXPORT_FORMATS[format].type, ...options })
+  const takenNames = new Set()
+  return images.map((image, i) => ({
+    name: uniqueFilename(`${nameOf(i)}.${format}`, takenNames),
+    blob: format === "pdf" ? jpegsToPdf([image], pixels, pageOf(size, pageSize)) : image,
+  }))
+}
+
 /**
  * Draw pages and download them, as a ZIP or as one PDF.
  *
@@ -86,24 +103,14 @@ async function renderPages({ count, size, scale, type, drawPage, onProgress, sig
  * @param {AbortSignal} [options.signal]   - Cancels the export, which then throws an AbortError.
  * @throws {ExportError} when the export is too large
  */
-export async function exportPages({ count, size, scale, pageSize, format, drawPage, nameOf, onProgress, signal }) {
-  const { type } = EXPORT_FORMATS[format]
-  const { images, pixels } = await renderPages({ count, size, scale, type, drawPage, onProgress, signal })
-
-  const pxToPt = (px) => (px * 72) / 96
-  const page = pageSize ?? { w: pxToPt(size.w), h: pxToPt(size.h) }
-
+export async function exportPages(options) {
+  const { size, pageSize, format, signal } = options
   if (format === "combined-pdf") {
-    download(jpegsToPdf(images, pixels, page), `flowmint_combined_${Date.now()}.pdf`)
+    const { images, pixels } = await renderPages({ ...options, type: EXPORT_FORMATS[format].type })
+    download(jpegsToPdf(images, pixels, pageOf(size, pageSize)), `flowmint_combined_${Date.now()}.pdf`)
     return
   }
-
-  const takenNames = new Set()
-  const files = images.map((image, i) => ({
-    name: uniqueFilename(`${nameOf(i)}.${format}`, takenNames),
-    blob: format === "pdf" ? jpegsToPdf([image], pixels, page) : image,
-  }))
-  const zip = await createZip(files, signal)
+  const zip = await createZip(await makePageFiles(options), signal)
   signal?.throwIfAborted()
   download(zip, `flowmint_bulk_${format}_${Date.now()}.zip`)
 }

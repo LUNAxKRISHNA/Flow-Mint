@@ -24,7 +24,7 @@ What FlowMint is for, what it does today, and what comes next. For how it is bui
 
 ## Summary
 
-FlowMint is a set of small tools for repetitive document work that runs entirely in the browser. There is no account and no server, so files never leave the user's device.
+FlowMint is a set of small tools for repetitive document work that runs entirely in the browser. There is no account and no server, so files never leave the user's device, unless the user emails them with their own Gmail account.
 
 The first tool, **FlowGen**, turns one template and a CSV into a finished document per row. The next step is to turn FlowMint into a hub, where new tools share the same upload, data, storage, and export parts.
 
@@ -47,10 +47,10 @@ They know spreadsheets but not design software, and often work on an ordinary la
 
 1. Someone new can go from a template to a correct batch without reading a guide.
 2. Nothing is lost: work survives a refresh, and problems in the data are visible before the export.
-3. User files stay on the device.
+3. User files stay on the device, unless the user chooses to email them.
 4. A new tool can be added without copying code from another.
 
-**Out of scope for now:** accounts, cloud sync, sending email, and certificate verification. Each needs a server, which would change the privacy promise. Excel files are also left out: CSV is the only data format, and spreadsheet apps can save to it. Fonts for non-Latin scripts are not planned; filenames already keep every script.
+**Out of scope for now:** accounts, cloud sync, and certificate verification. Each needs a server, which would change the privacy promise. Excel files are also left out: CSV is the only data format, and spreadsheet apps can save to it. Fonts for non-Latin scripts are not planned; filenames already keep every script.
 
 ## What exists today
 
@@ -66,6 +66,7 @@ They know spreadsheets but not design software, and often work on an ordinary la
 | **Preview** | Any row on the template, drawn by the same code as the export. |
 | **Export** | A ZIP of PDFs, a ZIP of PNGs, or a single PDF. Up to 500 rows and 2 GB, with progress and cancel. PDFs keep the page size of a PDF template. Asks first if a field has no column. |
 | **Filenames** | Taken from a chosen column, keeping letters of every script. Repeated names are numbered. |
+| **Email** | Opens the finished files and the list in FlowMail. Each project keeps its own mailing. |
 
 ### Projects
 
@@ -111,6 +112,7 @@ Low contrast, very small labels, and a faint focus ring from the [design guide](
 | 3 | **FlowPDF** | Rearranging PDFs and preparing them for printing. Live. |
 | 4 | **FlowImage** | Changing many images at once, and making icon sets. Live. |
 | 5 | **FlowSheet** | Cleaning up a list before using it |
+| 6 | **FlowMail** | A personal email and file for everyone on a list, from the user's own Gmail. Live on sites with a Google client ID. |
 
 The tools dashboard came first, because every new module uses it.
 
@@ -129,7 +131,7 @@ Built on 24 December 2026.
 | **All tools** | One card per tool: number, icon, name, one sentence, and category. Live tools come first. Planned ones are blurred, say **Coming soon**, and cannot be opened. |
 | **Search and categories** | Shown only once 5 tools are live, because a shorter list can be read at a glance |
 
-There are two categories: **Create** (FlowGen, FlowCode) and **Prepare** (FlowPDF, FlowImage, FlowSheet).
+There are three categories: **Create** (FlowGen, FlowCode), **Prepare** (FlowPDF, FlowImage, FlowSheet), and **Send** (FlowMail).
 
 **What people can do**
 
@@ -194,6 +196,18 @@ The order is agreed. The [specifications](#module-specifications) say exactly wh
 | **FlowPDF** | Merge PDFs and photos, split and reorder pages, make print sheets and page images, make files smaller, save text as Markdown, and add text, images, signatures, watermarks, and passwords | L |
 | **FlowImage** | Resize, compress, convert, crop, rename, and watermark many images, and turn a logo into an icon set | L |
 | **FlowSheet** | Open a CSV, fix duplicates, name capitals, and empty cells, then save it as a CSV | M |
+
+### FlowMail
+
+- The user adds a CSV, writes one message with fields, and chooses a file for each person, the same files for everyone, or none.
+- The message can have fonts, sizes, colours, bold, italic, underline, strikethrough, alignment, lists, and links. No pictures inside the message yet.
+- FlowGen can open it with its files and list, without new uploads.
+- Every email can be looked at first, and a test can be sent.
+- The limits are shown on entering FlowMail, and only **OK** closes them. They show again when the site is reloaded.
+- At most 500 rows, 400 emails at a time, and 15 MB of files per email. Sending can be stopped and continued, and does not repeat emails.
+- The message and a record of who got it are saved. The list and files are not.
+
+**Not checked yet:** sending with real Gmail accounts, and Google's approval, which is needed before anyone can use it without a warning.
 
 ## Module specifications
 
@@ -490,7 +504,7 @@ The proposed FlowGen features can go between any of these steps. After F11, the 
 
 | Area | Requirement |
 | --- | --- |
-| **Privacy** | Templates, data, and results are never uploaded. A new outside service needs to be listed in the user guide. |
+| **Privacy** | Templates, data, and results are never uploaded, except files that the user emails with Gmail. A new outside service needs to be listed in the user guide. |
 | **Accuracy** | The preview and the export use the same drawing code. |
 | **Safety** | Saved projects still open after an update. Anything deleted for good asks first. |
 | **Speed** | The page responds while exporting. Large libraries load only when needed. |
@@ -524,6 +538,7 @@ Answered on 23 December 2026.
 | Keep the upload animation? | No. It delays people and shows checks that never happen. See B12. |
 | Support non-Latin scripts? | Only in filenames, which already works |
 | Should print sheets keep selectable text? | Yes, with `@cantoo/pdf-lib`. Decided on 24 December 2026. |
+| Send email? | Yes, as a tool of its own, FlowMail, that FlowGen can hand its files to. It uses the user's own Gmail, which needs no server. Decided on 27 December 2026. |
 | What comes after FlowPDF? | FlowImage, before FlowSheet, with icon sets in its first version. Decided on 24 December 2026. |
 
 ## Open questions

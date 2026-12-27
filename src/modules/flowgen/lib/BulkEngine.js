@@ -1,4 +1,4 @@
-import { createPage, exportPages } from "@/shared/export/exportPages"
+import { createPage, exportPages, makePageFiles } from "@/shared/export/exportPages"
 import { rowFilename } from "@/shared/files/filenames"
 
 const TEXT_PADDING = 8 // px, matches the horizontal padding of fields in the editor
@@ -93,14 +93,24 @@ function drawField(ctx, ph, text) {
  * @param {AbortSignal} [options.signal]   - Cancels the export, which then throws an AbortError.
  * @throws {ExportError} when the export is too large
  */
-export async function runBulkGeneration({
+export const runBulkGeneration = async (options) => exportPages(await preparePages(options))
+
+/**
+ * Create one document per row and return them in order, instead of downloading them.
+ * Takes the options of `runBulkGeneration`, with "pdf" or "png" as the format.
+ * @returns {Promise<{ name: string, blob: Blob }[]>}
+ */
+export const makeDocuments = async (options) => makePageFiles(await preparePages(options))
+
+/** Load what the pages need, and turn the options into those of `exportPages`. */
+async function preparePages({
   rows, placeholders, mappings, templateImage, canvasSize, pageSize, exportFormat, filenameHeader, onProgress, signal,
 }) {
   const [background] = await Promise.all([
     renderBackground(templateImage, canvasSize),
     loadFonts(rows, placeholders, mappings),
   ])
-  await exportPages({
+  return {
     count: rows.length,
     size: canvasSize,
     pageSize,
@@ -112,5 +122,5 @@ export async function runBulkGeneration({
     nameOf: (i) => rowFilename(rows[i], i, filenameHeader),
     onProgress,
     signal,
-  })
+  }
 }

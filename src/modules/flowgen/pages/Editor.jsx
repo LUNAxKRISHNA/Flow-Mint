@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo, useReducer, useRef } from "react"
 import { useNavigate } from "react-router-dom"
-import { PanelRight } from "lucide-react"
+import { Mail, PanelRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Toolbar from "../components/Toolbar"
 import Canvas from "../components/Canvas"
@@ -8,7 +8,7 @@ import PropertiesPanel from "../components/PropertiesPanel"
 import CsvUploadModal from "../components/CsvUploadModal"
 import ExportCheck from "../components/ExportCheck"
 import PreviewBar from "../components/PreviewBar"
-import { runBulkGeneration } from "../lib/BulkEngine"
+import { makeDocuments, runBulkGeneration } from "../lib/BulkEngine"
 import { clampToCanvas, fitToCanvas, stepZoom } from "../lib/geometry"
 import { matchHeader } from "@/shared/csv/csv"
 import { historyReducer, startHistory } from "@/shared/editor/history"
@@ -19,6 +19,7 @@ import ExportButton from "@/shared/export/ExportButton"
 import { EXPORT_FORMATS, MAX_ROWS } from "@/shared/export/formats"
 import GenerationProgress from "@/shared/export/GenerationProgress"
 import { useExport } from "@/shared/export/useExport"
+import { CAN_EMAIL, handToMail } from "@/shared/mail/handoff"
 import OpenProject from "@/shared/projects/OpenProject"
 import { newId } from "@/shared/storage/projects"
 
@@ -53,7 +54,7 @@ function Workspace({ project, storageError }) {
   // ── Bulk generation state ────────────────────────────────────────────
   const [exportFormat, setExportFormat] = useState(project.exportFormat) // key of EXPORT_FORMATS
   const { progress, run: runExport, cancel: cancelExport, close: closeExport } = useExport()
-  const [isCheckOpen, setIsCheckOpen] = useState(false) // asks before an unfinished export
+  const [checkFor, setCheckFor] = useState(null) // "export" or "email": asks before unfinished files
 
   const canvasSizeRef = useRef({ w: 794, h: 1123 })
   const [fittingZoom, setFittingZoom] = useState(1)
@@ -185,20 +186,22 @@ function Workspace({ project, storageError }) {
   // ── Bulk generation handler ──────────────────────────────────────────
   const unmappedFields = placeholders.filter((p) => !mappings[p.id])
 
-  const handleGenerate = () => {
+  /** Export or email the files, unless something has to be fixed first. */
+  const handleFinish = (action) => {
     if (!csvData.rows.length || csvData.rows.length > MAX_ROWS) {
       setIsCsvModalOpen(true) // it asks for a file, or explains the limit
     } else if (placeholders.length === 0 || unmappedFields.length > 0) {
-      setIsCheckOpen(true)
+      setCheckFor(action)
     } else {
-      startExport()
+      finish(action)
     }
   }
 
-  const startExport = () => {
-    setIsCheckOpen(false)
-    runExport(csvData.rows.length, (control) =>
-      runBulkGeneration({
+  const finish = (action) => {
+    setCheckFor(null)
+    const fileHeader = filenameHeader || csvData.headers[0]
+    runExport(csvData.rows.length, async (control) => {
+      const options = {
         rows: csvData.rows,
         placeholders,
         mappings,
@@ -206,14 +209,20 @@ function Workspace({ project, storageError }) {
         canvasSize: canvasSizeRef.current,
         pageSize: project.pageSize,
         exportFormat,
-        filenameHeader: filenameHeader || csvData.headers[0],
+        filenameHeader: fileHeader,
         ...control,
-      })
-    )
+      }
+      if (action === "export") return runBulkGeneration(options)
+
+      const files = await makeDocuments({ ...options, exportFormat: exportFormat === "png" ? "png" : "pdf" })
+      control.signal.throwIfAborted()
+      handToMail({ source: { id: project.id, name, path: `/flowgen/${project.id}` }, csv: csvData, files, fileHeader })
+      navigate("/flowmail/new")
+    })
   }
 
   useEditorShortcuts({
-    isPaused: isCsvModalOpen || isCheckOpen || progress.isOpen,
+    isPaused: isCsvModalOpen || checkFor !== null || progress.isOpen,
     hasSelection: Boolean(selectedPlaceholder),
     onUndo: handleUndo,
     onRedo: handleRedo,
@@ -237,7 +246,12 @@ function Workspace({ project, storageError }) {
         <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setShowInspector((prev) => !prev)} aria-label="Field settings">
           <PanelRight className="h-4 w-4" />
         </Button>
-        <ExportButton formats={EXPORT_FORMATS} format={exportFormat} onFormat={setExportFormat} onExport={handleGenerate}>
+        {CAN_EMAIL && (
+          <Button variant="outline" size="sm" aria-label="Email the files" onClick={() => handleFinish("email")}>
+            <Mail /> <span className="hidden lg:inline">Email</span>
+          </Button>
+        )}
+        <ExportButton formats={EXPORT_FORMATS} format={exportFormat} onFormat={setExportFormat} onExport={() => handleFinish("export")}>
           Generate {csvData.rows.length > 0 ? `(${csvData.rows.length})` : ""}
         </ExportButton>
       </WorkspaceHeader>
@@ -307,14 +321,15 @@ function Workspace({ project, storageError }) {
       />
 
       <ExportCheck
-        isOpen={isCheckOpen}
+        isOpen={checkFor !== null}
+        continueLabel={checkFor === "email" ? "Email anyway" : "Export anyway"}
         rowCount={csvData.rows.length}
         hasFields={placeholders.length > 0}
         unmappedFields={unmappedFields}
-        onClose={() => setIsCheckOpen(false)}
-        onAddField={() => { setIsCheckOpen(false); handleAddPlaceholder() }}
-        onChooseColumns={() => { setIsCheckOpen(false); setIsCsvModalOpen(true) }}
-        onExport={startExport}
+        onClose={() => setCheckFor(null)}
+        onAddField={() => { setCheckFor(null); handleAddPlaceholder() }}
+        onChooseColumns={() => { setCheckFor(null); setIsCsvModalOpen(true) }}
+        onContinue={() => finish(checkFor)}
       />
 
       {/* Bulk Generation Progress */}

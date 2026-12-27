@@ -7,7 +7,7 @@ import { MAX_ROWS } from "@/shared/export/formats"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 
 const FACTS = [
-  ["Nothing is uploaded", "Your designs, lists, PDFs, and images stay on this device."],
+  ["Nothing is uploaded", "Your designs, lists, PDFs, and images stay on this device, unless you choose to email them."],
   ["No account", "Open a tool and start. It is free."],
   [`Up to ${MAX_ROWS} at a time`, "Files from a list, or pages of your PDFs. Images go up to 200."],
   ["Ready to print or share", "Save as PDF, PNG, JPG, or SVG. Several files come in a ZIP."],
@@ -35,7 +35,7 @@ export default function Home() {
                 Fill one template for a whole list, make QR codes, edit PDFs, and resize or convert many images at once. It is free, with no account, and your files stay on your device.
               </p>
             </div>
-            <ul className="grid grid-cols-2 gap-3 md:gap-4">
+            <ul className="grid grid-cols-2 gap-3 md:gap-4 [&>li:last-child:nth-child(odd)]:col-span-2 [&>li:last-child:nth-child(odd)_a>span:first-child]:px-[34%]">
               {LIVE_TOOLS.map((tool) => <ToolTile key={tool.id} tool={tool} />)}
             </ul>
           </div>

@@ -167,12 +167,36 @@ export function renameProject(id, name) {
   })
 }
 
+/**
+ * Remember that a row was emailed, or forget it. Keeps the revision, like renaming.
+ * @param {string} key - From `planEmails`.
+ * @param {"sent" | "unsure" | null} state - Null forgets it.
+ */
+export function recordEmail(id, key, state) {
+  return transact("readwrite", ({ projects, guard }) => {
+    projects.get(id).onsuccess = guard((project) => {
+      const emailed = { ...mustExist(project).emailed }
+      if (state) emailed[key] = state
+      else delete emailed[key]
+      projects.put({ ...project, emailed })
+    })
+  })
+}
+
+/** Forget every email of a project, so that all rows can be sent again. */
+export function forgetEmails(id) {
+  return transact("readwrite", ({ projects, guard }) => {
+    projects.get(id).onsuccess = guard((project) => projects.put({ ...mustExist(project), emailed: {} }))
+  })
+}
+
 /** @returns {Promise<string>} the copy's id */
 export function duplicateProject(id) {
   return transact("readwrite", ({ projects, templates, guard, finish }) => {
     projects.get(id).onsuccess = guard((project) => {
       const now = Date.now()
       const copy = { ...mustExist(project), id: newId(), name: `${project.name} (copy)`, createdAt: now, updatedAt: now, revision: 1 }
+      delete copy.emailed // the copy has not been emailed to anyone
       templates.get(id).onsuccess = guard((templateImage) => {
         projects.add(copy)
         templates.add(templateImage, copy.id)

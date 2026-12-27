@@ -12,7 +12,7 @@
 [![Vite 8](https://img.shields.io/badge/Vite-8-39FF14?logo=vite&logoColor=white&labelColor=0a0a0a)](https://vite.dev/)
 [![Tailwind CSS 3](https://img.shields.io/badge/Tailwind_CSS-3-39FF14?logo=tailwindcss&logoColor=white&labelColor=0a0a0a)](https://tailwindcss.com/)
 
-[FlowGen](#flowgen) · [FlowCode](#flowcode) · [FlowPDF](#flowpdf) · [FlowImage](#flowimage) · [Getting started](#getting-started) · [Documentation](#documentation) · [Contributing](#contributing)
+[FlowGen](#flowgen) · [FlowCode](#flowcode) · [FlowPDF](#flowpdf) · [FlowImage](#flowimage) · [FlowMail](#flowmail) · [Getting started](#getting-started) · [Documentation](#documentation) · [Contributing](#contributing)
 
 </div>
 
@@ -24,9 +24,10 @@ FlowMint is a set of small tools for repetitive document work. Four are ready to
 | **02** | [**FlowCode**](#flowcode) | QR codes in your own style, one at a time or one for every row of a CSV |
 | **03** | [**FlowPDF**](#flowpdf) | Merged, split, compressed, and locked PDFs, print sheets, page images, and Markdown |
 | **04** | [**FlowImage**](#flowimage) | Many images resized, compressed, converted, cropped, renamed, or watermarked at once, and icon sets |
+| **06** | [**FlowMail**](#flowmail) | A personal email for everyone on a list, with their own file, from your Gmail |
 
 > [!NOTE]
-> **Your files stay with you.** There is no account and no backend. Designs and data are processed on your own device and are never uploaded.
+> **Your files stay with you.** There is no account and no backend. Designs and data are processed on your own device and are never uploaded. The one exception is your choice: emails that you send with FlowMail go through your own Gmail account.
 
 ## FlowGen
 
@@ -46,6 +47,7 @@ Place text fields on your template, connect them to the columns of a CSV, and do
 | **Saved projects** | Work saves itself in your browser, ready to reopen, rename, or copy |
 | **Batch export** | Up to 500 documents per run, rendered at 2×, as a ZIP or a single PDF for printing |
 | **Custom filenames** | Name files from any column; duplicates are numbered |
+| **Straight to email** | Click **Email** to open the finished files and your list in [FlowMail](#flowmail) |
 | **Responsive layout** | The editor adapts to phones and small screens |
 
 ### How it works
@@ -120,6 +122,23 @@ Changes up to 200 images at once. Every setting can be combined in one export.
 | **Icon set** | Favicon, iPhone, and Android icons from one logo, ready for a website |
 | **Before and after** | The finished image and its size, before you export |
 | **Private** | The place a photo was taken and other hidden details are removed |
+
+## FlowMail
+
+Write one message, and send everyone on a list their own email from your Gmail account.
+
+![Writing a message in FlowMail, with the email of one person next to it](public/shots/flowmail.webp)
+
+| Feature | Details |
+| --- | --- |
+| **Personal messages** | Fill in names and other columns of your CSV, in the subject and the message |
+| **Formatting** | Fonts, sizes, colours, bold, italic, underline, alignment, lists, and links |
+| **Files** | One for each person, the same for everyone, or none. Drop them in together, or as a ZIP |
+| **From FlowGen** | Certificates arrive with your list, already matched to each person |
+| **Check first** | Look through every email, and send a test to yourself |
+| **No repeats** | Stop and continue at any time. FlowMail remembers who got an email |
+
+It can send for you, but it cannot read your mail. Gmail allows about 500 emails a day, so FlowMail sends up to 400 at a time. It needs a [short setup](CONTRIBUTING.md#email-with-gmail) if you run your own copy.
 
 ## Coming soon
 

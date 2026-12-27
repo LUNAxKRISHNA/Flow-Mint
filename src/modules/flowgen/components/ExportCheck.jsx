@@ -2,8 +2,8 @@ import { TriangleAlert } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 
-/** Asks before an export in which every file would show a field name, or look the same. */
-export default function ExportCheck({ isOpen, rowCount, hasFields, unmappedFields, onClose, onAddField, onChooseColumns, onExport }) {
+/** Asks before an export or email in which every file would show a field name, or look the same. */
+export default function ExportCheck({ isOpen, rowCount, hasFields, unmappedFields, onClose, onAddField, onChooseColumns, continueLabel, onContinue }) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent>
@@ -25,7 +25,7 @@ export default function ExportCheck({ isOpen, rowCount, hasFields, unmappedField
         )}
         <DialogFooter className="gap-2 sm:space-x-0">
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button variant="outline" onClick={onExport}>Export anyway</Button>
+          <Button variant="outline" onClick={onContinue}>{continueLabel}</Button>
           {hasFields
             ? <Button onClick={onChooseColumns}>Choose columns</Button>
             : <Button onClick={onAddField}>Add a field</Button>}

@@ -34,7 +34,7 @@ export default function Tools() {
       <main className="min-h-screen system-grid pt-28 pb-24">
         <div className="max-w-7xl mx-auto px-6 md:px-12">
           <PageHeader label="Tools" title="Pick a" accent="tool.">
-            Everything runs in your browser. Your files stay on this device, and there is no account.
+            Everything runs in your browser. Your files stay on this device unless you email them, and there is no account.
           </PageHeader>
 
           {(projects || isLate) && (

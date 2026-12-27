@@ -1,6 +1,6 @@
 # User guide
 
-How to make a batch of documents with FlowGen, QR codes with [FlowCode](#qr-codes-with-flowcode), merged, split, and printed PDFs with [FlowPDF](#pdfs-with-flowpdf), and many images at once with [FlowImage](#images-with-flowimage).
+How to make a batch of documents with FlowGen, QR codes with [FlowCode](#qr-codes-with-flowcode), merged, split, and printed PDFs with [FlowPDF](#pdfs-with-flowpdf), many images at once with [FlowImage](#images-with-flowimage), and email for a whole list with [FlowMail](#email-with-flowmail).
 
 - [Before you start](#before-you-start)
 - [1. Load a template](#1-load-a-template)
@@ -10,6 +10,7 @@ How to make a batch of documents with FlowGen, QR codes with [FlowCode](#qr-code
 - [QR codes with FlowCode](#qr-codes-with-flowcode)
 - [PDFs with FlowPDF](#pdfs-with-flowpdf)
 - [Images with FlowImage](#images-with-flowimage)
+- [Email with FlowMail](#email-with-flowmail)
 - [Your projects](#your-projects)
 - [Privacy](#privacy)
 - [Troubleshooting](#troubleshooting)
@@ -399,6 +400,30 @@ Put the files in the main folder of your website, and the lines from `icons.html
 
 Hidden details, such as the place a photo was taken and the camera, are removed from every image.
 
+## Email with FlowMail
+
+FlowMail sends everyone on a list their own email, from your Gmail account. It first shows the current limits. Click **OK** to continue.
+
+**From FlowGen:** add your fields and CSV, then click **Email**. The files are made, and FlowMail opens with your list and the file of each person. Write the message and go to step 4.
+
+**On its own:** click **Tools**, then **New mailing** on the FlowMail card.
+
+1. Add a CSV with a column for the email addresses.
+2. Write the subject and message. Click a column, such as `{{Name}}`, to add its value for each person. The buttons above the message change the font, size, and colour, and add bold, underline, lists, and links.
+3. Choose what to attach: one file for each person, the same files for everyone, or none. For one each, add all files or their ZIP, and choose the column that the files are named after.
+4. Look through a few emails with the arrows, then send a test to yourself. Google asks you to choose an account and allow sending. FlowMint cannot read your mail.
+5. Click **Send**. Stay on the page until it is done.
+
+| Good to know | |
+| --- | --- |
+| **Limits** | 400 emails at a time, and 15 MB of files for each. Gmail allows about 500 emails a day, so send the rest of a long list after 24 hours. |
+| **Work or school accounts** | Google allows up to 2,000 emails a day, or 500 during a trial. Your organisation can set its own rules for email. If Google says that the app is blocked, ask your admin to allow FlowMint. |
+| **Continue later** | FlowMail remembers who got an email, but not your list and files. Add them again, or click **Email** in FlowGen again. |
+| **May have been sent** | The connection was lost at that moment. Look in the Sent folder of your Gmail before you send it again. |
+| **Wrong addresses** | Gmail tells you about these in your inbox, often a few minutes later. FlowMail cannot see them. |
+
+Only email people who expect to hear from you, or Gmail may block your account.
+
 ## Your projects
 
 Each template you upload becomes a project, and so does each QR code design. The **Tools** page shows the six you edited last, and **FlowGen** there opens the full list. Use the menu on a project to rename, duplicate, or delete it.
@@ -419,7 +444,7 @@ After reopening a project, add the CSV file again. Your column choices are kept 
 
 ## Privacy
 
-Your templates, CSV files, PDFs, and images are read and processed in your browser, and FlowMint does not upload them. Projects are stored in your browser too, so anyone using the same browser profile can open them. The site does load fonts from Google Fonts, and the hosted version uses Vercel Web Analytics to count page visits.
+Your templates, CSV files, PDFs, and images are read and processed in your browser, and FlowMint does not upload them. The exception is FlowMail: emails and their files go through Google, from your own Gmail account, when you send them. Projects are stored in your browser too, so anyone using the same browser profile can open them. The site does load fonts from Google Fonts, FlowMail loads the Google sign-in when you open a mailing, and the hosted version uses Vercel Web Analytics to count page visits. The [privacy policy](https://k-flowmint.vercel.app/privacy) has the details, and is linked at the bottom of the main pages.
 
 ## Troubleshooting
 

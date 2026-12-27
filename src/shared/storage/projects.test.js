@@ -36,6 +36,19 @@ describe("projects", () => {
     expect((await store.listProjects("flowgen")).map((p) => p.name)).toEqual(["Old"])
   })
 
+  it("remembers emails next to autosave, but not in a copy", async () => {
+    const id = await create()
+    await store.recordEmail(id, "a", "unsure")
+    await store.recordEmail(id, "a", "sent")
+    await store.recordEmail(id, "b", "unsure")
+    await store.recordEmail(id, "b", null)
+    await store.saveProject(id, { placeholders: fields }, 1)
+    expect((await store.getProject(id)).emailed).toEqual({ a: "sent" })
+    expect(await store.getProject(await store.duplicateProject(id))).not.toHaveProperty("emailed")
+    await store.forgetEmails(id)
+    expect((await store.getProject(id)).emailed).toEqual({})
+  })
+
   it("saves changes and keeps the template", async () => {
     const id = await create()
     expect(await store.saveProject(id, { placeholders: fields }, 1)).toBe(2)

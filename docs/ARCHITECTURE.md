@@ -1,10 +1,10 @@
 # Architecture
 
-FlowMint is a single-page React app with no backend. Projects are stored in the browser with IndexedDB. CSV data and generated files stay in memory.
+FlowMint is a single-page React app with no backend. Projects are stored in the browser with IndexedDB. CSV data and generated files stay in memory, and leave the device only if the user emails them with FlowMail.
 
 ## Overview
 
-This shows FlowGen. [FlowCode](#flowcode), [FlowPDF](#flowpdf), and [FlowImage](#flowimage) use the same shared parts.
+This shows FlowGen. [FlowCode](#flowcode), [FlowPDF](#flowpdf), [FlowImage](#flowimage), and [FlowMail](#flowmail) use the same shared parts.
 
 ```mermaid
 flowchart LR
@@ -32,6 +32,17 @@ src/
 │   ├── registry.js           List of tools, live and planned
 │   ├── search.js             Finds tools by everyday words
 │   ├── flowsheet/            Planned; has only an index.js that describes it
+│   ├── flowmail/
+│   │   ├── pages/                Mailing list, start page, and the workspace that owns the state
+│   │   ├── components/           List, message, and file panels, and the panel that checks and sends
+│   │   └── lib/
+│   │       ├── files.js              Opens ZIP files, and finds the file of each row
+│   │       ├── html.js               Fonts and sizes, fields in formatted text, and the plain text copy
+│   │       ├── message.js            Fills in the fields and builds an email
+│   │       ├── gmail.js              Google sign-in, sending, and what errors mean
+│   │       ├── batch.js              Who gets an email, and sending one after the other
+│   │       ├── useEmails.js          Runs a batch and keeps what the page shows
+│   │       └── mailing.js            What a new mailing contains
 │   ├── flowimage/
 │   │   ├── pages/Workspace.jsx   Owns the state, and shows the start page or one of two work pages
 │   │   ├── components/           Work pages for images and icons, lists, settings, and previews
@@ -98,7 +109,7 @@ src/
 │       │   ├── Toolbar.jsx           Add field, upload CSV, undo, zoom
 │       │   ├── PropertiesPanel.jsx   Field inspector
 │       │   ├── CsvUploadModal.jsx    CSV upload and column mapping
-│       │   └── ExportCheck.jsx       Asks before an unfinished export
+│       │   └── ExportCheck.jsx       Asks before an unfinished export or email
 │       └── lib/
 │           ├── BulkEngine.js         Draws the template and fields of each row
 │           ├── template.js           Reads images, and draws page 1 of a PDF
@@ -106,6 +117,7 @@ src/
 │           └── geometry.js           Keeping fields on the canvas, centre snapping
 ├── shared/                   For every tool; must not import from modules/
 │   ├── csv/csv.js            CSV reading and column matching
+│   ├── mail/handoff.js       Gives finished files to FlowMail; holds the Google client ID
 │   ├── editor/               Header, undo, shortcuts, saving, kept work, fonts, settings controls, and row arrows of an editor
 │   ├── images/photo.js       Redraws a photo upright and without hidden details
 │   ├── watermark/            Settings, place, and drawing of a watermark
@@ -129,7 +141,7 @@ src/
 │       ├── projects.js           Saved projects in IndexedDB
 │       ├── autosave.js           Decides when to save
 │       └── useAutosave.js        Connects autosave to a page
-├── pages/                    Home, tools dashboard, in-app documentation, and "page not found"
+├── pages/                    Home, tools dashboard, in-app documentation, privacy policy, and "page not found"
 ├── components/
 │   ├── tools/                Tool cards for the dashboard, and planned tools on the home page
 │   ├── layout/               Navbar and footer
@@ -238,12 +250,12 @@ Things to keep in mind when changing this:
 
 | Store | Contents |
 | --- | --- |
-| `projects` | Name, thumbnail, dates, revision, page size, fields, mappings, filename column, format, and CSV filename |
+| `projects` | Name, thumbnail, dates, revision, page size, fields, mappings, filename column, format, and CSV filename. For FlowMail, also the message and codes for the rows that were emailed |
 | `templates` | The template as a data URL. It never changes, so autosave does not rewrite it. |
 
 The editor saves 0.6 seconds after the last change, and at once when the user leaves the editor, hides the tab, or clicks **Save**. If the page is closed before a save finishes, the browser asks for confirmation.
 
-Each save states the `revision` it is based on. If another tab has saved since, it is refused, so that neither tab silently overwrites the other. Renaming does not change the revision.
+Each save states the `revision` it is based on. If another tab has saved since, it is refused, so that neither tab silently overwrites the other. Renaming and recording an email do not change the revision.
 
 To change the shape of a saved project, handle older ones too: raise `DB_VERSION` and convert them in `onupgradeneeded`, or supply a default when reading.
 
@@ -297,9 +309,29 @@ To change the shape of a saved project, handle older ones too: raise `DB_VERSION
 - **An SVG logo is loaded as an image**, where browsers run no scripts and load nothing from the internet. It gets a size first, because some browsers cannot draw it without one.
 - **The ICO holds three PNG files** with a short header, so no library is needed.
 
+## FlowMail
+
+The page calls the Gmail API itself, so there is still no server. The tool is in the registry only if `VITE_GOOGLE_CLIENT_ID` is set, and Google is contacted only once a mailing opens.
+
+`sendEmails` in `batch.js` sends the emails in order, 1.5 seconds apart, and at most `MAX_EMAILS` in one go.
+
+- **Nobody gets an email twice by accident.** Each one is recorded as `unsure` before it is sent and as `sent` after. If the page closes or the connection drops in between, it stays unsure, and is only sent again if the user asks. A lock stops two tabs from sending at once.
+- **Work from FlowGen is handed over in memory.** FlowGen makes the files with `makeDocuments`, calls `handToMail`, and opens `/flowmail/new`. The files are in the order of the rows, so they are not matched by name. Each project always opens the same mailing, which knows who got an email. Other tools can do the same.
+- **Files that the user adds are matched by name** in `matchFiles`, which repeats how FlowGen names files. If two files fit equally well, neither is used, because a wrong guess would go to the wrong person.
+- **The message is HTML from the text editor** (Tiptap), with styles on each element, because email apps ignore style sheets. Every email also has a plain text copy. `fillHtml` escapes the values of the CSV, so they never become HTML.
+- **Only fonts that devices already have** are offered, because most email apps do not load web fonts.
+- **Errors have a `kind`** in `gmail.js`, which decides whether to skip the row, wait, or stop.
+- **Emails use the plain JSON address of the API.** Google's upload address does not let a page read error replies, so every error would look like a lost connection.
+- **The record holds a short code for each address**, not the address. It is not secret: someone who has an address can check whether it is there.
+- **The sign-in is kept in memory only**, lasts about an hour, and can send but not read. It does not tell FlowMint which account was chosen.
+
 ## External requests
 
 | Service | Used for |
 | --- | --- |
 | Google Fonts | Interface and document fonts, imported in `index.css` |
+| Google sign-in (`accounts.google.com`) | Permission to send email, loaded when a mailing opens |
+| Gmail API (`gmail.googleapis.com`) | Sending emails and their files, only when the user asks |
 | Vercel Web Analytics | Page views, via `<Analytics />` in `App.jsx` |
+
+The privacy policy in `src/pages/Privacy.jsx` lists all of these, and everything that is saved. Update it, and its date, in the same pull request as a change to either.

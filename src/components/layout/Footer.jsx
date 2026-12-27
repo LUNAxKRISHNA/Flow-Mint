@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom"
 import { Star } from "lucide-react"
+import { REPO_URL } from "./links"
 import Wordmark from "./Wordmark"
-
-const REPO_URL = "https://github.com/LUNAxKRISHNA/Flow-Mint"
 
 // Lucide no longer ships brand icons
 function GitHubMark({ className }) {
@@ -44,6 +43,8 @@ export default function Footer() {
         <Link to="/" aria-label="FlowMint home" className="block mt-12 md:mt-14">
           <Wordmark className="block w-full h-auto" />
         </Link>
+
+        <Link to="/privacy" className="mt-8 inline-block text-sm text-white/70 underline underline-offset-4 hover:text-white">Privacy policy</Link>
       </div>
     </footer>
   )

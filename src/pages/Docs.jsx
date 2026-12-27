@@ -1,6 +1,7 @@
 import * as m from "framer-motion/m"
 import { useNavigate } from "react-router-dom"
-import { ArrowLeft, Database, Zap, Layout, ArrowRight, Files, Palette, PenLine, Printer, QrCode, Scissors, LockKeyhole, Scaling, Minimize2, Stamp, AppWindow } from "lucide-react"
+import { ArrowLeft, Database, Zap, Layout, ArrowRight, Files, Palette, PenLine, Printer, QrCode, Scissors, LockKeyhole, Scaling, Minimize2, Stamp, AppWindow, Mail, Paperclip, Send } from "lucide-react"
+import { CAN_EMAIL } from "@/shared/mail/handoff"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 import Footer from "@/components/layout/Footer"
 
@@ -82,6 +83,7 @@ export default function Docs() {
           </Section>
           <Section title="Exporting" icon={Zap} delay={0.3}>
             <p>Everything happens in your browser, so your files are not uploaded. Export up to 500 rows at a time, as PDF or PNG files in a ZIP, or as a single PDF.</p>
+            {CAN_EMAIL && <p className="mt-4">To email them instead, click <strong>Email</strong>. FlowMail opens with your list and files ready.</p>}
           </Section>
         </div>
 
@@ -223,6 +225,32 @@ export default function Docs() {
             Open FlowImage <ArrowRight size={14} />
           </button>
         </section>
+
+        {CAN_EMAIL && (
+          <section className="mt-32">
+            <div className="flex items-center gap-4 mb-12">
+              <h2 className="text-2xl font-bold tracking-tight">How to use FlowMail</h2>
+              <div className="h-px flex-1 bg-foreground/10" />
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <Section title="Message" icon={Mail}>
+                <p>Add a CSV with email addresses and write one message. Click a column to fill in its value for each person, and use the buttons to change fonts, colours, and more. From FlowGen, click Email, and your list comes along.</p>
+              </Section>
+              <Section title="Files" icon={Paperclip} delay={0.1}>
+                <p>Attach a file for each person, the same files for everyone, or none. Files are matched to your list by name, and a row without its file is not sent.</p>
+              </Section>
+              <Section title="Sending" icon={Send} delay={0.2}>
+                <p>Send a test to yourself first. Emails go out from your own Gmail, through Google, up to 400 at a time. You can stop and continue later, and nobody gets the same email twice.</p>
+              </Section>
+            </div>
+            <button
+              onClick={() => navigate("/flowmail/new")}
+              className="mt-10 flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:gap-4 transition-all"
+            >
+              Email a list <ArrowRight size={14} />
+            </button>
+          </section>
+        )}
 
       </main>
       <Footer />

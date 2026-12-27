@@ -2,7 +2,7 @@
 
 Thanks for helping. Bug reports, fixes, and documentation improvements are all welcome.
 
-[Report a bug](#report-a-bug) · [Submit a change](#submit-a-change) · [Setup](#setup) · [Manual check](#manual-check) · [Common changes](#common-changes) · [Conventions](#conventions) · [Deployment](#deployment)
+[Report a bug](#report-a-bug) · [Submit a change](#submit-a-change) · [Setup](#setup) · [Manual check](#manual-check) · [Email with Gmail](#email-with-gmail) · [Common changes](#common-changes) · [Conventions](#conventions) · [Deployment](#deployment)
 
 ## Report a bug
 
@@ -30,7 +30,7 @@ For how things should look and be worded, see [Design](docs/DESIGN.md). For how 
 
 ## Setup
 
-Use Node.js 22.13 or later; `pdfjs-dist` sets this minimum. No environment variables are needed.
+Use Node.js 22.13 or later; `pdfjs-dist` sets this minimum. No environment variables are needed, except to [email with Gmail](#email-with-gmail).
 
 Fork the repository on GitHub, then:
 
@@ -51,11 +51,11 @@ Open the URL that Vite prints, normally <http://localhost:5173>.
 | `npm run lint` | Run ESLint |
 | `npm test` | Run the tests once |
 
-Tests use Vitest and sit next to the code they cover, such as `src/shared/csv/csv.test.js`. They cover CSV import, saved projects, tool search, autosave, undo, snapping, filenames, QR codes, PDF and ZIP output, every FlowPDF export except images, and the sizes, names, and icon files of FlowImage. Drawing images needs a browser. The interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
+Tests use Vitest and sit next to the code they cover, such as `src/shared/csv/csv.test.js`. They cover CSV import, emails and the order they are sent in, saved projects, tool search, autosave, undo, snapping, filenames, QR codes, PDF and ZIP output, every FlowPDF export except images, and the sizes, names, and icon files of FlowImage. Drawing images needs a browser. The interface needs the manual check below. GitHub runs lint, tests, and the build on every pull request.
 
 ## Manual check
 
-Use the files in [`examples/`](examples). After a change to shared code, check all four tools.
+Use the files in [`examples/`](examples). After a change to shared code, check every tool.
 
 ### FlowGen
 
@@ -70,6 +70,7 @@ Use `certificate-template.png` and `certificate-data.csv`:
 7. Rename, duplicate, and delete a project from the list.
 8. Repeat with a PDF template, and at a phone-sized width. The exported PDF should have the template's page size.
 9. Zoom to 200% and scroll to every edge. Generate with a field that has no column.
+10. With [Gmail set up](#email-with-gmail), click **Email**. FlowMail should open with the list and one file for every row.
 
 ### FlowCode
 
@@ -112,6 +113,29 @@ Use a few photos from a phone, a PNG with see-through areas, and a logo:
 7. Export 100 photos, and cancel once. Nothing should be downloaded after a cancel.
 8. Make an icon set from an SVG and from a small, wide PNG. The PNG should show two messages. Add the set to a test page and open it in a browser and on a phone.
 9. Visit another page and come back. The work should still be there. Repeat at a phone-sized width.
+
+### FlowMail
+
+It needs the [Gmail setup](#email-with-gmail). Use a list with only your own addresses:
+
+1. Start with a file for each person, and add a CSV with a wrong address and one that is there twice. Add the ZIP from FlowGen, and check the file of every row.
+2. Format the message with every button, and format part of a field. Send a test. Check the sender, formatting, accents, and file in Gmail, in Outlook if you can, and on a phone.
+3. Send the list and stop halfway. Reload, add the CSV and files again, and continue. Nobody should get the same email twice.
+4. Click **Email** in a FlowGen project twice. The same mailing should open.
+5. Repeat with the same files for everyone, with no files, and at a phone-sized width.
+
+## Email with Gmail
+
+FlowMail, and the **Email** button in FlowGen, are there only if the app has a Google client ID. To get one, in the [Google Cloud console](https://console.cloud.google.com/):
+
+1. Create a project and turn on the **Gmail API**.
+2. Set up the consent screen for external users, with the scope `https://www.googleapis.com/auth/gmail.send`. While the app is in testing, add every account that will send as a test user.
+3. Create an **OAuth client ID** for a web application. Add `http://localhost:5173` and the address of your site as authorised JavaScript origins.
+4. Copy `.env.example` to `.env.local` and add the ID, then restart `npm run dev`. On Vercel, add `VITE_GOOGLE_CLIENT_ID` as an environment variable and deploy again.
+
+The ID is public, so it is fine that the page contains it. There is no client secret.
+
+To let anyone use it, publish the app and ask Google to verify it. Until then, people see a warning, and only 100 accounts can ever use it. The privacy policy that Google asks for is at `/privacy`. If you run your own copy, change the text to fit it.
 
 ## Common changes
 

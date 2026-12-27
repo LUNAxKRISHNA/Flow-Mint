@@ -3,6 +3,8 @@ import flowcode from "./flowcode"
 import flowpdf from "./flowpdf"
 import flowimage from "./flowimage"
 import flowsheet from "./flowsheet"
+import flowmail from "./flowmail"
+import { CAN_EMAIL } from "@/shared/mail/handoff"
 
 /**
  * Every tool in the hub, in order. The routes, dashboard, and home page read this list.
@@ -16,7 +18,7 @@ import flowsheet from "./flowsheet"
  *
  * It may have `start` (a second link on its card) and `redirects` (old path → new path).
  */
-export const TOOLS = [flowgen, flowcode, flowpdf, flowimage, flowsheet]
+export const TOOLS = [flowgen, flowcode, flowpdf, flowimage, flowsheet, ...(CAN_EMAIL ? [flowmail] : [])]
 
 /** A tool without pages is still planned. */
 export const isLive = (tool) => Boolean(tool.pages)

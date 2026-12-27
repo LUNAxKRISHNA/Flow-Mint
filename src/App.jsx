@@ -10,6 +10,7 @@ import { Analytics } from "@vercel/analytics/react"
 // Home stays in the main bundle; the other pages load when visited
 const Tools = lazy(() => import("./pages/Tools"))
 const Docs = lazy(() => import("./pages/Docs"))
+const Privacy = lazy(() => import("./pages/Privacy"))
 const NotFound = lazy(() => import("./pages/NotFound"))
 
 function ScrollToTop() {
@@ -31,6 +32,7 @@ function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/tools" element={<Tools />} />
                 <Route path="/docs" element={<Docs />} />
+                <Route path="/privacy" element={<Privacy />} />
                 {LIVE_TOOLS.flatMap((tool) => tool.pages).map(({ path, Page }) => (
                   <Route key={path} path={path} element={<Page />} />
                 ))}

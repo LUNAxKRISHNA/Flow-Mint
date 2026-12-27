@@ -1,4 +1,4 @@
-import { readPhoto } from "./photo"
+import { readPhoto } from "@/shared/images/photo"
 
 export const PAD = { w: 460, h: 180 } // px, the area to sign in
 const LINE = 2.6 // px

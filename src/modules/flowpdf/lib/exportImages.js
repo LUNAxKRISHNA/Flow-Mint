@@ -3,42 +3,22 @@ import { ExportError } from "@/shared/export/exportPages"
 import { createZip } from "@/shared/export/zip"
 import { download } from "@/shared/files/download"
 import { uniqueFilename } from "@/shared/files/filenames"
-import { toSvgPath } from "@/shared/qr/path"
+import { drawingPainter, markDrawer } from "@/shared/watermark/drawMark"
 import { IMAGE_TYPES, imageSize } from "./images"
 import { seenSize } from "./sheet"
-import { placeMark } from "./watermark"
 
 const MOST_BYTES = 2 * 1024 ** 3 // well inside the 4 GB that a ZIP can hold
 
 /** Prepare what goes over the pages: added items, and a watermark. Same places as in the preview. */
 async function overlayDrawer(pages, mark) {
-  const pictures = new Map()
   const drawings = pages.flatMap(({ items = [] }) => items.map((item) => item.drawing))
-  for (const drawing of mark ? [...drawings, mark] : drawings) {
-    if (!pictures.has(drawing)) pictures.set(drawing, drawing.image ? await createImageBitmap(drawing.image.blob) : new Path2D(toSvgPath(drawing.commands)))
-  }
-  const draw = (ctx, drawing, { x, y, scale, angle }) => {
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.rotate((angle * Math.PI) / 180)
-    ctx.scale(scale, scale)
-    ctx.translate(-drawing.w / 2, -drawing.h / 2)
-    ctx.globalAlpha = drawing.opacity ?? 1
-    if (drawing.image) {
-      ctx.imageSmoothingQuality = "high"
-      ctx.drawImage(pictures.get(drawing), 0, 0, drawing.w, drawing.h)
-    } else {
-      ctx.fillStyle = drawing.color
-      ctx.fill(pictures.get(drawing), "evenodd")
-    }
-    ctx.restore()
-  }
+  const [draw, drawMark] = await Promise.all([drawingPainter(drawings), markDrawer(mark)])
   return (ctx, page, scale) => {
     ctx.save()
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
     page.items?.forEach((item) => draw(ctx, item.drawing, item))
-    if (mark) draw(ctx, mark, { ...placeMark(mark, seenSize(page)), angle: -mark.angle })
     ctx.restore()
+    drawMark(ctx, seenSize(page), scale)
   }
 }
 

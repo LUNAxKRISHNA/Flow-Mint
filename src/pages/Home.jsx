@@ -8,9 +8,9 @@ import { MAX_ROWS } from "@/shared/export/formats"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 
 const FACTS = [
-  ["Nothing is uploaded", "Your designs, lists, and PDFs stay on this device."],
+  ["Nothing is uploaded", "Your designs, lists, PDFs, and images stay on this device."],
   ["No account", "Open a tool and start. It is free."],
-  [`Up to ${MAX_ROWS} at a time`, "Files from a list, or pages of your PDFs."],
+  [`Up to ${MAX_ROWS} at a time`, "Files from a list, or pages of your PDFs. Images go up to 200."],
   ["Ready to print or share", "Save as PDF, PNG, JPG, or SVG. Several files come in a ZIP."],
 ]
 
@@ -37,7 +37,7 @@ export default function Home() {
                 <span className="mark mt-1">Done in bulk.</span>
               </h1>
               <p className="mt-7 max-w-md text-lg leading-relaxed text-foreground/75">
-                Make certificates and QR codes from a list, and merge, split, or compress PDFs. It is free, with no account, and your files stay on your device.
+                Make certificates and QR codes from a list, edit PDFs, and resize or convert many images at once. It is free, with no account, and your files stay on your device.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 {LIVE_TOOLS.map(({ id, action, icon: Icon, start }, index) => (
@@ -96,7 +96,7 @@ export default function Home() {
           <div className={WIDTH}>
             <h2 className={HEADING}>Every tool.<br /><span className="mark">In one place.</span></h2>
             <p className="mt-5 mb-10 max-w-md leading-relaxed text-foreground/75">
-              {new Intl.ListFormat("en-US").format(LIVE_TOOLS.map((tool) => tool.name))} {LIVE_TOOLS.length > 1 ? "are" : "is"} ready today. The others are on the way, and work the same way: no upload and no account.
+              {new Intl.ListFormat("en-US").format(LIVE_TOOLS.map((tool) => tool.name))} {LIVE_TOOLS.length > 1 ? "are" : "is"} ready today. More is on the way, and works the same way: no upload and no account.
             </p>
             <ToolGrid tools={TOOLS} />
           </div>

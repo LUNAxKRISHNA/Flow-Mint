@@ -1,6 +1,6 @@
 import { concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState } from "@cantoo/pdf-lib"
 import { toPdfPath } from "@/shared/qr/path"
-import { placeMark } from "./watermark"
+import { placeMark } from "@/shared/watermark/watermark"
 
 /**
  * Stores drawings in a PDF, each of them once, to use them on any number of pages.

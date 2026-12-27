@@ -2,13 +2,18 @@ import { useId, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Choice, ColorField, FIELD_CLASS, Group, Slider } from "@/shared/editor/controls"
-import { readPhoto } from "../lib/photo"
+import { readPhoto } from "@/shared/images/photo"
 
 const KINDS = { none: "None", text: "Text", image: "Image" }
 const PLACES = { top: "Top", middle: "Middle", bottom: "Bottom" }
 
-/** Settings of the watermark, for every kind of export. */
-export default function MarkPanel({ settings, onChange }) {
+/**
+ * Settings of the watermark, for every kind of export.
+ * @param {Object} props
+ * @param {string} [props.label] - What it goes on
+ * @param {string} [props.note]  - What it cannot do
+ */
+export default function MarkPanel({ settings, label = "On every page", note, onChange }) {
   const id = useId()
   const inputRef = useRef(null)
   const [error, setError] = useState(null)
@@ -31,7 +36,7 @@ export default function MarkPanel({ settings, onChange }) {
 
   return (
     <Group title="Watermark">
-      <Choice label="On every page" options={KINDS} value={mark} onChange={(value) => onChange({ mark: value })} />
+      <Choice label={label} options={KINDS} value={mark} onChange={(value) => onChange({ mark: value })} />
       {mark === "text" && (
         <>
           <div className="space-y-1.5">
@@ -65,7 +70,7 @@ export default function MarkPanel({ settings, onChange }) {
           <Slider label="Strength" unit="%" min={5} max={100} step={5} value={settings.markOpacity} onChange={(value) => onChange({ markOpacity: value })} />
         </>
       )}
-      {mark !== "none" && <p className="text-xs leading-relaxed text-foreground/70">It shows who a file belongs to, but someone with a PDF editor can still remove it.</p>}
+      {mark !== "none" && note && <p className="text-xs leading-relaxed text-foreground/70">{note}</p>}
     </Group>
   )
 }

@@ -13,12 +13,14 @@ import FileDrop from "@/shared/files/FileDrop"
 import PageHeader from "@/shared/page/PageHeader"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 import WarningNote from "@/shared/page/WarningNote"
+import MarkPanel from "@/shared/watermark/MarkPanel"
+import { useMark } from "@/shared/watermark/useMark"
+import { chooseTask, DEFAULT_MARK } from "@/shared/watermark/watermark"
 import CompressPanel from "../components/CompressPanel"
 import EditPanel from "../components/EditPanel"
 import ImagePanel from "../components/ImagePanel"
 import LockPanel from "../components/LockPanel"
 import MarkdownPanel from "../components/MarkdownPanel"
-import MarkPanel from "../components/MarkPanel"
 import PageEditor from "../components/PageEditor"
 import PagePreview from "../components/PagePreview"
 import PagesPanel from "../components/PagesPanel"
@@ -41,8 +43,6 @@ import { keepWork, keptWork } from "../lib/session"
 import { DEFAULT_SETTINGS, planOverview, planSheets, seenSize } from "../lib/sheet"
 import { DEFAULT_SPLIT, pagesByFile, partName, splitPages } from "../lib/split"
 import { useDrawings } from "../lib/useDrawings"
-import { useMark } from "../lib/useMark"
-import { chooseTask, DEFAULT_MARK } from "../lib/watermark"
 
 const SAME_STEP = 1000 // ms; changes to one setting closer together than this are one undo step
 const NEW_WORK = {
@@ -362,7 +362,7 @@ export default function Workspace() {
   if (!files.length) return <StartScreen make={make} busy={busy} notices={notices} onMake={handleTask} onFiles={addFiles} />
 
   // The one that the task is about goes first
-  const markPanel = <MarkPanel settings={settings} onChange={changeSettings} />
+  const markPanel = <MarkPanel settings={settings} note="It shows who a file belongs to, but someone with a PDF editor can still remove it." onChange={changeSettings} />
   const lockPanel = (
     <LockPanel
       lock={lock}

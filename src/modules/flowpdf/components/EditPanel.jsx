@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Checkbox, Choice, ColorField, FIELD_CLASS, Group, Slider } from "@/shared/editor/controls"
 import FontOptions from "@/shared/editor/FontOptions"
+import { readPhoto } from "@/shared/images/photo"
 import { TEXT_SIZES } from "../lib/items"
-import { readPhoto } from "../lib/photo"
 
 const ALIGN = { left: "Left", center: "Centre", right: "Right" }
 const TITLES = { text: "Text", image: "Image", signature: "Signature" }

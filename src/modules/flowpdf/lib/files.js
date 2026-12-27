@@ -1,5 +1,5 @@
 import { openPdf } from "@/shared/pdf/pdfjs"
-import { isHeic, isPhoto, readPhoto } from "./photo"
+import { isHeic, isPhoto, readPhoto } from "@/shared/images/photo"
 
 /** For the file picker. HEIC is left out, so that iPhones offer their photos as JPG. */
 export const ACCEPT = ".pdf,application/pdf,image/jpeg,image/png,image/webp"

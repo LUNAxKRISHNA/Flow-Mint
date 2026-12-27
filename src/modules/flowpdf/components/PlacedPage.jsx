@@ -1,7 +1,7 @@
 import { toSvgPath } from "@/shared/qr/path"
 import { usePicture } from "../lib/pictures"
 import { seenSize } from "../lib/sheet"
-import { placeMark } from "../lib/watermark"
+import { placeMark } from "@/shared/watermark/watermark"
 
 /** A page as part of an SVG, with everything that goes on it. `hiddenId` is an item to leave out. */
 export default function PlacedPage({ place, page, file, mark, hiddenId }) {

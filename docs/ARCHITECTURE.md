@@ -26,6 +26,7 @@ flowchart LR
 ```text
 src/
 ├── main.jsx                  Entry point
+├── prerender.jsx             Makes the HTML of a page while building, for scripts/prerender.js
 ├── App.jsx                   Navbar, analytics, and routes from the registry
 ├── index.css                 Google Fonts, theme variables, shared effects
 ├── modules/

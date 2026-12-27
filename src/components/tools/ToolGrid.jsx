@@ -29,7 +29,7 @@ function CardLabel({ tool }) {
 }
 
 function LiveCard({ tool }) {
-  const { Art, icon: Icon, start } = tool
+  const { Art, start } = tool
   return (
     <li className="group relative flex flex-col sm:flex-row overflow-hidden rounded-sm border border-foreground/25 bg-white transition-colors hover:border-foreground">
       <div className="flex flex-1 flex-col p-6 md:p-8">
@@ -51,7 +51,7 @@ function LiveCard({ tool }) {
         </div>
       </div>
       <div className="flex min-h-[220px] items-center justify-center overflow-hidden system-grid bg-primary/10 p-10 sm:w-[42%]">
-        {Art ? <Art /> : <Icon className="h-20 w-20" strokeWidth={1.25} aria-hidden="true" />}
+        <Art />
       </div>
     </li>
   )

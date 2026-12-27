@@ -5,12 +5,16 @@ import flowimage from "./flowimage"
 import flowsheet from "./flowsheet"
 
 /**
- * Every tool in the hub, in order. The routes, dashboard, home page, and footer read this list.
+ * Every tool in the hub, in order. The routes, dashboard, and home page read this list.
  *
  * Each tool has an `id`, which is also its address, a `number`, `name`, `description`, `category`,
- * `icon`, and search `words`. A tool that is ready also has `pages` ({ path, Page }) and `action`
- * (its button at the top of the home page), and may have `start` (a second link on its card),
- * `Art` (a picture for its card), and `redirects` (old path → new path).
+ * `icon`, and search `words`. A tool that is ready also has:
+ * - `pages` ({ path, Page })
+ * - `Art`, a drawing for its cards, and `action`, what it does in two or three words
+ * - three `steps` ({ title, text }) for the home page, next to the screenshot `public/shots/<id>.webp`,
+ *   which `shot` describes
+ *
+ * It may have `start` (a second link on its card) and `redirects` (old path → new path).
  */
 export const TOOLS = [flowgen, flowcode, flowpdf, flowimage, flowsheet]
 

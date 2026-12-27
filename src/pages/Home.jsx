@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom"
-import CertificateDemo from "@/components/home/CertificateDemo"
+import { ArrowRight } from "lucide-react"
 import Footer from "@/components/layout/Footer"
 import ToolGrid from "@/components/tools/ToolGrid"
-import { Button } from "@/components/ui/button"
-import { LIVE_TOOLS, TOOLS } from "@/modules/registry"
+import { isLive, LIVE_TOOLS, TOOLS } from "@/modules/registry"
 import { MAX_ROWS } from "@/shared/export/formats"
 import { usePageTitle } from "@/shared/page/usePageTitle"
 
@@ -14,11 +13,7 @@ const FACTS = [
   ["Ready to print or share", "Save as PDF, PNG, JPG, or SVG. Several files come in a ZIP."],
 ]
 
-const STEPS = [
-  ["Load your design", "Use a PNG, JPG, WebP, or PDF that you already have, with space for the text."],
-  ["Place the text", "Add a field for each detail, drag it into place, and choose a font and colour."],
-  ["Add your list", "Upload a CSV. Check a real row in the design, then export all of them."],
-]
+const PLANNED_TOOLS = TOOLS.filter((tool) => !isLive(tool))
 
 const WIDTH = "max-w-7xl mx-auto px-6 md:px-12"
 const HEADING = "text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] uppercase"
@@ -37,20 +32,12 @@ export default function Home() {
                 <span className="mark mt-1">Done in bulk.</span>
               </h1>
               <p className="mt-7 max-w-md text-lg leading-relaxed text-foreground/75">
-                Make certificates and QR codes from a list, edit PDFs, and resize or convert many images at once. It is free, with no account, and your files stay on your device.
+                Fill one template for a whole list, make QR codes, edit PDFs, and resize or convert many images at once. It is free, with no account, and your files stay on your device.
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                {LIVE_TOOLS.map(({ id, action, icon: Icon, start }, index) => (
-                  <Button key={id} asChild size="lg" variant={index ? "outline" : "default"} className="h-12 px-4 text-base font-bold">
-                    <Link to={start?.path ?? `/${id}`}><Icon aria-hidden="true" /> {action}</Link>
-                  </Button>
-                ))}
-              </div>
             </div>
-            <div>
-              <p className="mono-label mb-4 text-foreground/70">One design, every name</p>
-              <CertificateDemo />
-            </div>
+            <ul className="grid grid-cols-2 gap-3 md:gap-4">
+              {LIVE_TOOLS.map((tool) => <ToolTile key={tool.id} tool={tool} />)}
+            </ul>
           </div>
         </section>
 
@@ -67,42 +54,64 @@ export default function Home() {
 
         <section className="bg-foreground py-20 text-background md:py-28">
           <div className={WIDTH}>
-            <h2 className={HEADING}>Certificates<br /><span className="text-primary">in three steps.</span></h2>
-            <div className="mt-12 grid items-center gap-12 lg:grid-cols-[1fr_1.8fr] lg:gap-16">
-              <ol className="space-y-8">
-                {STEPS.map(([title, text], index) => (
-                  <li key={title} className="flex gap-5">
-                    <span className="font-mono text-primary" aria-hidden="true">{index + 1}</span>
-                    <div>
-                      <h3 className="text-xl font-bold tracking-tight">{title}</h3>
-                      <p className="mt-1.5 leading-relaxed text-background/75">{text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <img
-                src="/editor.webp"
-                width="1280"
-                height="736"
-                loading="lazy"
-                alt="The FlowGen editor, with a real row shown on a certificate"
-                className="h-auto w-full rounded-sm border border-white/20"
-              />
-            </div>
+            <h2 className={HEADING}>Every tool.<br /><span className="text-primary">Three steps.</span></h2>
+            <ul className="mt-12 grid gap-x-10 gap-y-16 lg:grid-cols-2 lg:gap-x-14">
+              {LIVE_TOOLS.map((tool) => <ToolSteps key={tool.id} tool={tool} />)}
+            </ul>
           </div>
         </section>
 
-        <section className="system-grid py-20 md:py-28">
-          <div className={WIDTH}>
-            <h2 className={HEADING}>Every tool.<br /><span className="mark">In one place.</span></h2>
-            <p className="mt-5 mb-10 max-w-md leading-relaxed text-foreground/75">
-              {new Intl.ListFormat("en-US").format(LIVE_TOOLS.map((tool) => tool.name))} {LIVE_TOOLS.length > 1 ? "are" : "is"} ready today. More is on the way, and works the same way: no upload and no account.
-            </p>
-            <ToolGrid tools={TOOLS} />
-          </div>
-        </section>
+        {PLANNED_TOOLS.length > 0 && (
+          <section className="system-grid py-20 md:py-28">
+            <div className={WIDTH}>
+              <h2 className={HEADING}>More is<br /><span className="mark">on the way.</span></h2>
+              <p className="mt-5 mb-10 max-w-md leading-relaxed text-foreground/75">It will work the same way: no upload and no account.</p>
+              <ToolGrid tools={PLANNED_TOOLS} />
+            </div>
+          </section>
+        )}
       </main>
       <Footer />
     </>
+  )
+}
+
+const startOf = ({ id, start }) => start?.path ?? `/${id}`
+
+function ToolTile({ tool }) {
+  const { Art, action } = tool
+  return (
+    <li>
+      <Link to={startOf(tool)} className="group flex h-full flex-col overflow-hidden rounded-sm border border-foreground/25 bg-white transition-colors hover:border-foreground">
+        <span className="system-grid flex h-36 items-center justify-center overflow-hidden bg-primary/10 px-[16%] sm:h-52 lg:h-48">
+          <Art />
+        </span>
+        <span className="flex flex-1 items-center justify-between gap-2 p-3 text-sm font-bold leading-tight group-hover:bg-primary group-hover:text-primary-foreground sm:p-4 sm:text-base">
+          {action} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </span>
+      </Link>
+    </li>
+  )
+}
+
+function ToolSteps({ tool }) {
+  const { id, name, action, shot, steps } = tool
+  return (
+    <li className="flex flex-col">
+      <img src={`/shots/${id}.webp`} width="1280" height="736" loading="lazy" alt={shot} className="h-auto w-full rounded-sm border border-white/20" />
+      <p className="mono-label mt-6 text-background/75">{name}</p>
+      <h3 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">{action}</h3>
+      <ol className="mt-5 space-y-3">
+        {steps.map(({ title, text }, index) => (
+          <li key={title} className="flex gap-4">
+            <span className="font-mono text-primary" aria-hidden="true">{index + 1}</span>
+            <p className="leading-relaxed text-background/75"><strong className="text-background">{title}.</strong> {text}</p>
+          </li>
+        ))}
+      </ol>
+      <Link to={startOf(tool)} className="group mt-6 inline-flex items-center gap-2 self-start font-bold text-primary underline-offset-4 hover:underline">
+        Open {name} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+      </Link>
+    </li>
   )
 }

@@ -9,7 +9,7 @@ FlowMint looks like a **technical drawing that is switched on**: a pale sheet of
 - **Editorial scale.** Very large, tight headings next to very small, widely spaced labels, with little in between.
 - **One accent.** Green means active, selected, or running. It is not decoration.
 - **Drawn, not boxed.** Structure comes from hairlines, grids, and corner marks rather than heavy cards and shadows.
-- **Light by default, dark for the machine.** Pages are light. Dark panels are for the engine at work, such as the export window and the three steps on the home page. The footer is dark too, closing every page.
+- **Light by default, dark for the machine.** Pages are light. Dark panels are for the engine at work, such as the export window and the steps of each tool on the home page. The footer is dark too, closing every page.
 
 ## Colour
 
@@ -89,7 +89,6 @@ BLUEPRINT.
 | `.system-grid`, `.system-grid-dark` | Faint green grid | Page and section backgrounds |
 | `.mark` | Black words on a green block | The second line of a page heading, once per section |
 | `.corner-marks` | Green ticks on two corners | The active or most important panel |
-| `.status-pulse` | Blinking green dot | Something that is live |
 
 Use one or two per view. If every panel has corner marks, none of them stands out.
 
@@ -143,7 +142,7 @@ Never show invented numbers, scores, or checks in a working screen. They look li
 
 - Follows the list layout: heading, recent projects, then all tools. Once 5 tools are live, search and category filters sit above the tools. The [product requirements](PRD.md#tools-dashboard) describe each part.
 - A **tool card** has the module number, name, one plain sentence, and its category. A live tool gets a large card with a picture. The whole card is the link.
-- A tool that is not ready has a dashed border, blurred details, and a clear **Coming soon** label on top. It is not a link. The footer blurs its name too.
+- A tool that is not ready has a dashed border, blurred details, and a clear **Coming soon** label on top. It is not a link.
 - Recent projects use a small version of the card from the project list, with the name of their tool.
 - Page parts to reuse: `PageHeader`, `MessageScreen`, `ErrorNote`, `ProjectGrid`, and `FileDrop`, all in `src/shared`.
 
@@ -169,8 +168,8 @@ Anything people act on is in plain language: instructions, errors, warnings, and
 
 ## Adding a module
 
-Each module gets a number and a `Flow` name (`01`, FlowGen), an entry in `registry.js`, which puts its card on the home page and the dashboard, and the same page shell: navbar, grid background, and `PageHeader`. Keep the green accent; modules do not get their own colour.
+Each module gets a number and a `Flow` name (`01`, FlowGen), an entry in `registry.js`, which puts it on the home page and the dashboard, and the same page shell: navbar, grid background, and `PageHeader`. Every tool gets the same space on the home page: a tile with its drawing, then a screenshot with three steps. Keep the green accent; modules do not get their own colour.
 
 ## Known gaps
 
-- The editor picture on the home page (`public/editor.webp`) is a screenshot, so take a new one when the editor changes.
+- The pictures on the home page (`public/shots/`) are screenshots, so take a new one when a tool changes. All are 1280 × 736 px, without the navbar.

@@ -76,10 +76,10 @@ They know spreadsheets but not design software, and often work on an ordinary la
 
 ### Hub
 
-- A list of tools ([`registry.js`](../src/modules/registry.js)) provides the routes, dashboard, home page cards, and footer. FlowGen, FlowCode, FlowPDF, and FlowImage are live; FlowSheet is marked **Coming soon**.
+- A list of tools ([`registry.js`](../src/modules/registry.js)) provides the routes, dashboard, and home page. FlowGen, FlowCode, FlowPDF, and FlowImage are live; FlowSheet is marked **Coming soon**.
 - The dashboard at `/tools` shows recent projects and every tool.
 - CSV reading, export, storage, and filenames are shared code.
-- The home page has a button for each live tool, and a certificate that visitors can try.
+- The home page gives every live tool the same space: a tile with a drawing at the top, then a screenshot with three steps.
 - The upload box is shared, and every page has its own title.
 
 ## Known problems
@@ -141,8 +141,8 @@ If the browser blocks storage, the tools still open, and a message explains why 
 
 **What changes elsewhere**
 
-- The navbar, footer, and home page cards come from the tool list. The navbar gets one **Tools** link instead of a link per tool.
-- The main button on the home page still goes straight to FlowGen, so the first result does not take longer. Each other live tool has a button next to it.
+- The home page comes from the tool list. The navbar gets one **Tools** link instead of a link per tool.
+- Each tile at the top of the home page goes straight to the start of its tool, so the first result does not take longer.
 - The "page not found" screen links to the dashboard.
 
 **Done when** a tool added to the list appears everywhere without editing another page, and existing links and projects still work. The [specification](#tools-dashboard-specification) has the details.
@@ -246,19 +246,19 @@ The limits and targets are proposals. None has been measured yet, except the siz
 | **D-A6** | Shared page parts | The page layout and error screen that every new module uses. The upload box exists, in `src/shared/files/FileDrop.jsx`. |
 | **D-A7** | Not found page | Exists, in `src/pages/NotFound.jsx`. Links to the dashboard. |
 | **D-A8** | Titles and link preview | Exist: `usePageTitle`, and the description and image in `index.html`. |
-| **D-A9** | Navbar, footer, and home page | Changed to read the tool list |
+| **D-A9** | Navbar and home page | The home page reads the tool list |
 
 **Measures**
 
 | ID | Component | Target | How to check |
 | --- | --- | --- | --- |
-| **D-M1** | Adding a tool | 1 new folder and 1 changed file, `registry.js`. The tool then appears on the dashboard, home page, footer, and in search. | Add a test tool, then remove it |
+| **D-M1** | Adding a tool | 1 new folder and 1 changed file, `registry.js`. The tool then appears on the dashboard, home page, and in search. | Add a test tool, then remove it |
 | **D-M2** | Old projects | 100% of projects saved before the change open and appear under FlowGen | Automatic test with projects in the old form |
 | **D-M3** | Old links | `/flowgen`, `/flowgen/new`, `/flowgen/:id`, `/setup`, `/editor`, and `/docs` all still work | Open each one |
 | **D-M4** | Speed | Recent projects appear within 0.5 seconds with 100 saved projects, and nothing jumps when they do | Timed run |
 | **D-M5** | Clicks | 1 click from the dashboard to any live tool or recent project | By hand |
 | **D-M6** | Search | Updates within 100 ms, and finds the right tool for 10 of 10 everyday words | Automatic test with a word list |
-| **D-M7** | Honest claims | 0 features on the home page, dashboard, or footer that do not exist, unless marked **Coming soon** | Read each claim against the app |
+| **D-M7** | Honest claims | 0 features on the home page or dashboard that do not exist, unless marked **Coming soon** | Read each claim against the app |
 | **D-M8** | Titles | Every page has a different title, and a link to the site shows a description and image | Open each page, and share one link |
 
 ### FlowCode specification
